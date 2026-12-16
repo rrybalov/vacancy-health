@@ -1,0 +1,23 @@
+---
+import { site } from '../config';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container bar">
+    <p>© {year} {site.name}. Pittsburgh, PA.</p>
+    <p><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+  </div>
+  <div class="container crisis">
+    <p>
+      Vacancy Health is not an emergency service. If you or someone you know is in crisis,
+      call or text <a href="tel:988">988</a>, or call <a href="tel:911">911</a>.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: 2rem; font-size: 0.9rem; color: var(--ink-soft); }
+  .bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  .bar p, .crisis p { margin: 0; }
+  .crisis { margin-top: 1rem; font-size: 0.82rem; }
+</style>

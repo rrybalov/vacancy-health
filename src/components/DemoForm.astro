@@ -1,0 +1,89 @@
+---
+import { site } from '../config';
+const endpoint = site.formEndpoint;
+const action = endpoint || `mailto:${site.contactEmail}?subject=Vacancy%20Health%20demo%20request`;
+const roles = ['County or government', 'Health plan', 'Behavioral health provider', 'Hospital or emergency department', 'Crisis or care navigation', 'Other'];
+---
+<section id="demo" class="section">
+  <div class="container grid">
+    <div>
+      <p class="eyebrow">Request a demo</p>
+      <h2>Bring real-time availability to your community.</h2>
+      <p class="lede">
+        We're starting in {site.region} and working closely with our first partners.
+        Tell us a little about you and we'll be in touch within one business day.
+      </p>
+      <p class="alt">Prefer email? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    </div>
+
+    <form
+      class="form"
+      method="post"
+      action={action}
+      enctype={endpoint ? undefined : 'text/plain'}
+      data-endpoint={endpoint}
+    >
+      <div class="row">
+        <label>Name<input name="name" autocomplete="name" required /></label>
+        <label>Work email<input name="email" type="email" autocomplete="email" required /></label>
+      </div>
+      <label>Organization<input name="organization" autocomplete="organization" required /></label>
+      <label>I work at a
+        <select name="role" required>
+          <option value="" disabled selected>Choose one</option>
+          {roles.map((r) => <option>{r}</option>)}
+        </select>
+      </label>
+      <label><span>Anything we should know? <span class="opt">(optional)</span></span>
+        <textarea name="message" rows="4"></textarea>
+      </label>
+      <!-- Spam trap: hidden from people, bots fill it in. -->
+      <label class="hp" aria-hidden="true">Leave blank<input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      <button class="btn btn-primary" type="submit">Request a demo</button>
+      <p class="status" role="status" aria-live="polite"></p>
+      <p class="fine">Please don't include any patient information in this form.</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Progressive enhancement: when a form backend is configured, submit without leaving the page.
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  const endpoint = form?.dataset.endpoint;
+  if (form && endpoint) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.textContent = "Thanks! We'll be in touch within one business day.";
+      } catch {
+        status.textContent = 'Something went wrong. Please email us instead.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .alt { color: var(--ink-soft); }
+  .form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.75rem; display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+  .opt { font-weight: 400; color: var(--ink-soft); }
+  input, select, textarea { font: inherit; font-weight: 400; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-2); outline-offset: 0; border-color: transparent; }
+  .hp { position: absolute; left: -10000px; }
+  button { justify-self: start; }
+  .status:empty { display: none; }
+  .status { margin: 0; font-weight: 600; color: var(--brand-2); }
+  .fine { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  @media (max-width: 860px) { .grid, .row { grid-template-columns: 1fr; } }
+</style>

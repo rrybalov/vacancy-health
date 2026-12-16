@@ -1,0 +1,30 @@
+---
+const groups = [
+  { title: 'Counties and health plans', body: 'See system-wide capacity and wait times in real time. Spot gaps, steer funding, and report on access without chasing spreadsheets.' },
+  { title: 'Providers', body: 'Fill open beds and slots with the right referrals, cut intake phone time, and show the county where you have room.' },
+  { title: 'Crisis teams and care navigators', body: 'Search every open option at once and connect people to care while they are still on the line.' },
+  { title: 'Hospitals and emergency departments', body: 'Find a step-down or inpatient placement sooner and reduce psychiatric boarding.' },
+];
+---
+<section id="who" class="section who">
+  <div class="container">
+    <p class="eyebrow">Who it's for</p>
+    <h2>Built for everyone who helps people find care.</h2>
+    <div class="cards">
+      {groups.map((g) => (
+        <div class="card">
+          <h3>{g.title}</h3>
+          <p>{g.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .who { background: #f2f0ea; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 3rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.75rem; }
+  .card p { color: var(--ink-soft); margin: 0; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+</style>

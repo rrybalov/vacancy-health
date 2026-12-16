@@ -1,0 +1,29 @@
+---
+import BoardPreview from './BoardPreview.astro';
+import { site } from '../config';
+---
+<section class="hero">
+  <div class="container grid">
+    <div>
+      <p class="eyebrow">Now starting in {site.region}</p>
+      <h1>Find an open bed or appointment in minutes, not days.</h1>
+      <p class="lede">
+        Vacancy Health shows real-time availability across mental and behavioral health
+        providers, inpatient and outpatient, in one shared board. Fewer phone calls,
+        faster placements, and nobody waiting because the opening was hidden.
+      </p>
+      <div class="actions">
+        <a href="#demo" class="btn btn-primary">Request a demo</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+    </div>
+    <BoardPreview />
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(3rem, 8vw, 6rem); }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

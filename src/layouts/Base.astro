@@ -1,0 +1,29 @@
+---
+import '../styles/global.css';
+import { site } from '../config';
+
+interface Props { title?: string; description?: string }
+const { title = `${site.name} | ${site.tagline}`, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#0f3d3e" />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

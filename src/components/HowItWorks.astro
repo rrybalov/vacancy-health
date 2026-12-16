@@ -1,0 +1,30 @@
+---
+const steps = [
+  { n: '1', title: 'Providers post openings', body: 'Intake staff update beds and appointment slots in seconds, from a phone or desk, or we sync from the systems they already use.' },
+  { n: '2', title: 'Everyone sees one board', body: 'Crisis teams, care managers, ER staff, and county staff search by level of care, age, insurance, and location.' },
+  { n: '3', title: 'People get placed faster', body: 'Fewer dead-end calls, shorter waits, and a clear picture of where capacity is short across the county.' },
+];
+---
+<section id="how" class="section">
+  <div class="container">
+    <p class="eyebrow">How it works</p>
+    <h2>One shared, up-to-date view of capacity.</h2>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li>
+          <span class="n" aria-hidden="true">{s.n}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.75rem; }
+  .n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--open-soft); color: #13703c; font-weight: 700; margin-bottom: 1rem; }
+  p { color: var(--ink-soft); margin: 0; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+</style>
