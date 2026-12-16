@@ -1,17 +1,17 @@
 ---
 import { site } from '../config';
 const endpoint = site.formEndpoint;
-const action = endpoint || `mailto:${site.contactEmail}?subject=Vacancy%20Health%20demo%20request`;
-const roles = ['County or government', 'Health plan', 'Behavioral health provider', 'Hospital or emergency department', 'Crisis or care navigation', 'Other'];
+const action = endpoint || `mailto:${site.contactEmail}?subject=NextUp%20demo%20request`;
+const roles = ['Crisis, intake or care team', 'Behavioral health provider', 'County or government', 'Health plan', 'Hospital or emergency department', 'Other'];
 ---
 <section id="demo" class="section">
   <div class="container grid">
     <div>
       <p class="eyebrow">Request a demo</p>
-      <h2>Bring real-time availability to your community.</h2>
+      <h2>Bring NextUp to your community.</h2>
       <p class="lede">
-        We're starting in {site.region} and working closely with our first partners.
-        Tell us a little about you and we'll be in touch within one business day.
+        We're starting in {site.region} with a small group of first partners.
+        Tell us a little about you and we'll get back to you within one business day.
       </p>
       <p class="alt">Prefer email? <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
     </div>
@@ -61,9 +61,9 @@ const roles = ['County or government', 'Health plan', 'Behavioral health provide
         const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
-        status.textContent = "Thanks! We'll be in touch within one business day.";
+        status.textContent = "Thank you. We'll get back to you within one business day.";
       } catch {
-        status.textContent = 'Something went wrong. Please email us instead.';
+        status.textContent = "That didn't go through. Please email us instead.";
       } finally {
         button.disabled = false;
       }
@@ -73,17 +73,17 @@ const roles = ['County or government', 'Health plan', 'Behavioral health provide
 
 <style>
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-  .alt { color: var(--ink-soft); }
-  .form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.75rem; display: grid; gap: 1rem; }
+  .alt { color: var(--body); }
+  .form { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.9rem; display: grid; gap: 1.1rem; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
-  .opt { font-weight: 400; color: var(--ink-soft); }
-  input, select, textarea { font: inherit; font-weight: 400; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-2); outline-offset: 0; border-color: transparent; }
+  label { display: grid; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+  .opt { font-weight: 400; color: var(--moss); }
+  input, select, textarea { font: inherit; font-weight: 400; padding: 0.8rem 1rem; border: none; border-radius: 14px; background: var(--shell); box-shadow: inset 0 0 0 1px var(--stone); color: var(--deep); width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--sage-700); background: var(--white); }
   .hp { position: absolute; left: -10000px; }
   button { justify-self: start; }
   .status:empty { display: none; }
-  .status { margin: 0; font-weight: 600; color: var(--brand-2); }
-  .fine { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .status { margin: 0; font-weight: 600; color: var(--sage-700); }
+  .fine { margin: 0; font-size: 0.82rem; color: var(--moss); }
   @media (max-width: 860px) { .grid, .row { grid-template-columns: 1fr; } }
 </style>

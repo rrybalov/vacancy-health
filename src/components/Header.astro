@@ -1,15 +1,10 @@
 ---
-import { site } from '../config';
+import Logo from './Logo.astro';
 ---
 <header class="header">
   <div class="container bar">
-    <a href="/" class="logo" aria-label={`${site.name} home`}>
-      <!-- Placeholder mark. Replace with the real logo (public/logo.svg) when it's ready. -->
-      <span class="dot" aria-hidden="true"></span>
-      <span>{site.name}</span>
-    </a>
+    <a href="/" class="home" aria-label="NextUp by Vacancy Health, home"><Logo scale={1.05} /></a>
     <nav aria-label="Main">
-      <a href="#problem">Why</a>
       <a href="#how">How it works</a>
       <a href="#who">Who it's for</a>
       <a href="#demo" class="btn btn-primary">Request a demo</a>
@@ -18,17 +13,12 @@ import { site } from '../config';
 </header>
 
 <style>
-  .header {
-    position: sticky; top: 0; z-index: 10;
-    background: rgb(251 250 247 / 0.85); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--open); box-shadow: 0 0 0 4px var(--open-soft); }
-  nav { display: flex; align-items: center; gap: 1.5rem; }
-  nav a:not(.btn) { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
-  nav a:not(.btn):hover { color: var(--ink); }
-  nav .btn { padding: 0.55rem 1rem; }
+  .header { position: sticky; top: 0; z-index: 10; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--sage-50); }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 1rem; }
+  .home { text-decoration: none; display: inline-flex; }
+  nav { display: flex; align-items: center; gap: 1.6rem; }
+  nav a:not(.btn) { color: var(--body); text-decoration: none; font-weight: 500; }
+  nav a:not(.btn):hover { color: var(--deep); }
+  nav .btn { min-height: 44px; padding: 0 1.2rem; font-size: 0.95rem; box-shadow: none; }
   @media (max-width: 720px) { nav a:not(.btn) { display: none; } }
 </style>

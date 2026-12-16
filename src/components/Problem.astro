@@ -3,22 +3,22 @@
 const stats = [
   { value: '0', label: 'statewide psychiatric bed registries in Pennsylvania. Bills to create one have died in committee three times.' },
   { value: '~1 in 8', label: 'Medicaid adult outpatient mental health providers had an appointment available in a Pittsburgh-area study.' },
-  { value: 'Hours', label: 'spent on the phone calling facility after facility to place a single patient.' },
+  { value: 'Hours', label: 'spent calling place after place to find room for one person.' },
 ];
 ---
-<section id="problem" class="section problem">
+<section id="problem" class="section">
   <div class="container">
-    <p class="eyebrow">The problem</p>
-    <h2>The openings exist. Nobody can see them.</h2>
+    <p class="eyebrow">Why NextUp</p>
+    <h2>The room is out there. Finding it takes too long.</h2>
     <p class="lede">
-      Today, finding care means a social worker, crisis counselor, or ER nurse working through
-      a phone list. Availability lives in each provider's head or spreadsheet, so people wait
-      in emergency departments, or give up, while a bed sits empty across town.
+      Today a crisis counselor, care manager or ER nurse works through a phone list, one call at a time.
+      Openings live on a whiteboard or in someone's head, so people wait, or give up, while a bed sits
+      empty across town.
     </p>
     <div class="stats">
       {stats.map((s) => (
-        <div class="stat">
-          <p class="value">{s.value}</p>
+        <div class="card stat">
+          <p class="value num">{s.value}</p>
           <p class="label">{s.label}</p>
         </div>
       ))}
@@ -27,13 +27,9 @@ const stats = [
 </section>
 
 <style>
-  .problem { background: var(--brand); color: #e8f0ef; }
-  .problem .eyebrow { color: #8fd9ad; }
-  .problem h2 { color: #fff; }
-  .problem .lede { color: #c5d6d4; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 3rem; }
-  .stat { border-top: 2px solid rgb(255 255 255 / 0.2); padding-top: 1.25rem; }
-  .value { font-size: 2.4rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; letter-spacing: -0.02em; }
-  .label { color: #c5d6d4; font-size: 0.95rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+  .stat { display: flex; flex-direction: column; gap: 0.4rem; }
+  .value { margin: 0; font-size: 2.3rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; color: var(--sage-700); }
+  .label { margin: 0; color: var(--body); font-size: 0.95rem; }
   @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } }
 </style>

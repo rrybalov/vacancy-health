@@ -1,0 +1,18 @@
+---
+// The NextUp mark: two L-shaped parts (referrer in sky, provider in sage)
+// locked around the open slot (the person, in apricot).
+interface Props { size?: number; variant?: 'primary' | 'reversed' | 'mono' }
+const { size = 24, variant = 'primary' } = Astro.props;
+const c = {
+  primary: { sky: '#2C5F92', sage: '#2E6A50', dot: '#E8945E' },
+  reversed: { sky: '#D9E9F8', sage: '#FFFFFF', dot: '#F4BE96' },
+  mono: { sky: '#1F2D29', sage: '#1F2D29', dot: '#1F2D29' },
+}[variant];
+---
+<svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true" style="flex:none">
+  <rect x="0" y="0" width="44" height="12" rx="3.5" fill={c.sky} />
+  <rect x="32" y="0" width="12" height="28" rx="3.5" fill={c.sky} />
+  <rect x="0" y="32" width="44" height="12" rx="3.5" fill={c.sage} />
+  <rect x="0" y="16" width="12" height="28" rx="3.5" fill={c.sage} />
+  <circle cx="22" cy="22" r="5" fill={c.dot} />
+</svg>

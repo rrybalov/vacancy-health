@@ -1,0 +1,24 @@
+---
+// Framed NextUp lockup, optionally with the "by Vacancy Health" endorsement.
+import Mark from './Mark.astro';
+interface Props { scale?: number; endorse?: boolean; reversed?: boolean }
+const { scale = 1, endorse = true, reversed = false } = Astro.props;
+const ink = reversed ? '#FFFFFF' : '#1F2D29';
+const up = reversed ? '#D8EBDF' : '#2E6A50';
+const sub = reversed ? '#D8EBDF' : '#56635D';
+const s = (n: number) => `${Math.round(n * scale * 10) / 10}px`;
+---
+<span class="logo" role="img" aria-label="NextUp by Vacancy Health" style={`gap:${s(5)}`}>
+  <span class="frame" style={`gap:${s(8)};padding:${s(5)} ${s(10)};border:${s(2)} solid ${ink};border-radius:${s(6)}`}>
+    <Mark size={Math.round(24 * scale)} variant={reversed ? 'reversed' : 'primary'} />
+    <span class="word" style={`font-size:${s(19)};color:${ink}`}>Next<span style={`color:${up}`}>Up</span></span>
+  </span>
+  {endorse && <span class="by" style={`font-size:${s(10.5)};color:${sub}`}>by Vacancy Health</span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; flex-direction: column; align-items: flex-start; }
+  .frame { display: inline-flex; align-items: center; }
+  .word { font-weight: 600; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .by { font-weight: 500; line-height: 1; white-space: nowrap; }
+</style>

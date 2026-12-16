@@ -1,10 +1,12 @@
 // Site-wide settings. Change these in one place.
 export const site = {
-  name: 'Vacancy Health',
+  product: 'NextUp',
+  company: 'Vacancy Health',
+  name: 'NextUp by Vacancy Health',
   url: 'https://vacancyhealth.com',
-  tagline: 'See every open bed and appointment in one place.',
+  tagline: 'Get the next person placed.',
   description:
-    'Vacancy Health is a real-time availability board for mental and behavioral health: open inpatient beds and outpatient appointments across providers, starting in Allegheny County, PA.',
+    'NextUp by Vacancy Health shows which behavioral health beds and appointments can take someone today, sends the referral, and tells you when a place says yes. Starting in Allegheny County, PA.',
   // TODO: confirm once email is set up.
   contactEmail: 'hello@vacancyhealth.com',
   region: 'Allegheny County, PA',

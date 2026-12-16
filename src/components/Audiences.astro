@@ -1,18 +1,18 @@
 ---
 const groups = [
-  { title: 'Counties and health plans', body: 'See system-wide capacity and wait times in real time. Spot gaps, steer funding, and report on access without chasing spreadsheets.' },
-  { title: 'Providers', body: 'Fill open beds and slots with the right referrals, cut intake phone time, and show the county where you have room.' },
-  { title: 'Crisis teams and care navigators', body: 'Search every open option at once and connect people to care while they are still on the line.' },
-  { title: 'Hospitals and emergency departments', body: 'Find a step-down or inpatient placement sooner and reduce psychiatric boarding.' },
+  { tint: 'var(--apricot-50)', title: 'Intake, crisis and care teams', body: 'Find every place that fits in one search, send the referral, and get back to the person in front of you.' },
+  { tint: 'var(--sage-50)', title: 'Providers', body: 'Post an opening in seconds and get referrals that fit. Fewer phone calls at the front desk, fewer empty beds.' },
+  { tint: 'var(--sky-50)', title: 'Counties and health plans', body: 'See where there is room and where people are waiting, across the whole system, without chasing spreadsheets.' },
+  { tint: 'var(--sky-50)', title: 'Hospitals and emergency departments', body: 'Find a step-down or inpatient place sooner, so fewer people spend the night waiting in the ER.' },
 ];
 ---
-<section id="who" class="section who">
+<section id="who" class="section">
   <div class="container">
     <p class="eyebrow">Who it's for</p>
-    <h2>Built for everyone who helps people find care.</h2>
+    <h2>Built for everyone who helps someone find care.</h2>
     <div class="cards">
       {groups.map((g) => (
-        <div class="card">
+        <div class="card" style={`background:${g.tint}`}>
           <h3>{g.title}</h3>
           <p>{g.body}</p>
         </div>
@@ -22,9 +22,8 @@ const groups = [
 </section>
 
 <style>
-  .who { background: #f2f0ea; }
-  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 3rem; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.75rem; }
-  .card p { color: var(--ink-soft); margin: 0; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+  .card { box-shadow: none; }
+  .card p { color: var(--body); margin: 0; }
   @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
 </style>

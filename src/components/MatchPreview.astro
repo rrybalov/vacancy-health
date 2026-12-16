@@ -1,0 +1,59 @@
+---
+// Illustrative mock of NextUp. Sample data only, no real providers.
+const rows = [
+  { name: 'Riverside Recovery Center', detail: 'Withdrawal management · 6 miles', updated: 'Updated 9:18 AM from their front desk', count: 4, unit: 'beds open', pill: 'open', label: 'Open' },
+  { name: 'Northside Behavioral Health', detail: 'Withdrawal management · 11 miles', updated: 'Updated 8:40 AM by email', count: 1, unit: 'bed open', pill: 'few', label: 'Few left' },
+  { name: 'Hilltop Treatment Services', detail: 'Withdrawal management · 18 miles', updated: 'Updated 7:55 AM on a call with us', count: 2, unit: 'beds open', pill: 'open', label: 'Open' },
+];
+---
+<figure class="preview" aria-label="Example of NextUp finding places for a client, with sample data">
+  <div class="answer">
+    <p class="ask">Withdrawal management, today · Medicaid</p>
+    <p class="big">3 places can take them today.</p>
+    <span class="btn btn-primary fake" aria-hidden="true">Send to all 3</span>
+  </div>
+  <ul>
+    {rows.map((r) => (
+      <li>
+        <div class="who">
+          <p class="name">{r.name}</p>
+          <p class="detail">{r.detail}</p>
+          <p class="updated">{r.updated}</p>
+        </div>
+        <div class="right">
+          <p class="count num">{r.count} <span>{r.unit}</span></p>
+          <span class={`pill pill-${r.pill}`}>{r.label}</span>
+        </div>
+      </li>
+    ))}
+    <li class="last">
+      <div class="who">
+        <p class="name">Valley Crisis Stabilization</p>
+        <p class="updated">Last updated yesterday at 4 PM</p>
+        <span class="pill pill-auto">Check call in progress</span>
+      </div>
+      <div class="right"><span class="pill pill-unconfirmed">Not confirmed</span></div>
+    </li>
+  </ul>
+  <figcaption>Sample data for illustration</figcaption>
+</figure>
+
+<style>
+  .preview { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .answer { background: var(--sage-100); border-radius: var(--radius-lg); padding: 28px 30px; }
+  .ask { margin: 0 0 8px; font-size: 0.85rem; font-weight: 500; color: var(--sage-900); }
+  .big { margin: 0 0 18px; font-size: clamp(1.5rem, 2.6vw, 1.9rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+  .fake { min-height: 42px; font-size: 0.92rem; padding: 0 1.2rem; cursor: default; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+  .who { display: flex; flex-direction: column; gap: 3px; min-width: 0; align-items: flex-start; }
+  .who p { margin: 0; }
+  .name { font-weight: 600; font-size: 0.98rem; }
+  .detail { font-size: 0.85rem; color: var(--body); }
+  .updated { font-size: 0.78rem; color: var(--moss); }
+  .last .pill-auto { margin-top: 4px; font-size: 0.78rem; padding: 6px 11px; }
+  .right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+  .count { margin: 0; font-size: 1.6rem; font-weight: 600; line-height: 1; }
+  .count span { font-size: 0.8rem; font-weight: 500; color: var(--moss); }
+  figcaption { font-size: 0.75rem; color: var(--moss); padding-left: 6px; }
+</style>

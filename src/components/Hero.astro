@@ -1,29 +1,29 @@
 ---
-import BoardPreview from './BoardPreview.astro';
+import MatchPreview from './MatchPreview.astro';
 import { site } from '../config';
 ---
 <section class="hero">
   <div class="container grid">
     <div>
       <p class="eyebrow">Now starting in {site.region}</p>
-      <h1>Find an open bed or appointment in minutes, not days.</h1>
+      <h1>Get the next person placed, today.</h1>
       <p class="lede">
-        Vacancy Health shows real-time availability across mental and behavioral health
-        providers, inpatient and outpatient, in one shared board. Fewer phone calls,
-        faster placements, and nobody waiting because the opening was hidden.
+        NextUp shows which behavioral health beds and appointments can take someone right now,
+        sends the referral for you, and tells you the moment a place says yes. No more working
+        down a phone list while someone waits.
       </p>
       <div class="actions">
         <a href="#demo" class="btn btn-primary">Request a demo</a>
-        <a href="#how" class="btn btn-ghost">See how it works</a>
+        <a href="#how" class="btn btn-quiet">See how it works</a>
       </div>
     </div>
-    <BoardPreview />
+    <MatchPreview />
   </div>
 </section>
 
 <style>
-  .hero { padding-block: clamp(3rem, 8vw, 6rem); }
-  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .hero { padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.9rem; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
 </style>

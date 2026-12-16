@@ -1,4 +1,4 @@
-# Vacancy Health marketing site
+# NextUp by Vacancy Health marketing site
 
 Single-page marketing site for [vacancyhealth.com](https://vacancyhealth.com), built with [Astro](https://astro.build). Static output, no server needed.
 
@@ -21,7 +21,7 @@ Requires Node 22.12 or newer.
 | Colors, fonts, spacing (design tokens) | `src/styles/global.css` (`:root`) |
 | Page sections, in order | `src/pages/index.astro` |
 | Each section | `src/components/*.astro` |
-| Logo (placeholder dot for now) | `src/components/Header.astro`, `public/favicon.svg` |
+| Logo and mark (NextUp brand v3) | `src/components/Logo.astro`, `src/components/Mark.astro`, `public/favicon.svg` |
 
 ## Demo request form
 
@@ -35,7 +35,7 @@ Add `PUBLIC_FORM_ENDPOINT` as a build variable there.
 
 ## Before launch
 
-- [ ] Swap in the real logo and brand colors
+- [x] Swap in the real logo and brand colors (NextUp brand extension v3)
 - [ ] Verify the figures in `src/components/Problem.astro` and link sources
 - [ ] Confirm the contact email in `src/config.ts`
 - [ ] Connect the form backend
