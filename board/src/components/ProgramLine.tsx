@@ -1,12 +1,11 @@
 import { useId, useState } from 'react';
 import { LEVEL } from '../data/levels';
 import type { Facility, Sex } from '../data/types';
+import { openBySex, WHO } from '../lib/counts';
 import { ago, clock, countPhrase, day, exactTime, plural, SOURCE_LABEL } from '../lib/format';
 import { admissionRules } from '../lib/rules';
 import type { Row } from '../lib/search';
 import { StatusPill } from './StatusPill';
-
-const people = (n: number, label: string) => `${n} ${n === 1 ? label.toLowerCase().replace(/men$/, 'man') : label.toLowerCase()}`;
 
 export function Freshness({ row, now }: { row: Row; now: number }) {
   const [exact, setExact] = useState(false);
@@ -41,17 +40,15 @@ export function ProgramLine({ facility, row, now, sex, referred, startOpen = fal
   const id = useId();
   const { program, availability: a, state } = row;
   const level = LEVEL[program.level];
-  const groups = a?.breakdown.filter((g) => !sex || g.sex === null || g.sex === sex) ?? [];
   const extra: string[] = [];
   if (a && state.freshness !== 'expired') {
-    if (groups.length && state.status === 'open') extra.push(groups.map((g) => people(g.open, g.label)).join(', '));
     if (a.nextIntake) extra.push(`next intake ${day(a.nextIntake, now)}`);
     if (a.waitlist) extra.push(`${a.waitlist} waiting`);
     if (a.expected) extra.push(`${plural(a.expected.count, level.unit === 'bed' ? 'bed' : 'slot')} opening ${day(a.expected.on, now)}`);
   } else if (a) extra.push(`was ${countPhrase(a, level.unit).toLowerCase()}`);
   if (referred) extra.push(`${referred} referred`);
   return (
-    <li>
+    <li className={state.status}>
       <div className="line">
         <span className="p-name">
           <button type="button" aria-expanded={open} aria-controls={id} title="Admission rules" onClick={() => setOpen(!open)}>
@@ -62,7 +59,9 @@ export function ProgramLine({ facility, row, now, sex, referred, startOpen = fal
         </span>
         <Freshness row={row} now={now} />
         <span className="p-count">
-          {state.open ? <><b className="num">{state.open}</b> open{program.capacity ? ` of ${program.capacity}` : ''}</> : <StatusPill status={state.status} />}
+          {state.status === 'open' && state.open != null
+            ? openBySex(program, a, state.open, sex).map(([who, n]) => <span key={who} className={`by ${n ? 'some' : 'none'} ${who}`}>{WHO[who]} <b className="num">{n || 'Full'}</b></span>)
+            : <StatusPill status={state.status} />}
         </span>
       </div>
       {open && <Rules facility={facility} row={row} id={id} />}

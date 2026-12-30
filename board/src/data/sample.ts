@@ -50,10 +50,10 @@ export function sampleAvailability(p: Program): Availability | undefined {
   }
   if (rand() < 0.16) return base;
   const max = Math.max(1, Math.min(9, Math.round((p.capacity ?? 24) * 0.25)));
-  if (p.sex?.length === 2 && rand() < 0.65) {
+  if (p.sex?.length === 2 && rand() < 0.85) {
     const men = Math.floor(rand() * (max + 1));
     const women = Math.floor(rand() * (max + 1));
-    const groups: SpaceGroup[] = [{ label: 'Men', sex: 'm', open: men }, { label: 'Women', sex: 'f', open: women }];
+    const groups: SpaceGroup[] = [{ label: 'Male', sex: 'm', open: men }, { label: 'Female', sex: 'f', open: women }];
     if (men + women > 0) return { ...base, open: men + women, breakdown: groups };
   }
   base.open = 1 + Math.floor(rand() * max);

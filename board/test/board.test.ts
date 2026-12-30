@@ -4,6 +4,8 @@ import { findAddresses, type StreetFile } from '../src/lib/address';
 import { sampleSource } from '../src/data/sample';
 import type { Availability, Facility, Program } from '../src/data/types';
 import { matchProgram, NO_FILTERS, readFilters, writeFilters, type Filters } from '../src/lib/filters';
+import { openBySex, reported, spacesOf } from '../src/lib/counts';
+import { admission } from '../src/lib/rules';
 import { search } from '../src/lib/search';
 import { freshnessOf, stateOf } from '../src/lib/status';
 
@@ -41,6 +43,36 @@ describe('freshness', () => {
     const a = update(1, { open: 8, breakdown: [{ label: 'Men', sex: 'm', open: 0 }, { label: 'Women', sex: 'f', open: 8 }] });
     expect(stateOf(program(), a, NOW, 'm')).toMatchObject({ status: 'full', open: 0 });
     expect(stateOf(program(), a, NOW, 'f')).toMatchObject({ status: 'open', open: 8 });
+  });
+});
+
+describe('male and female counts', () => {
+  const split = update(1, { open: 8, breakdown: [{ label: 'Male', sex: 'm', open: 0 }, { label: 'Female', sex: 'f', open: 8 }] });
+  it('says who each space is for and never guesses a split', () => {
+    expect(openBySex(program(), split, 8, null)).toEqual([['m', 0], ['f', 8]]);
+    expect(openBySex(program(), split, 8, 'f')).toEqual([['f', 8]]);
+    expect(openBySex(program({ sex: ['f'] }), update(1), 3, null)).toEqual([['f', 3]]);
+    expect(openBySex(program(), update(1), 3, null)).toEqual([['unsaid', 3]]);
+    expect(openBySex(program({ sex: null }), update(1), 3, null)).toEqual([['unsaid', 3]]);
+    expect(openBySex(program({ level: '1.0' }), update(1), 3, null)).toEqual([['any', 3]]);
+    expect(openBySex(program(), update(1, { open: null }), null, null)).toEqual([]);
+  });
+  it('asks for male and female beds apart, even when the last count was one total', () => {
+    expect(spacesOf(program(), undefined)).toEqual(['Male', 'Female']);
+    expect(spacesOf(program({ sex: ['m'] }), undefined)).toEqual([null]);
+    const a = reported(undefined, [{ space: 'Male', open: 2 }, { space: 'Female', open: 0 }], NOW, 'x');
+    expect(a).toMatchObject({ open: 2, status: 'open' });
+    expect(openBySex(program(), a, a.open, null)).toEqual([['m', 2], ['f', 0]]);
+  });
+});
+
+describe('who a facility takes', () => {
+  it('labels a rule only when it covers part of the facility', () => {
+    const hospital = admission(facility('h', []), [program({ level: '4-WM' }), program({ level: '4.0' })]);
+    expect(hospital.levels).toBe('WM 4 · 4');
+    expect(hospital.takes).toEqual([{ label: null, text: 'People who need medical stabilization' }]);
+    expect(hospital.requires[1]).toEqual({ label: 'Hospital rehab', text: 'already through detox, relapsed, and needs medical treatment' });
+    expect(admission(facility('x', []), [program({ sex: null })]).who).toBe('Sex not confirmed, adults');
   });
 });
 

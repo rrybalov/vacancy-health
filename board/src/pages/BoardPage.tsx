@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useBoard } from '../App';
 import { FacilityCard } from '../components/FacilityCard';
@@ -41,8 +41,15 @@ export function BoardPage() {
   const within = place && DISTANCES.includes(asWithin) ? asWithin : null;
   const view = params.get('view') === 'map' ? 'map' : 'list';
 
-  const update = (change: (p: URLSearchParams) => URLSearchParams | void) =>
-    setParams((prev) => { const next = new URLSearchParams(prev); return change(next) ?? next; }, { replace: true, preventScrollReset: true, flushSync: true });
+  // Two quick clicks can both land before the address updates, so each change builds on the last one asked for.
+  const latest = useRef(key);
+  useEffect(() => { latest.current = key; }, [key]);
+  const update = (change: (p: URLSearchParams) => URLSearchParams | void) => {
+    const next = new URLSearchParams(latest.current);
+    const result = change(next) ?? next;
+    latest.current = result.toString();
+    setParams(result, { replace: true, preventScrollReset: true, flushSync: true });
+  };
   const setFilters = (next: Filters) => { setDraft(next); update((p) => writeFilters(p, next)); };
   const put = (k: string, v: string | null) => update((p) => { if (v) p.set(k, v); else p.delete(k); });
 
@@ -83,7 +90,7 @@ export function BoardPage() {
           </p>
           <Info label="What the statuses mean">
             Open: the program said it has room. Full: it said it doesn’t. Unknown: no update in twice its usual window, so call to check.
-            Aging: an update is due. Possible match: nobody has confirmed one of the things you filtered on. More in Help.
+            Aging: an update is due. Possible match: nobody has confirmed one of the things you filtered on. Requires and Takes: the standard LOCA criteria for each level, so ask the program about its own rules. More in Help.
           </Info>
         </div>
         {active.length > 0 && (

@@ -21,15 +21,17 @@ npm run build      # outputs to dist/
 | What | File |
 | --- | --- |
 | County name, logo and colors, and which data source is used | `src/config.ts` |
-| Levels of care, their names and update windows | `src/data/levels.ts` |
+| Levels of care, their names, update windows, and the Requires and Takes text | `src/data/levels.ts` |
 | Data shapes and the `BoardSource` interface | `src/data/types.ts` |
 | Made-up counts | `src/data/sample.ts` |
 | Filter and matching rules, page address format | `src/lib/filters.ts` |
 | Fresh, aging and unknown rules | `src/lib/status.ts` |
 | Fair ordering and the distance limit | `src/lib/search.ts` |
 | Address search | `src/lib/address.ts` |
-| Admission rules shown under a program | `src/lib/rules.ts` |
-| Taking and returning a space when a referral is logged | `src/lib/counts.ts` |
+| Who a facility takes, and the admission rules under a program | `src/lib/rules.ts` |
+| Male and female counts, and taking or returning a space when a referral is logged | `src/lib/counts.ts` |
+
+**Requires and Takes are the standard ASAM placement guidance for each level, not a program's own rules.** Someone clinical should review the wording in `PLACEMENT` before real use.
 
 To connect the back end, write a new `BoardSource` and set it in `src/config.ts`. The screens don't change.
 

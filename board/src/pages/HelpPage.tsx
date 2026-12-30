@@ -4,6 +4,8 @@ const TOPICS: [string, string][] = [
   ['Unknown', 'Nothing heard for twice the usual update window. The last known value stays in gray. Call to check.'],
   ['Aging', 'An update is due. Windows: 12 hours for detox, 24 hours for residential, housing and shelters, 7 days for outpatient and MOUD, 4 hours for a count a caseworker reported.'],
   ['Possible match', 'Fits your filters, but nobody has confirmed one of them. The row names what to ask.'],
+  ['Requires and Takes', 'What the standard LOCA criteria say about each level of care. A program may have its own rules, so ask when you call.'],
+  ['Male and female', 'Bed counts are split by sex. Sex not given means the program reported one total. Outpatient slots go to anyone the program takes.'],
   ['Admission rules', 'Select a program’s name to see who it takes.'],
   ['Fair order', 'Open first, then unknown or aging, then full. Each group is shuffled for every search.'],
   ['Out-of-county sites', 'Residential and detox sites in the county’s network show by default. Change it under More filters.'],

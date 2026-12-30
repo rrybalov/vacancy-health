@@ -85,7 +85,7 @@ export interface Change {
   note?: string;
 }
 
-/** A space inside a program, such as "Women". null when the program gives one number or none. */
+/** A space inside a program, such as "Female". null when the program gives one number or none. */
 export type Space = string | null;
 
 export type DeclineReason = 'full' | 'client' | 'insurance' | 'unreachable' | 'other';

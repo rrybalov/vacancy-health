@@ -4,11 +4,11 @@ import type { Referral, Sex } from '../data/types';
 import { mapsLink, tel, website } from '../lib/format';
 import { driveLabel, miles, milesLabel, PITTSBURGH } from '../lib/geo';
 import type { Result, Row } from '../lib/search';
-import { takes } from '../lib/rules';
 import { referredTo } from '../lib/referrals';
 import { LogActions } from './LogActions';
 import { ProgramLine } from './ProgramLine';
 import { Total } from './Total';
+import { WhoTheyTake } from './WhoTheyTake';
 
 interface Props { result: Result; now: number; sex: Sex | null; referrals: Referral[]; selected?: boolean; back: string }
 
@@ -29,7 +29,7 @@ export const FacilityCard = memo(function FacilityCard({ result, now, sex, refer
   const line = (r: Row) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={sex} referred={referredTo(referrals, r)} />;
 
   return (
-    <article className={`card${selected ? ' selected' : ''}`} id={`card-${f.id}`} onClick={openPage}>
+    <article className={`card ${result.status}${selected ? ' selected' : ''}`} id={`card-${f.id}`} onClick={openPage}>
       <div className="who">
         <h2><Link to={`/facility/${f.id}`} state={{ back }}>{f.name}</Link></h2>
         {f.org !== f.name && <p className="org">{f.org}</p>}
@@ -44,7 +44,7 @@ export const FacilityCard = memo(function FacilityCard({ result, now, sex, refer
             {possible.length > 0 && <span className="tag maybe">Possible match: ask about {possible.join(', ')}</span>}
           </p>
         )}
-        <p className="takes">{takes(f, rows.map((r) => r.program))}</p>
+        <WhoTheyTake facility={f} programs={rows.map((r) => r.program)} />
         <p className="contact">
           {f.phone && <a className="call" href={tel(f.phone)}><span>Call{f.phoneLabel ? ` ${f.phoneLabel}` : ''}</span> {f.phone}</a>}
           {f.email && <a href={`mailto:${f.email}`}>Email</a>}
@@ -52,7 +52,7 @@ export const FacilityCard = memo(function FacilityCard({ result, now, sex, refer
         </p>
       </div>
       <div className="spaces">
-        <Total result={result} />
+        <Total result={result} sex={sex} />
         <ul>{rows.map(line)}</ul>
         {others.length > 0 && <><p className="also">Also here, outside your filters</p><ul className="others">{others.map(line)}</ul></>}
         <LogActions name={f.name} rows={[...rows, ...others]} sex={sex} />

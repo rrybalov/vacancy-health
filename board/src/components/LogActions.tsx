@@ -4,6 +4,7 @@ import { source } from '../config';
 import { LEVEL } from '../data/levels';
 import type { DeclineReason, Sex, Space } from '../data/types';
 import { DECLINE_REASONS, DECLINE_RULES } from '../lib/declines';
+import { spacesOf } from '../lib/counts';
 import type { Row } from '../lib/search';
 
 type Mode = 'referral' | 'count' | 'decline';
@@ -34,6 +35,7 @@ export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex
   const row = rows.find((r) => r.program.id === picked) ?? rows.find((r) => r.state.status === 'open') ?? rows[0]!;
   const id = row.program.id;
   const groups = row.availability?.breakdown ?? [];
+  const fields = spacesOf(row.program, row.availability);
   const usual = groups.find((g) => g.sex === sex && sex) ?? groups.find((g) => g.open > 0) ?? groups[0];
   const chosen = groups.find((g) => g.label === space) ?? usual;
   const level = LEVEL[row.program.level].name;
@@ -45,7 +47,6 @@ export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex
   const report = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const fields: Space[] = groups.length ? groups.map((g) => g.label) : [null];
     const counts = fields.map((s) => ({ space: s, open: Number(form.get(`n-${s ?? ''}`)) }));
     act(source.reportCount({ programId: id, counts, note: String(form.get('note') ?? '').trim() }), `Count saved: ${name}, ${level}.`).then(done);
   };
@@ -71,7 +72,7 @@ export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex
             {mode === 'referral' && <button type="button" className="button" onClick={refer}>Save referral</button>}
             {mode === 'count' && (
               <form key={id} onSubmit={report}>
-                {(groups.length ? groups.map((g) => g.label) : [null]).map((s) => (
+                {fields.map((s) => (
                   <label className="pick" key={s}>{s ?? 'Open now'}<input name={`n-${s ?? ''}`} type="number" min={0} max={row.program.capacity ?? 200} required inputMode="numeric" /></label>
                 ))}
                 <label className="pick">Note<input name="note" type="text" maxLength={80} placeholder="Optional, no client details" /></label>

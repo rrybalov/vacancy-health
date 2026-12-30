@@ -5,6 +5,7 @@ import { Info } from '../components/Info';
 import { LogActions } from '../components/LogActions';
 import { ProgramLine } from '../components/ProgramLine';
 import { Total } from '../components/Total';
+import { WhoTheyTake } from '../components/WhoTheyTake';
 import { county, source } from '../config';
 import { LEVEL } from '../data/levels';
 import type { Change } from '../data/types';
@@ -41,11 +42,16 @@ export function FacilityPage() {
           {f.org !== f.name && <p className="org">{f.org}</p>}
           {f.outOfCounty && <p className="tags"><span className="tag">Out of county</span></p>}
         </div>
-        <Total result={result} />
+        <Total result={result} sex={null} />
       </header>
 
       <div className="columns">
         <div>
+          <section>
+            <h2>Who they take</h2>
+            <WhoTheyTake facility={f} programs={result.rows.map((r) => r.program)} />
+            {f.kind === 'treatment' && <p className="where">Requires and Takes come from the standard LOCA criteria for each level. This program may have its own rules, so ask.</p>}
+          </section>
           <section>
             <h2>Openings and admission rules <Info label="Where these rules come from">Select a program to see its admission rules. They come from the public provider directory, with the date it was read. A rule nobody has confirmed says so.</Info></h2>
             <ul className="lines">{result.rows.map((r, i) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={null} referred={referredTo(board.referrals, r)} startOpen={i === 0} />)}</ul>
@@ -77,8 +83,6 @@ export function FacilityPage() {
             <h2>Start a referral</h2>
             {f.phone && <a className="button" href={tel(f.phone)}>Call {f.phoneLabel ? `${f.phoneLabel} ` : ''}{f.phone}</a>}
             {f.website && <a href={website(f.website)} target="_blank" rel="noreferrer">Open the website</a>}
-            {f.access && <p>{f.access}</p>}
-            {f.note && <p>{f.note}</p>}
             {f.kind === 'shelter' && <p>For families, or to check shelter vacancies, call Allegheny Link at <a href={tel(county.linkPhone)}>{county.linkPhone}</a>.</p>}
             <dl>
               <div><dt>Address</dt><dd>{f.street ? <a href={mapsLink(place)} target="_blank" rel="noreferrer">{place}</a> : 'Not listed'}</dd></div>
