@@ -1,5 +1,3 @@
-// Ours first, so MapLibre's own stylesheet still wins where the two disagree, as it always has.
-import './BoardMap.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibre from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -9,6 +7,8 @@ import type { Result } from '../../lib/search';
 import { baseMap, START } from './baseMap';
 import { MapLegend } from './MapLegend';
 import { addPinLayers, outlinePin, pinSource, toPins, watchPins } from './pins';
+// After MapLibre's own stylesheet, so ours wins where the two disagree.
+import './BoardMap.css';
 
 maplibre.setWorkerUrl(new URL(workerUrl, document.baseURI).href);
 

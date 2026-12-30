@@ -36,4 +36,19 @@
   .facility-types button {
     flex: none;
   }
+
+  /*
+   * A dropdown still opens right under its button, but starts at the left edge of the group
+   * instead of the button's own left edge, so it can't run off the screen.
+   */
+  .filter-group {
+    position: relative;
+  }
+  .filter-group .picker {
+    position: static;
+  }
+  .filter-group .panel {
+    top: auto;
+    margin-top: 5px;
+  }
 }
