@@ -4,9 +4,9 @@ import type { Referral, Sex } from '../../data/types';
 import type { Result } from '../../lib/search';
 import { PHONE, useMediaQuery } from '../../lib/useMediaQuery';
 import { LogActions } from '../logging/LogActions';
+import { CallButton } from './CallButton';
 import { CardIdentity } from './CardIdentity';
 import { CardPrograms } from './CardPrograms';
-import { ContactLinks } from './ContactLinks';
 import { Total } from './Total';
 import { WhoTheyTake } from './WhoTheyTake';
 import './FacilityCard.css';
@@ -28,8 +28,8 @@ const OWN_CLICK = 'a, button, input, select, label, .log-panel, .admission-rules
 
 /**
  * One facility on the board.
- * Top: name and address on the left, contact and logging on the right.
- * Middle: the facility's total, then every program with its open counts. Last: who they take, in a quieter box.
+ * Top: name, address and provider on the left. The phone number on the right, with the log buttons under it.
+ * Under the address: the facility's total. Middle: every program with its open counts. Last: who they take, in a quieter box.
  * On a phone the total moves up, right under the name, so the answer shows before the address and the buttons.
  */
 export const FacilityCard = memo(function FacilityCard({
@@ -43,7 +43,6 @@ export const FacilityCard = memo(function FacilityCard({
   const { facility, rows, others } = result;
   const navigate = useNavigate();
   const phone = useMediaQuery(PHONE);
-  const total = <Total result={result} sex={sex} />;
 
   // The whole card opens the facility page. The name is the real link, for keyboards and screen readers.
   const openPage = (e: MouseEvent) => {
@@ -59,18 +58,17 @@ export const FacilityCard = memo(function FacilityCard({
       onClick={openPage}
     >
       <header className="card-head">
-        <CardIdentity result={result} back={back} total={phone && total} />
+        <CardIdentity
+          result={result}
+          back={back}
+          total={<Total result={result} sex={sex} />}
+          totalFirst={phone}
+        />
         <LogActions name={facility.name} rows={[...rows, ...others]} sex={sex}>
-          <ContactLinks facility={facility} />
+          <CallButton facility={facility} />
         </LogActions>
       </header>
-      <CardPrograms
-        result={result}
-        now={now}
-        sex={sex}
-        referrals={referrals}
-        total={!phone && total}
-      />
+      <CardPrograms result={result} now={now} sex={sex} referrals={referrals} />
       <WhoTheyTake facility={facility} programs={rows.map((r) => r.program)} />
     </article>
   );

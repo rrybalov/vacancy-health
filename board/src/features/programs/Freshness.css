@@ -4,13 +4,15 @@
   border: 0;
   background: none;
   color: var(--moss);
+  font-size: var(--type-small);
   text-align: left;
 }
 button.freshness:hover {
   text-decoration: underline;
 }
 
-/* The mark in front says the same thing by shape, not only color: dot is fresh, diamond is aging, ring is unknown. */
+/* The mark in front says the same thing by shape, not only color: dot is fresh, diamond is aging, ring is unknown.
+ * None of them is green, because green means open. */
 .freshness::before {
   content: '';
   display: inline-block;
@@ -18,7 +20,7 @@ button.freshness:hover {
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--mint-700);
+  background: var(--moss);
   vertical-align: 1px;
 }
 .freshness.aging {

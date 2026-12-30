@@ -2,8 +2,10 @@ import * as maplibre from 'maplibre-gl';
 import type { Result } from '../../lib/search';
 import { MAP_FONT } from './baseMap';
 
-/** Pin colors. They match --mint-700, --unknown and --full in styles/tokens.css, which color the legend. */
+/** Pin colors. They match --open, --unknown and --full in styles/tokens.css, which color the legend. */
 const COLOR = { open: '#0E7356', unknown: '#5F716B', full: '#A8432F' };
+/** Matches --open-bg, the fill of every open count. */
+const OPEN_FILL = '#DDF5EA';
 const WORD = { open: 'Open', unknown: 'Unknown', full: 'Full' };
 const SELECTED = '#13302A';
 
@@ -54,7 +56,7 @@ export const pinSource = (map: maplibre.Map) => map.getSource<maplibre.GeoJSONSo
 
 /**
  * Adds the pins to a loaded map, empty to start. Zoomed out, nearby pins gather into one circle
- * that shows how many there are, mint when any of them is open.
+ * that shows how many there are, pale green when any of them is open.
  */
 export function addPinLayers(map: maplibre.Map, cluster: boolean) {
   const isCluster: maplibre.FilterSpecification = ['has', 'point_count'];
@@ -75,7 +77,7 @@ export function addPinLayers(map: maplibre.Map, cluster: boolean) {
     source: 'pins',
     filter: isCluster,
     paint: {
-      'circle-color': ['case', anyOpen, '#D2F4E6', '#E0EAE6'],
+      'circle-color': ['case', anyOpen, OPEN_FILL, '#E0EAE6'],
       'circle-stroke-color': ['case', anyOpen, COLOR.open, COLOR.unknown],
       'circle-stroke-width': 2,
       'circle-radius': ['step', ['get', 'point_count'], 12, 10, 15, 30, 19],
@@ -92,7 +94,7 @@ export function addPinLayers(map: maplibre.Map, cluster: boolean) {
       'text-size': 12,
       'text-allow-overlap': true,
     },
-    paint: { 'text-color': '#13302A' },
+    paint: { 'text-color': ['case', anyOpen, COLOR.open, SELECTED] },
   });
   map.addLayer({
     id: 'pins',

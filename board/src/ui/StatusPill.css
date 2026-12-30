@@ -10,11 +10,13 @@
 }
 .pill.open {
   background: var(--open-bg);
-  color: var(--mint-900);
+  color: var(--open);
 }
 .pill.full {
-  background: var(--full);
-  color: var(--white);
+  background: var(--full-bg);
+  /* A thin edge, so it still shows on the tinted card of a facility with nothing left. */
+  box-shadow: inset 0 0 0 1px var(--full-line);
+  color: var(--full);
 }
 .pill.unknown {
   background: var(--unknown-bg);

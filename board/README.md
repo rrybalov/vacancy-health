@@ -24,7 +24,7 @@ Everything is in `src/`. Each screen is built from small React components, one p
 
 | Folder      | What's in it                                                                                    |
 | ----------- | ----------------------------------------------------------------------------------------------- |
-| `app/`      | The shell around every screen: header, status strip, toast, the list of screens and addresses   |
+| `app/`      | The shell around every screen: header, toast, the list of screens and addresses                 |
 | `features/` | One folder per part of the product (see the next table)                                         |
 | `ui/`       | Small building blocks used in more than one place: pills, switches, dropdowns, the "i" button   |
 | `lib/`      | The rules, with no screen code: matching, ordering, freshness, counts, wording                  |
@@ -37,7 +37,9 @@ Everything is in `src/`. Each screen is built from small React components, one p
 | To change                                                             | Open                                                                                                                                  |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Colors, white space, text sizes, corner rounding, shadows             | `src/styles/tokens.css`                                                                                                               |
-| The header, the tabs, the dark strip under it                         | `src/app/Header.tsx`, `src/app/StatusStrip.tsx`                                                                                       |
+| The header, the county logo, the tabs                                 | `src/app/Header.tsx`                                                                                                                  |
+| The "Sample counts, not real" notice                                  | `src/app/SampleNotice.tsx`                                                                                                            |
+| The count above the cards, and "Last updated"                         | `src/features/board/ResultsSummary.tsx`                                                                                               |
 | Which screens exist and their addresses                               | `src/app/router.tsx`                                                                                                                  |
 | The board screen as a whole                                           | `src/features/board/BoardPage.tsx`                                                                                                    |
 | The filter box (types, sex, level of care, facilities, More filters)  | `src/features/filters/`, starting at `FilterBar.tsx`                                                                                  |
@@ -48,7 +50,7 @@ Everything is in `src/`. Each screen is built from small React components, one p
 | Location: address or ZIP search and the distance limit                | `src/features/location/PlaceSearch.tsx`                                                                                               |
 | Sort, and the list or map switch                                      | `src/features/location/SortBar.tsx`                                                                                                   |
 | A facility card                                                       | `src/features/facility/FacilityCard.tsx` and the parts it lists                                                                       |
-| The big totals on a card ("10 male beds")                             | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`                                                                     |
+| The totals under a card's address ("10 male beds")                    | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`                                                                     |
 | The "who they take" box for a whole facility                          | `src/features/facility/WhoTheyTake.tsx`, content in `src/lib/rules.ts`                                                                |
 | One program's line: name, freshness, Male and Female counts           | `src/features/programs/`, starting at `ProgramLine.tsx`                                                                               |
 | Who one program takes (opens under its name, starts closed)           | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`                                                             |
@@ -89,18 +91,18 @@ Everything is in `src/`. Each screen is built from small React components, one p
 
 Ten principles guide every screen. Each has a test, so a new screen can be checked against it.
 
-| Principle                                                    | Test                                                                                                         |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| 1. The answer comes first: what's open, for whom, how recent | After a common search on a phone, the first open count shows without scrolling                               |
-| 2. Three levels of text                                      | A card uses three text sizes. Blur it, and the name and count still stand out                                |
-| 3. Honest about what we know                                 | Every count has a time beside it, and every gap says to ask                                                  |
-| 4. One main action: calling                                  | One button on each card is visibly stronger than the rest                                                    |
-| 5. Show what differs                                         | No sentence repeats from card to card in the default view                                                    |
-| 6. Color means status                                        | Pale green is Open, red is Full, amber is aging, gray is unknown, and none of them is used for anything else |
-| 7. Mistakes are cheap                                        | Every save offers Undo                                                                                       |
-| 8. Never lose their place                                    | Open a facility, go back, and nothing has moved                                                              |
-| 9. Works for everyone                                        | The scan and the keyboard run below both pass (WCAG 2.2 AA)                                                  |
-| 10. Compact, not bare                                        | A new screen reuses existing parts and adds no new styles                                                    |
+| Principle                                                    | Test                                                                                                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 1. The answer comes first: what's open, for whom, how recent | After a common search on a phone, the first open count shows without scrolling                                   |
+| 2. Three levels of text                                      | A card uses three text sizes, plus small print for update times. Blur it, and the name and count still stand out |
+| 3. Honest about what we know                                 | Every count has a time beside it, and every gap says to ask                                                      |
+| 4. One main action: calling                                  | One button on each card is visibly stronger than the rest                                                        |
+| 5. Show what differs                                         | No sentence repeats from card to card in the default view                                                        |
+| 6. Color means status                                        | Green is open, pale red is Full, amber is aging, gray is unknown, and none of them is used for anything else     |
+| 7. Mistakes are cheap                                        | Every save offers Undo                                                                                           |
+| 8. Never lose their place                                    | Open a facility, go back, and nothing has moved                                                                  |
+| 9. Works for everyone                                        | The scan and the keyboard run below both pass (WCAG 2.2 AA)                                                      |
+| 10. Compact, not bare                                        | A new screen reuses existing parts and adds no new styles                                                        |
 
 What follows from them in the code:
 
@@ -111,22 +113,24 @@ What follows from them in the code:
 - The saved message goes away by itself, so nothing can only be done from it. The card keeps an Undo for the last referral, decline or count until the next save, and "Clear all, new client" can be put back from its message.
 - A fact nobody has confirmed is never left blank and never repeated: the known facts are listed, then one "Not confirmed, ask the program" line names the rest.
 - Every card is laid out in full, and what someone opened (More filters) is kept for the visit, so Back from a facility page lands on the same card.
-- Text you can click is underlined. A filled blue pill is something picked or the main action (`--action` in `tokens.css`). Green on the board only means open. The marketing site keeps green buttons.
+- Text you can click is underlined. A filled blue pill is something picked or the main action (`--action` in `tokens.css`). Green on the board only means open, and every opening uses the same one (`--open` and `--open-bg`): totals, counts, Open pills and map pins. The marketing site keeps green buttons.
+- On a card, the phone number is at the top right with the log buttons under it. The address comes first under the name, then the provider that runs the place, labeled. The website is an icon beside the name.
 - Location has its own place on the results row, apart from the filter box.
 - White space comes from the `--space-` tokens in `tokens.css`, so one change opens up or tightens every screen.
 
 ## Text sizes
 
-There are four text sizes and three weights, all in `src/styles/tokens.css`. Don't type a `font-size` or a number for `font-weight` into a component.
+There are five text sizes and three weights, all in `src/styles/tokens.css`. Don't type a `font-size` or a number for `font-weight` into a component.
 
-| Token         | Used for                                          | Computer | Phone |
-| ------------- | ------------------------------------------------- | -------- | ----- |
-| `--type-page` | A page's title                                    | 24px     | 26px  |
-| `--type-lead` | The answer: a facility's name and its open counts | 20px     | 24px  |
-| `--type-sub`  | A program's name, a section title                 | 15px     | 18px  |
-| `--type-text` | Everything else                                   | 13px     | 16px  |
+| Token          | Used for                                                | Computer | Phone |
+| -------------- | ------------------------------------------------------- | -------- | ----- |
+| `--type-page`  | A page's title                                          | 24px     | 26px  |
+| `--type-lead`  | The answer: a facility's name and its open counts       | 20px     | 24px  |
+| `--type-sub`   | A program's name, a section title                       | 15px     | 18px  |
+| `--type-text`  | Everything else                                         | 13px     | 16px  |
+| `--type-small` | When a count was last updated, under the program's name | 12px     | 14px  |
 
-Inside `--type-text`, importance comes from weight and color: `--strong` for a label or a button, the `--moss` color for facts that can wait, plain for the rest. `--heavy` is only for the page title, the facility name, the counts and Full. Nothing on a phone is smaller than 16px.
+Inside `--type-text`, importance comes from weight and color: `--strong` for a label or a button, the `--moss` color for facts that can wait, plain for the rest. `--heavy` is only for the page title, the facility name, the counts and Full. On a phone only `--type-small` is under 16px.
 
 ## Accessibility (WCAG 2.2 AA)
 

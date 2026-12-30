@@ -44,6 +44,8 @@
   --deep: #13302a;
 
   /* Status */
+  /* One green for everything that says something is open: totals, counts, Open pills, map pins. */
+  --open: var(--mint-700);
   --open-bg: #ddf5ea;
   --few: #7a5200;
   --few-bg: #fcf1d9;
@@ -60,11 +62,12 @@
   --map-land: #edf2f0;
 
   /*
-   * Type: four sizes and three weights, and nothing in between.
+   * Type: five sizes and three weights, and nothing in between.
    *   --type-page   a page's title
    *   --type-lead   the answer: a facility's name and its open counts
    *   --type-sub    a program's name, a section title
    *   --type-text   everything else
+   *   --type-small  when a count was last updated, under the program's name
    * Inside --type-text, importance is said three ways: --strong for a label or a button,
    * the --moss color for facts that can wait, and plain for the rest.
    */
@@ -72,6 +75,7 @@
   --type-lead: 20px;
   --type-sub: 15px;
   --type-text: 13px;
+  --type-small: 12px;
   --regular: 400;
   --strong: 600;
   --heavy: 700;
@@ -103,12 +107,13 @@
 }
 
 @media (max-width: 640px) {
-  /* Nothing on a phone is smaller than 16px, so the steps above it are bigger too. */
+  /* On a phone the main text is 16px, so the steps above it are bigger too. Only --type-small is under it. */
   :root {
     --type-page: 26px;
     --type-lead: 24px;
     --type-sub: 18px;
     --type-text: 16px;
+    --type-small: 14px;
     --control: 40px;
     --space-page-side: 16px;
     --space-section: 18px;

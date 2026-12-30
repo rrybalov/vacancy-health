@@ -40,7 +40,7 @@
 .card-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px 24px;
+  gap: 12px 24px;
   align-items: start;
 }
 .card-identity {
@@ -49,18 +49,22 @@
   align-items: flex-start;
   gap: 5px;
 }
-.card h2 {
+/* The name and its icon links stay together. A tag drops under them when there is no room. */
+.card-name,
+.card-name > div {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px 10px;
+  gap: 2px 6px;
+}
+.card-name {
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+.card h2 {
   font-size: var(--type-lead);
   font-weight: var(--heavy);
   line-height: 1.2;
   letter-spacing: -0.018em;
-}
-.card h2 .tag {
-  letter-spacing: 0;
 }
 .card h2 a {
   padding-block: 0;
@@ -71,6 +75,33 @@
   color: var(--action);
   text-decoration: underline;
 }
+/* The address comes first, then who runs the place, a step quieter and clear of it. */
+.card-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+}
+.card-address {
+  display: flex;
+  gap: 6px;
+  color: var(--body);
+}
+.card-address svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.5em;
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 1.6;
+}
+
+/*
+ * Call is at the top right, beside the name, and the log buttons are under it.
+ * Where there isn't room for the log buttons on the right, they take a row of their own.
+ */
+.card-head .actions {
+  display: contents;
+}
 .call {
   display: inline-flex;
   align-items: center;
@@ -80,6 +111,7 @@
   border-radius: 999px;
   background: var(--action);
   color: var(--white);
+  font-weight: var(--strong);
   text-decoration: none;
 }
 .call:hover {
@@ -88,8 +120,8 @@
 }
 
 /* Programs */
-.card-programs > ul {
-  margin-top: 12px;
+.card-identity .total {
+  margin-top: 8px;
 }
 .card-programs li {
   border-top: 1px solid var(--stone);
@@ -100,7 +132,7 @@
   font-weight: var(--strong);
 }
 .card-programs > .other-programs {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 /* Programs outside the filters are a step quieter, names and numbers alike. */
 .card .other-programs b {
@@ -120,6 +152,34 @@
   background: rgb(255 255 255 / 65%);
 }
 
+/* Everything wider than a phone. */
+@container (min-width: 420px) {
+  .card-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .card-head .call {
+    justify-self: end;
+  }
+  .card-head .log-buttons,
+  .card-head .log-saved {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* Room for the log buttons on the right: the name and address run beside both rows of buttons. */
+@container (min-width: 700px) {
+  .card-head {
+    grid-template-rows: auto 1fr;
+  }
+  .card-identity {
+    grid-row: 1 / span 2;
+  }
+  .card-head .log-buttons {
+    grid-column: 2;
+  }
+}
+
 /* Wide cards: programs on the left two thirds, who they take on the right. */
 @container (min-width: 860px) {
   .card {
@@ -127,7 +187,6 @@
   }
   .card-head {
     grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 @container (max-width: 680px) {
@@ -141,13 +200,9 @@
   .card-identity .total {
     margin-block: 2px;
   }
-  /* Call runs across the card with any other link beside it. The log buttons share the next row. */
-  .card .actions {
-    gap: 10px 8px;
-  }
+  /* Call runs across the card. The log buttons share the next row. */
   /* If the text is made much bigger, the number drops under the word instead of being cut off. */
   .card .call {
-    flex: 1 1 60%;
     flex-wrap: wrap;
     justify-content: center;
     row-gap: 0;
@@ -155,5 +210,12 @@
   }
   .card .call span {
     flex: none;
+  }
+}
+
+/* A zoomed-in screen: the icon drops under a name with a long word in it. */
+@media (max-width: 340px) {
+  .card-name > div {
+    flex-wrap: wrap;
   }
 }

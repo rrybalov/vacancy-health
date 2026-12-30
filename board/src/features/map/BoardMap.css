@@ -33,7 +33,7 @@
   color: var(--moss);
 }
 .map-legend .open {
-  background: var(--mint-700);
+  background: var(--open);
 }
 .map-legend .unknown {
   background: var(--unknown);

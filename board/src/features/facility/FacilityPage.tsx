@@ -52,7 +52,7 @@ export function FacilityPage() {
       <header>
         <div>
           <h1>{facility.name}</h1>
-          {facility.org !== facility.name && <p className="org">{facility.org}</p>}
+          {facility.org !== facility.name && <p className="org">Provider: {facility.org}</p>}
           {facility.outOfCounty && (
             <p className="tags">
               <span className="tag">Out of county</span>

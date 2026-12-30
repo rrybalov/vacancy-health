@@ -1,32 +1,55 @@
 .site-header {
   background: var(--white);
+  box-shadow: 0 1px 0 var(--stone);
 }
 .site-header-row {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template:
+    'brand nav' auto
+    'county notice' auto / auto auto;
   justify-content: space-between;
-  gap: 8px 16px;
-  min-height: 64px;
-}
-.brand {
-  display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px 24px;
+  padding-block: 16px;
+}
+
+/* The product's name first, then the county it is for. */
+.brand {
+  grid-area: brand;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   color: var(--deep);
+  font-size: var(--type-page);
+  font-weight: var(--heavy);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
-.county {
-  font-size: var(--type-sub);
-  font-weight: var(--heavy);
+.brand:hover {
+  color: var(--deep);
 }
-.brand img {
+.county {
+  grid-area: county;
+  font-size: var(--type-sub);
+  font-weight: var(--strong);
+}
+.county img {
   display: block;
-  height: 32px;
+  height: 22px;
   width: auto;
+}
+.sample-notice {
+  grid-area: notice;
+  justify-self: end;
 }
 
 nav {
+  grid-area: nav;
+  justify-self: end;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 nav a {
@@ -51,15 +74,25 @@ nav a.active {
 
 @media (max-width: 640px) {
   .site-header-row {
-    flex-wrap: wrap;
-    gap: 0 12px;
-    padding-block: 8px;
+    grid-template:
+      'brand brand' auto
+      'county notice' auto
+      'nav nav' auto / auto 1fr;
+    column-gap: 12px;
+    padding-block: 12px 10px;
   }
-  .site-header nav {
-    width: 100%;
+  .county img {
+    height: 20px;
+  }
+  .sample-notice {
+    font-size: var(--type-small);
+  }
+  nav {
+    justify-self: start;
+    gap: 2px;
   }
   nav a {
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 13px;
   }
 }

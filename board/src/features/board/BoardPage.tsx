@@ -142,7 +142,7 @@ export function BoardPage() {
 
       <div className="results-bar">
         <div className="results-head">
-          <ResultsSummary results={results} />
+          <ResultsSummary results={results} now={now} />
           <FilterChips
             // The folded row already names every filter, so none needs a chip of its own.
             hidden={folded ? [] : outOfSight(on, showMore)}

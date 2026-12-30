@@ -170,3 +170,13 @@ export function holdOrder(fresh: Result[], loose: Result[], held: readonly strin
 /** True when two lists show the same facilities in the same order. */
 export const sameOrder = (a: Result[], b: Result[]) =>
   a.length === b.length && a.every((r, i) => r.facility.id === b[i]!.facility.id);
+
+/** When any program in these results last sent an update. */
+export function lastUpdate(results: Result[]): number | null {
+  const times = results.flatMap((r) =>
+    [...r.rows, ...r.others].flatMap((row) =>
+      row.availability ? [row.availability.updatedAt] : [],
+    ),
+  );
+  return times.length ? Math.max(...times) : null;
+}

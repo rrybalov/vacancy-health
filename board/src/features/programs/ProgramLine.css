@@ -1,14 +1,13 @@
 /*
- * One row per program.
- * Narrow: two lines, the name, then freshness on the left with the counts on the right, so the numbers
- * run down the right edge of the card. If freshness would get too narrow to read, the counts drop to a
- * line of their own, still on the right. Wide: name, freshness and counts on one line.
+ * One row per program: the name, when it was last updated under that in small text, and the counts on the right.
+ * Narrow, the counts share the second line. If the update time would get too narrow to read, they drop to a
+ * line of their own, still on the right. Wide, they sit beside both lines.
  */
 .program-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 12px;
+  gap: 5px 16px;
   padding-block: var(--space-row);
 }
 .program-line .freshness {
@@ -78,7 +77,7 @@ li.full .program-name b {
   padding: 0 11px;
   border-radius: 999px;
   background: var(--open-bg);
-  color: var(--mint-900);
+  color: var(--open);
   font-weight: var(--strong);
   white-space: nowrap;
 }
@@ -103,50 +102,43 @@ li.full .program-name b {
 }
 .program-open .pill.full {
   min-width: 84px;
-  font-weight: var(--heavy);
 }
 
 /*
  * Wide layout. A card goes by its own width, the facility page by the window's.
- * Every pill has the same width, and one that covers both sexes is as wide as two, so the numbers line up.
+ * Every pill has the same width, and one that covers both sexes is as wide as two, so they line up.
  */
-@container (min-width: 860px) {
+@container (min-width: 520px) {
   .card .program-line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 178px 202px;
-  }
-  .card .freshness {
-    grid-area: 1 / 2;
+    grid-template-columns: minmax(0, 1fr) 202px;
   }
   .card .program-open {
-    grid-area: 1 / 3;
+    grid-area: 1 / 2 / span 2;
   }
   .card .open-count {
     width: 98px;
   }
   .card .open-count.any,
   .card .open-count.unsaid,
-  .card .program-open .pill.full {
+  .card .program-open .pill {
     width: 202px;
   }
 }
-@media (min-width: 901px) {
+@media (min-width: 641px) {
   .program-lines .program-line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 178px 202px;
-  }
-  .program-lines .freshness {
-    grid-area: 1 / 2;
+    grid-template-columns: minmax(0, 1fr) 202px;
   }
   .program-lines .program-open {
-    grid-area: 1 / 3;
+    grid-area: 1 / 2 / span 2;
   }
   .program-lines .open-count {
     width: 98px;
   }
   .program-lines .open-count.any,
   .program-lines .open-count.unsaid,
-  .program-lines .program-open .pill.full {
+  .program-lines .program-open .pill {
     width: 202px;
   }
 }
