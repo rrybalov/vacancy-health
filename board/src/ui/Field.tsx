@@ -13,7 +13,7 @@ interface Props {
 export function Field({ label, inline, children }: Props) {
   return (
     <label className={inline ? 'inline-field' : 'field'}>
-      {label}
+      <span className="field-label">{label}</span>
       {children}
     </label>
   );

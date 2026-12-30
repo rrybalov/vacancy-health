@@ -52,7 +52,12 @@ export function PlaceFilter({ location }: { location: BoardLocation }) {
   };
 
   return (
-    <div className="place-filter" role="group" aria-labelledby="place-legend" ref={box}>
+    <div
+      className={place ? 'place-filter set' : 'place-filter'}
+      role="group"
+      aria-labelledby="place-legend"
+      ref={box}
+    >
       <p className="legend" id="place-legend">
         Near
       </p>

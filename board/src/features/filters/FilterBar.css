@@ -23,10 +23,10 @@
   border-top: 1px solid var(--stone);
 }
 
-@media (min-width: 361px) and (max-width: 640px) {
+@media (min-width: 321px) and (max-width: 640px) {
   /*
    * Facility types scroll sideways in one row instead of wrapping into several.
-   * Below 361px, which is also what a zoomed-in screen looks like, they wrap, so nothing needs sideways scrolling (WCAG 1.4.10).
+   * At 320px, which is what a zoomed-in screen looks like, they wrap, so nothing needs sideways scrolling (WCAG 1.4.10).
    */
   .facility-types > div {
     flex-wrap: nowrap;
@@ -44,14 +44,15 @@
   /*
    * On a phone the filters are four tight rows, so results start higher on the screen:
    * types, sex, where to search from, then Open now and More filters.
-   * These three labels are left to screen readers. The options say what they are.
+   * These labels are left to screen readers, since the options say what they are.
+   * "Near" stays while the address box shows, because the hint inside the box goes away once someone types.
    */
   .filters {
     gap: 8px;
   }
   .facility-types legend,
   .filter-row > .pill-choice legend,
-  .place-filter .legend {
+  .place-filter.set .legend {
     position: absolute;
     width: 1px;
     height: 1px;

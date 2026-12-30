@@ -24,7 +24,10 @@ export function Info({ label, children }: { label: string; children: ReactNode }
   return (
     <span className="info" ref={ref}>
       <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true">i</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.6" />
+          <path d="M10 9.4v4.9M10 5.9v.1" />
+        </svg>
       </button>
       {open && (
         <span className="info-panel" role="note" ref={panel}>

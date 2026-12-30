@@ -7,6 +7,14 @@ export interface ToastLink {
   label: string;
 }
 
+/** What a message can carry besides its words. */
+export interface ToastExtras {
+  /** A link at the end, such as "Referrals" after logging one. */
+  link?: ToastLink;
+  /** Takes back what the message is about. Shown as an Undo button. */
+  undo?: () => void;
+}
+
 /** What goes with the message that says a change was saved. */
 export interface Saved {
   link?: ToastLink;
@@ -17,6 +25,19 @@ export interface Saved {
   undone?: string;
   /** Anything else to put back when the change is undone. */
   onUndo?: () => void;
+  /** The program the change was for, and a few words for its card, such as "Referral logged: Hospital detox." */
+  card?: { programId: string; text: string };
+}
+
+/**
+ * The last referral, decline or count this person logged, while it can still be taken back.
+ * The message with Undo goes away after a few seconds. The facility's card keeps this one until
+ * the next change is saved, so nobody has to race the message.
+ */
+export interface LastSave {
+  programId: string;
+  text: string;
+  undo: () => void;
 }
 
 export interface BoardContextValue {
@@ -25,6 +46,12 @@ export interface BoardContextValue {
   now: number;
   /** Saves a change, shows the new board, and says what happened. */
   act: (change: Promise<Board>, done: string, more?: Saved) => Promise<void>;
+  lastSave: LastSave | null;
+  /**
+   * Shows a short message at the bottom of the screen, for something that wasn't a save.
+   * Returns a way to take the message down early.
+   */
+  say: (text: string, extras?: ToastExtras) => () => void;
 }
 
 export const BoardContext = createContext<BoardContextValue | null>(null);

@@ -50,21 +50,30 @@ export function LogForm({ mode, name, rows, sex, onDone }: Props) {
   const space = group?.label ?? null;
 
   // Each save says what it was and offers Undo, since these are logged in the middle of a call.
+  // The message goes away after a few seconds, so the card keeps a line with its own Undo.
   const where = `${name}, ${level}.`;
+  const onCard = (what: string) => ({ programId, text: `${what}: ${level}.` });
   const logReferral = () =>
     act(
       source.logReferral({ programId, space, searchMs: takeSearchTime() }),
       `Referral logged: ${where}`,
-      // Taking the referral back means the search for a place isn't over, so its clock carries on.
-      { link: REFERRALS, undone: `Referral taken back: ${where}`, onUndo: resumeSearch },
+      {
+        link: REFERRALS,
+        undone: `Referral taken back: ${where}`,
+        // Taking the referral back means the search for a place isn't over, so its clock carries on.
+        onUndo: resumeSearch,
+        card: onCard('Referral logged'),
+      },
     ).then(onDone);
   const logDecline = (reason: DeclineReason, rule: string | null) =>
     act(source.logDecline({ programId, space, reason, rule }), `Decline logged: ${where}`, {
       undone: `Decline taken back: ${where}`,
+      card: onCard('Decline logged'),
     }).then(onDone);
   const reportCount = (counts: { space: Space; open: number }[], note: string) =>
     act(source.reportCount({ programId, counts, note }), `Count saved: ${where}`, {
       undone: `Count taken back: ${where}`,
+      card: onCard('Count saved'),
     }).then(onDone);
 
   return (

@@ -31,12 +31,15 @@
     width: 100%;
   }
   /*
-   * The box, Set and "Use my location" share one row. The box keeps room for its hint,
-   * so on the narrowest screens "Use my location" drops to its own line instead.
+   * The box, Set and "Use my location" share one row down to 360px wide.
+   * Narrower than that, "Use my location" drops to its own line.
    */
   .address-search .picker {
-    flex: 1 1 130px;
+    flex: 1 1 100px;
     width: auto;
+  }
+  .address-search input {
+    padding-inline: 8px;
   }
   /* As wide as the filter box's inside: the screen, less the page margins and the box's padding. */
   .panel.suggestions {

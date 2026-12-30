@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { type Chip, type Filters, NO_FILTERS } from '../../lib/filters';
+import type { Chip, Filters } from '../../lib/filters';
 import './FilterChips.css';
 
 interface Props {
@@ -8,13 +8,14 @@ interface Props {
   /** How many filters are on in all, in sight or not. */
   on: number;
   onChange: (next: Filters) => void;
+  onClearAll: () => void;
 }
 
 /**
  * One removable chip per filter that is on but out of sight (inside a dropdown or behind More filters),
  * plus a way to clear every filter for the next client.
  */
-export function FilterChips({ hidden, on, onChange }: Props) {
+export function FilterChips({ hidden, on, onChange, onClearAll }: Props) {
   // Removing a chip takes away the button that had the keyboard. It moves to the chip that slid into
   // its place, then to "Clear all", or to the result count once no filter is left.
   const list = useRef<HTMLUListElement>(null);
@@ -29,6 +30,10 @@ export function FilterChips({ hidden, on, onChange }: Props) {
   const remove = (index: number, next: Filters) => {
     removedAt.current = index;
     onChange(next);
+  };
+  const clearAll = () => {
+    removedAt.current = 0;
+    onClearAll();
   };
 
   if (!on) return null;
@@ -47,7 +52,7 @@ export function FilterChips({ hidden, on, onChange }: Props) {
         </li>
       ))}
       <li>
-        <button type="button" className="link" onClick={() => remove(0, NO_FILTERS)}>
+        <button type="button" className="link" onClick={clearAll}>
           Clear all, new client
         </button>
       </li>

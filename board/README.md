@@ -54,6 +54,7 @@ Everything is in `src/`. Each screen is built from small React components, one p
 | Log referral, Log decline, Report a count                                  | `src/features/logging/`, starting at `LogActions.tsx`                                                                                |
 | The reasons offered for a decline                                          | `src/lib/declines.ts`                                                                                                                |
 | The saved message and its Undo                                             | `src/app/Toast.tsx`. What each save says is in `src/features/logging/LogForm.tsx`, and `undoLast()` in the data source takes it back |
+| The Undo that stays on a card after the message has gone                   | `lastSave` in `src/app/useBoardData.ts`, shown by `src/features/logging/LogActions.tsx`                                              |
 | The "Not confirmed, ask the program" line                                  | `NotConfirmed` in `src/ui/Detail.tsx`                                                                                                |
 | The facility page                                                          | `src/features/facility/FacilityPage.tsx` and the parts it lists                                                                      |
 | The map, its pins and its colors                                           | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins)                                                          |
@@ -103,6 +104,7 @@ What follows from them in the code:
 
 - On a phone the facility's total sits right under its name, the filter box is four short rows, and More filters starts closed. A filter that is on but out of sight gets a removable tag; one that shows as a filled-in button doesn't.
 - Call is the only solid button on a card. The log buttons are outlined and quieter.
+- The saved message goes away by itself, so nothing can only be done from it. The card keeps an Undo for the last referral, decline or count until the next save, and "Clear all, new client" can be put back from its message.
 - A fact nobody has confirmed is never left blank and never repeated: the known facts are listed, then one "Not confirmed, ask the program" line names the rest.
 - Every card is laid out in full, and what someone opened (More filters) is kept for the visit, so Back from a facility page lands on the same card.
 - Text you can click is underlined. A filled green pill is something picked or the main action.
@@ -135,6 +137,9 @@ Rules that keep it passing:
 - Anything you can click is at least 24px tall and wide, or has that much room around it. A plain text link gets there with padding (`a:not([class])` in `base.css`).
 - The outline of a box you type in uses `--edge`, not `--line`. `--line` is too faint to be the only thing marking a control.
 - A state is never shown by a pale color alone. Pressed pills and the current tab are filled, and statuses have a word.
+- Something that isn't a status never uses a status color. An open log button and a plain tag such as "Out of county" use the neutral `--stone`.
+- While the saved message is up, `Toast.tsx` sets `scroll-padding-bottom` on the page, so the keyboard never lands on something hidden under it.
+- An icon is drawn (an `svg`), not a letter with its own text size.
 - When a control disappears after it is used (a form closes, a chip is removed, a row changes), put the keyboard somewhere sensible. See `LogActions.tsx`, `FilterChips.tsx` and `ReferralRow.tsx`.
 - When a narrow screen needs a different order, change the order in the component with `useMediaQuery`, not with CSS `order`, so the keyboard follows what is seen.
 - Each screen calls `usePageTitle()` and has one `<h1>` (use `<PageTitle>`). An "i" button sits beside a heading, not inside it.

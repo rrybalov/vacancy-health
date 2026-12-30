@@ -1,7 +1,7 @@
-import { Fragment, Suspense, useCallback, useMemo, useState } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
 import { usePageTitle } from '../../app/usePageTitle';
-import { chips, outOfSight } from '../../lib/filters';
+import { chips, type Filters, NO_FILTERS, outOfSight } from '../../lib/filters';
 import type { Result } from '../../lib/search';
 import { ONE_COLUMN, useMediaQuery } from '../../lib/useMediaQuery';
 import { useVisitState } from '../../lib/useVisitState';
@@ -21,7 +21,7 @@ import './BoardPage.css';
 
 /** The main screen: filters, a line that sums up the results, then one card per facility, with an optional map. */
 export function BoardPage() {
-  const { board, now } = useBoard();
+  const { board, now, say } = useBoard();
   usePageTitle('Open beds and intake slots');
   const view = useBoardView();
   const { filters, location } = view;
@@ -39,6 +39,25 @@ export function BoardPage() {
     () => chips(filters, (id) => board.facilities.find((f) => f.id === id)?.name ?? id),
     [filters, board.facilities],
   );
+
+  // One press clears a whole search, so the message that says so can put it back.
+  // The offer ends when a filter changes again or the person leaves the board.
+  const endOffer = useRef<() => void>(undefined);
+  useEffect(() => () => endOffer.current?.(), []);
+  const setFilters = (next: Filters) => {
+    endOffer.current?.();
+    view.setFilters(next);
+  };
+  const clearAll = () => {
+    const before = filters;
+    setFilters(NO_FILTERS);
+    endOffer.current = say('Filters cleared.', {
+      undo: () => {
+        view.setFilters(before);
+        say('Filters put back.');
+      },
+    });
+  };
 
   // The facility picked on the map. Its card scrolls into view with an outline.
   const [selected, setSelected] = useState<string | null>(null);
@@ -84,7 +103,7 @@ export function BoardPage() {
         filters={filters}
         facilities={board.facilities}
         fits={fits}
-        onChange={view.setFilters}
+        onChange={setFilters}
         showMore={showMore}
         onShowMore={setShowMore}
         // The key starts the filter over when the location changes, which clears what was typed.
@@ -97,7 +116,8 @@ export function BoardPage() {
           <FilterChips
             hidden={outOfSight(on, showMore)}
             on={on.length}
-            onChange={view.setFilters}
+            onChange={setFilters}
+            onClearAll={clearAll}
           />
         </div>
         <SortBar

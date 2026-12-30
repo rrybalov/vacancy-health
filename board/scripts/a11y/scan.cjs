@@ -419,7 +419,10 @@ async function spacing(page, vp, name) {
         .getByRole('button', { name: /^Log referral/ })
         .click();
       await card().getByRole('button', { name: 'Save referral' }).click();
-      await page.getByText(/^Referral logged/).waitFor();
+      await page
+        .locator('.toast')
+        .getByText(/^Referral logged/)
+        .waitFor();
       await check(page, vp, 'toast');
       for (let i = 0; i < 4; i++) {
         await card()

@@ -15,8 +15,11 @@ export function App() {
   const { toast, showToast, hold, release } = useToast();
   useRouteFocus();
   useSearchClock();
-  const { board, failed, now, act } = useBoardData(showToast);
-  const value = useMemo(() => board && { board, now, act }, [board, now, act]);
+  const { board, failed, now, act, lastSave } = useBoardData(showToast);
+  const value = useMemo(
+    () => board && { board, now, act, lastSave, say: showToast },
+    [board, now, act, lastSave, showToast],
+  );
 
   return (
     <>

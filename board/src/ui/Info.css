@@ -16,17 +16,17 @@
   background: none;
   color: var(--moss);
 }
-/* The "i" is an icon, so its size is not one of the type sizes. */
-.info > button span {
-  display: grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  font-size: 10.5px;
-  font-weight: var(--heavy);
-  line-height: 1;
+/* The "i" in its circle is drawn (Info.tsx), so it has no text size of its own. */
+.info > button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.info > button path {
+  stroke-width: 2.2;
 }
 /* Info.tsx sets `left` so the whole panel stays on the screen. */
 .info-panel {
@@ -54,9 +54,8 @@
     height: 28px;
     margin: 0;
   }
-  .info > button span {
-    width: 20px;
-    height: 20px;
-    font-size: 13px;
+  .info > button svg {
+    width: 21px;
+    height: 21px;
   }
 }

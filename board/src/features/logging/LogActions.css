@@ -22,9 +22,19 @@
 .log-verb {
   white-space: pre;
 }
+/* Open, with its form underneath. A neutral fill, because pale green means a program is open. */
 .log-button[aria-expanded='true'] {
-  border-color: var(--mint-700);
-  background: var(--mint-50);
+  border-color: var(--body);
+  background: var(--stone);
+}
+/* What was just logged here, with a way to take it back. It stays until the next change is saved. */
+.log-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 6px;
+  color: var(--moss);
 }
 /* The three log buttons stay together when the row wraps. */
 .log-buttons {

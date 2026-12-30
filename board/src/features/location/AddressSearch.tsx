@@ -27,8 +27,8 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
     onNote(text);
   };
   const listId = useId();
-  // A shorter hint on a phone, so the box, Set and "Use my location" share one row.
-  const hint = useMediaQuery(PHONE) ? 'Address or ZIP' : 'Address or ZIP code';
+  // A shorter hint on a phone, so the box, Set and "Use my location" share one row and the hint still fits.
+  const hint = useMediaQuery(PHONE) ? 'Address, ZIP' : 'Address or ZIP code';
 
   const loadFailed = useCallback(
     () => onNote('Address search didn’t load. Use a ZIP code.'),

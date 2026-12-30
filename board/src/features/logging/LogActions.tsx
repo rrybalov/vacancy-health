@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { useBoard } from '../../app/BoardContext';
 import type { Sex } from '../../data/types';
 import type { Row } from '../../lib/search';
 import { LogForm, type LogMode } from './LogForm';
@@ -23,15 +24,29 @@ interface Props {
 
 /**
  * Contact links and the three log buttons in one row (two on a phone: contact, then logging).
- * Pressing a button opens its small form underneath.
+ * Pressing a button opens its small form underneath. After a save, a line with Undo takes the form's place
+ * and stays until the next change is saved.
  */
 export function LogActions({ name, rows, sex, children }: Props) {
+  const { lastSave } = useBoard();
   const [mode, setMode] = useState<LogMode | null>(null);
   // When a form closes, the keyboard goes back to the button that opened it.
   const buttons = useRef<Partial<Record<LogMode, HTMLButtonElement | null>>>({});
+  const lastMode = useRef<LogMode>('referral');
   const close = () => {
-    if (mode) buttons.current[mode]?.focus();
+    if (mode) {
+      buttons.current[mode]?.focus();
+      lastMode.current = mode;
+    }
     setMode(null);
+  };
+
+  // What was just logged for one of this facility's programs.
+  const saved = lastSave && rows.some((r) => r.program.id === lastSave.programId) ? lastSave : null;
+  // Undo takes its own button away, so the keyboard goes to the log button it came from.
+  const undo = () => {
+    saved?.undo();
+    buttons.current[lastMode.current]?.focus();
   };
   return (
     <>
@@ -60,6 +75,14 @@ export function LogActions({ name, rows, sex, children }: Props) {
         </div>
       </div>
       {mode && <LogForm mode={mode} name={name} rows={rows} sex={sex} onDone={close} />}
+      {saved && !mode && (
+        <p className="log-saved">
+          {saved.text}
+          <button type="button" className="link" aria-label={`Undo, ${name}`} onClick={undo}>
+            Undo
+          </button>
+        </p>
+      )}
     </>
   );
 }

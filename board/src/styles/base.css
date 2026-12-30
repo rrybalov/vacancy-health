@@ -251,10 +251,11 @@ input[type='checkbox']:not([role]) {
   gap: 5px;
   margin-block: 3px;
 }
+/* A plain fact such as "Out of county". A neutral fill, so it doesn't read as the Unknown status. */
 .tag {
   padding: 2px 8px;
   border-radius: 7px;
-  background: var(--unknown-bg);
+  background: var(--stone);
   color: var(--body);
   font-size: var(--type-text);
   font-weight: var(--strong);

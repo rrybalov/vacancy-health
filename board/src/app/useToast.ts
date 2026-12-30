@@ -1,13 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import type { ToastLink } from './BoardContext';
+import type { ToastExtras } from './BoardContext';
 
-/** What a message can carry besides its words. */
-export interface ToastExtras {
-  /** A link at the end, such as "Referrals" after logging one. */
-  link?: ToastLink;
-  /** Takes back what the message is about. Shown as an Undo button. */
-  undo?: () => void;
-}
 export interface ToastMessage extends ToastExtras {
   text: string;
 }
@@ -16,8 +9,8 @@ const SHOW_FOR_MS = 8000;
 
 /**
  * One short message at the bottom of the screen that goes away by itself.
- * `hold` keeps it up while someone points at it or tabs to its link, and `release` starts the clock again,
- * so nobody is rushed (WCAG 2.2.1).
+ * `hold` keeps it up while someone points at it or tabs to its link, and `release` starts the clock again.
+ * Nothing can only be done from here: Undo for a save is also on the facility's card (WCAG 2.2.1).
  */
 export function useToast() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -28,10 +21,13 @@ export function useToast() {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToast(null), SHOW_FOR_MS);
   }, []);
+  /** Shows a message. Returns a way to take it down early, which does nothing once another message has replaced it. */
   const showToast = useCallback(
     (text: string, extras?: ToastExtras) => {
-      setToast({ text, ...extras });
+      const message = { text, ...extras };
+      setToast(message);
       release();
+      return () => setToast((showing) => (showing === message ? null : showing));
     },
     [release],
   );

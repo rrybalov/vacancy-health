@@ -71,7 +71,7 @@ export const HELP_TOPICS: [string, string][] = [
   ],
   [
     'Undo',
-    'After you log a referral, a decline or a count, the message at the bottom of the screen has Undo. Ctrl+Z, or Cmd+Z on a Mac, does the same while the message is showing. Later, cancel a referral on the Referrals screen, or report the count again.',
+    'After you log a referral, a decline or a count, the message at the bottom of the screen has Undo. Ctrl+Z, or Cmd+Z on a Mac, does the same while the message is showing. The message goes away after a few seconds, but the facility’s card keeps its own Undo until you save something else. After that, cancel a referral on the Referrals screen, or report the count again. "Clear all, new client" can be put back the same way while its message is showing.',
   ],
   [
     'Map',

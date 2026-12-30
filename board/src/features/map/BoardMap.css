@@ -54,7 +54,7 @@
   box-shadow: 0 2px 8px rgb(19 48 42 / 14%);
 }
 .maplibregl-ctrl-attrib {
-  font-size: 11px;
+  font-size: var(--type-text);
 }
 /* The "use Ctrl and scroll to zoom" hint. MapLibre's own gray is too pale behind white words. */
 .maplibregl-cooperative-gesture-screen {

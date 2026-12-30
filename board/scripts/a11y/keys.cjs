@@ -147,6 +147,17 @@ const ok = (name, pass, detail = '') =>
       /results-total/.test(await focus()),
       await focus(),
     );
+    // Clearing a whole search by mistake is one key away from being put back.
+    await page.locator('.toast').getByText('Filters cleared.').waitFor();
+    await press('Control+z');
+    await page.locator('.toast').getByText('Filters put back.').waitFor();
+    ok(
+      T('Ctrl+Z after Clear all puts the filters back'),
+      (await chips.count()) === n - 1 && /results-total/.test(await focus()),
+      `${await chips.count()} chips, focus ${await focus()}`,
+    );
+    await page.getByRole('button', { name: 'Clear all, new client' }).click();
+    await page.locator('.toast').getByText('Filters cleared.').waitFor();
 
     // 5. Info: Enter opens, panel on screen, Escape closes and returns
     await page.getByRole('button', { name: 'What the statuses mean' }).focus();
@@ -215,7 +226,10 @@ const ok = (name, pass, detail = '') =>
     await press('Enter');
     await card.getByRole('button', { name: 'Save referral' }).focus();
     await press('Enter');
-    await page.getByText(/^Referral logged/).waitFor();
+    await page
+      .locator('.toast')
+      .getByText(/^Referral logged/)
+      .waitFor();
     ok(
       T('after Save referral, focus is back on Log referral'),
       /^Log referral/.test(await focus()),
@@ -238,7 +252,10 @@ const ok = (name, pass, detail = '') =>
     await press('Enter');
     await card.getByRole('button', { name: 'Save referral' }).focus();
     await press('Enter');
-    await page.getByText(/^Referral logged/).waitFor();
+    await page
+      .locator('.toast')
+      .getByText(/^Referral logged/)
+      .waitFor();
     await press('Tab');
     await toast.getByRole('button', { name: 'Undo' }).focus();
     ok(T('Undo in the message shows a focus ring'), (await ring()).outline, await focus());
@@ -247,6 +264,53 @@ const ok = (name, pass, detail = '') =>
     ok(
       T('after Undo in the message, focus goes back to where it came from'),
       /^Log decline/.test(await focus()),
+      await focus(),
+    );
+
+    // 7c. The message covers the bottom of the screen and goes away by itself.
+    // Nothing the keyboard reaches may sit under it, and Undo has to outlast it (WCAG 2.4.11, 2.2.1).
+    await logBtn.focus();
+    await press('Enter');
+    await card.getByRole('button', { name: 'Save referral' }).focus();
+    await press('Enter');
+    await toast.getByText(/^Referral logged/).waitFor();
+    // A referral can fill the program, which moves its card down the list. Find the card by its saved line.
+    const mine = page.locator('article').filter({ has: page.locator('.log-saved') });
+    await toast.hover(); // keeps the message up while the keyboard moves on
+    let under = '';
+    for (let i = 0; i < 40 && !under; i++) {
+      await press('Tab');
+      under = await page.evaluate(() => {
+        const at = document.activeElement;
+        const message = document.querySelector('.toast p');
+        if (!at || !message || at.closest('.toast')) return '';
+        const a = at.getBoundingClientRect();
+        const m = message.getBoundingClientRect();
+        const covered =
+          a.top >= m.top - 1 &&
+          a.bottom <= m.bottom + 1 &&
+          a.left >= m.left - 1 &&
+          a.right <= m.right + 1;
+        return covered || a.top >= innerHeight ? at.outerHTML.slice(0, 80) : '';
+      });
+    }
+    ok(T('40 Tabs with the message up never land under it'), !under, under);
+    await page.mouse.move(2, 2);
+    await mine.getByRole('button', { name: /^Log referral/ }).focus();
+    await press('Tab');
+    await press('Tab');
+    await press('Tab');
+    ok(
+      T('the card keeps its own Undo, three Tabs after Log referral'),
+      /^Undo, /.test(await focus()),
+      await focus(),
+    );
+    await toast.locator('p').waitFor({ state: 'detached', timeout: 12000 });
+    await press('Enter');
+    await page.getByText(/^Referral taken back/).waitFor();
+    ok(
+      T('after the message is gone, Undo on the card still works and focus goes to Log referral'),
+      /^Log referral/.test(await focus()) && !(await page.locator('.log-saved').count()),
       await focus(),
     );
     await logBtn.focus();
@@ -268,7 +332,10 @@ const ok = (name, pass, detail = '') =>
       await focus(),
     );
     await press('Enter');
-    await page.getByText(/^Decline logged/).waitFor();
+    await page
+      .locator('.toast')
+      .getByText(/^Decline logged/)
+      .waitFor();
     ok(
       T('after the decline saves, focus is back on Log decline'),
       /^Log decline/.test(await focus()),

@@ -35,11 +35,18 @@
     width: 100%;
     justify-content: space-between;
   }
-  /* The word "Sort" is hidden to save room; the menu still reads as one. */
+  /* The word "Sort" is left to screen readers to save room. The menu still reads as one. */
   .sort-and-view .inline-field {
     flex: 0 1 180px;
-    font-size: 0;
     gap: 0;
+  }
+  .sort-and-view .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .sort-and-view select {
     width: 100%;
