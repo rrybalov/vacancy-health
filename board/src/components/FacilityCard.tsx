@@ -30,33 +30,32 @@ export const FacilityCard = memo(function FacilityCard({ result, now, sex, refer
 
   return (
     <article className={`card ${result.status}${selected ? ' selected' : ''}`} id={`card-${f.id}`} onClick={openPage}>
-      <div className="who">
-        <h2><Link to={`/facility/${f.id}`} state={{ back }}>{f.name}</Link></h2>
-        {f.org !== f.name && <p className="org">{f.org}</p>}
-        <p className="where">
-          {f.street ? <a href={mapsLink(place)} target="_blank" rel="noreferrer">{place}</a> : place || 'Address not listed'}
-          {distance != null && <b> · {f.approx && 'about '}{milesLabel(distance)}</b>}
-        </p>
-        {f.outOfCounty && <p className="where">{drive && `${drive[0]!.toUpperCase()}${drive.slice(1)}. `}{f.transport ? 'Offers transport.' : 'Ask about transport.'} {county ? 'Takes county funding.' : 'Ask about county funding.'}</p>}
-        {(f.outOfCounty || possible.length > 0) && (
-          <p className="tags">
+      <header className="head">
+        <div className="who">
+          <h2>
+            <Link to={`/facility/${f.id}`} state={{ back }}>{f.name}</Link>
             {f.outOfCounty && <span className="tag">Out of county</span>}
-            {possible.length > 0 && <span className="tag maybe">Possible match: ask about {possible.join(', ')}</span>}
+          </h2>
+          <p className="where">
+            {f.org !== f.name && <span className="org">{f.org} · </span>}
+            {f.street ? <a href={mapsLink(place)} target="_blank" rel="noreferrer">{place}</a> : place || 'Address not listed'}
+            {distance != null && <b> · {f.approx && 'about '}{milesLabel(distance)}</b>}
           </p>
-        )}
-        <WhoTheyTake facility={f} programs={rows.map((r) => r.program)} />
-        <p className="contact">
+          {f.outOfCounty && <p className="where">{drive && `${drive[0]!.toUpperCase()}${drive.slice(1)}. `}{f.transport ? 'Offers transport.' : 'Ask about transport.'} {county ? 'Takes county funding.' : 'Ask about county funding.'}</p>}
+          {possible.length > 0 && <p className="tag maybe">Possible match: ask about {possible.join(', ')}</p>}
+        </div>
+        <LogActions name={f.name} rows={[...rows, ...others]} sex={sex}>
           {f.phone && <a className="call" href={tel(f.phone)}><span>Call{f.phoneLabel ? ` ${f.phoneLabel}` : ''}</span> {f.phone}</a>}
           {f.email && <a href={`mailto:${f.email}`}>Email</a>}
           {f.website && <a href={website(f.website)} target="_blank" rel="noreferrer">Website</a>}
-        </p>
-      </div>
+        </LogActions>
+      </header>
       <div className="spaces">
         <Total result={result} sex={sex} />
         <ul>{rows.map(line)}</ul>
         {others.length > 0 && <><p className="also">Also here, outside your filters</p><ul className="others">{others.map(line)}</ul></>}
-        <LogActions name={f.name} rows={[...rows, ...others]} sex={sex} />
       </div>
+      <WhoTheyTake facility={f} programs={rows.map((r) => r.program)} />
     </article>
   );
 });

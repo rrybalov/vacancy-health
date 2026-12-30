@@ -4,7 +4,7 @@ import type { Facility } from '../data/types';
 import { type Filters, moreCount, OPTIONS } from '../lib/filters';
 import { MultiPicker } from './MultiPicker';
 
-interface Props { filters: Filters; facilities: Facility[]; onChange: (next: Filters) => void }
+interface Props { filters: Filters; facilities: Facility[]; /** Facilities that fit everything else picked. */ fits: Set<string>; onChange: (next: Filters) => void }
 
 interface ChoiceProps<T extends string> { legend: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void; /** Label for "no filter". Leave it out when one option is always on. */ any?: string }
 
@@ -22,7 +22,7 @@ function Checks({ legend, children }: { legend: string; children: ReactNode }) {
   return <fieldset className="checks"><legend>{legend}</legend>{children}</fieldset>;
 }
 
-export function FilterBar({ filters: q, facilities, onChange }: Props) {
+export function FilterBar({ filters: q, facilities, fits, onChange }: Props) {
   const [more, setMore] = useState(moreCount(q) > 0);
   const set = (change: Partial<Filters>) => onChange({ ...q, ...change });
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -46,11 +46,11 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
           />
           <MultiPicker
             label="Facilities" search="Find a facility" selected={q.facilities} onChange={(v) => set({ facilities: v })}
-            options={facilities.map((f) => ({ value: f.id, label: f.name, hint: f.city ?? undefined, also: f.org })).sort((a, b) => a.label.localeCompare(b.label))}
+            options={facilities.map((f) => ({ value: f.id, label: f.name, hint: f.city ?? undefined, also: f.org, off: !fits.has(f.id) })).sort((a, b) => a.label.localeCompare(b.label))}
           />
           <label className="switch"><input type="checkbox" role="switch" checked={q.openNow} onChange={(e) => set({ openNow: e.target.checked })} />Open now</label>
-          <button type="button" className={`control${count ? ' on' : ''}`} aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)}>
-            {more ? 'Fewer filters' : 'More filters'}{count > 0 && <span className="badge">{count}</span>}
+          <button type="button" className="link more-link" aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)}>
+            {more ? 'Fewer filters' : 'More filters'}{count > 0 && ` (${count} on)`}
           </button>
         </div>
       </div>

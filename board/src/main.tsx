@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router';
 import { App } from './App';
 import { county } from './config';
+import { followBrowserHistory, startPath } from './lib/framedHistory';
 import { ActivityPage } from './pages/ActivityPage';
 import { BoardPage } from './pages/BoardPage';
 import { FacilityPage } from './pages/FacilityPage';
@@ -24,7 +25,9 @@ const routes = [{
   ],
 }];
 // The shareable preview can't change the page address, so it keeps its route in memory.
-const router = import.meta.env.MODE === 'preview' ? createMemoryRouter(routes) : createBrowserRouter(routes);
+const preview = import.meta.env.MODE === 'preview';
+const router = preview ? createMemoryRouter(routes, { initialEntries: [startPath()] }) : createBrowserRouter(routes);
+if (preview) followBrowserHistory(router);
 
 for (const [token, color] of Object.entries(county.colors)) document.documentElement.style.setProperty(token, color);
 

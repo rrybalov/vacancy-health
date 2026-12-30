@@ -57,6 +57,11 @@ export function BoardPage() {
   const shown = useDeferredValue(filters);
   const seed = `${VISIT}:${writeFilters(new URLSearchParams(), shown)}`;
   const results = useMemo(() => search(board, shown, sort, place, seed, now, within), [board, shown, sort, place, seed, now, within]);
+  // The Facilities list only offers places that fit everything else, distance included.
+  const fits = useMemo(
+    () => new Set((shown.facilities.length ? search(board, { ...shown, facilities: [] }, 'fair', place, seed, now, within) : results).map((r) => r.facility.id)),
+    [board, shown, place, seed, now, within, results],
+  );
   const open = results.filter((r) => r.status === 'open').length;
   const possible = results.filter((r) => r.possible.length).length;
   const active = chips(filters, (id) => board.facilities.find((f) => f.id === id)?.name ?? id);
@@ -80,7 +85,7 @@ export function BoardPage() {
   return (
     <>
       <h1 className="sr">Open beds and intake slots</h1>
-      <FilterBar filters={filters} facilities={board.facilities} onChange={setFilters} />
+      <FilterBar filters={filters} facilities={board.facilities} fits={fits} onChange={setFilters} />
 
       <div className="bar">
       <div className="results-head">

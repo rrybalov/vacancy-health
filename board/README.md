@@ -29,6 +29,7 @@ npm run build      # outputs to dist/
 | Fair ordering and the distance limit | `src/lib/search.ts` |
 | Address search | `src/lib/address.ts` |
 | Who a facility takes, and the admission rules under a program | `src/lib/rules.ts` |
+| Browser Back and Forward in the preview copy | `src/lib/framedHistory.ts` |
 | Male and female counts, and taking or returning a space when a referral is logged | `src/lib/counts.ts` |
 
 **Requires and Takes are the standard ASAM placement guidance for each level, not a program's own rules.** Someone clinical should review the wording in `PLACEMENT` before real use.

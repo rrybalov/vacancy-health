@@ -35,7 +35,7 @@ export function FacilityPage() {
 
   return (
     <div className="facility">
-      <Link className="back" to={{ pathname: '/', search: back ? `?${back}` : '' }}>Back to the board</Link>
+      <Link className="back" to={{ pathname: '/', search: back ? `?${back}` : '' }} onClick={(e) => { if (back != null && !e.metaKey && !e.ctrlKey) { e.preventDefault(); window.history.back(); } }}>Back to the board</Link>
       <header>
         <div>
           <h1>{f.name}</h1>
@@ -48,14 +48,14 @@ export function FacilityPage() {
       <div className="columns">
         <div>
           <section>
+            <h2>Openings and admission rules <Info label="Where these rules come from">Select a program to see its admission rules. They come from the public provider directory, with the date it was read. A rule nobody has confirmed says so.</Info></h2>
+            <ul className="lines">{result.rows.map((r, i) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={null} referred={referredTo(board.referrals, r)} startOpen={i === 0} />)}</ul>
+          </section>
+
+          <section>
             <h2>Who they take</h2>
             <WhoTheyTake facility={f} programs={result.rows.map((r) => r.program)} />
             {f.kind === 'treatment' && <p className="where">Requires and Takes come from the standard LOCA criteria for each level. This program may have its own rules, so ask.</p>}
-          </section>
-          <section>
-            <h2>Openings and admission rules <Info label="Where these rules come from">Select a program to see its admission rules. They come from the public provider directory, with the date it was read. A rule nobody has confirmed says so.</Info></h2>
-            <ul className="lines">{result.rows.map((r, i) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={null} referred={referredTo(board.referrals, r)} startOpen={i === 0} />)}</ul>
-            <LogActions name={f.name} rows={result.rows} sex={null} />
           </section>
 
           <section>
@@ -80,9 +80,10 @@ export function FacilityPage() {
 
         <aside>
           <section className="contact-card">
-            <h2>Start a referral</h2>
+            <h2>Contact and log</h2>
             {f.phone && <a className="button" href={tel(f.phone)}>Call {f.phoneLabel ? `${f.phoneLabel} ` : ''}{f.phone}</a>}
             {f.website && <a href={website(f.website)} target="_blank" rel="noreferrer">Open the website</a>}
+            <LogActions name={f.name} rows={result.rows} sex={null} />
             {f.kind === 'shelter' && <p>For families, or to check shelter vacancies, call Allegheny Link at <a href={tel(county.linkPhone)}>{county.linkPhone}</a>.</p>}
             <dl>
               <div><dt>Address</dt><dd>{f.street ? <a href={mapsLink(place)} target="_blank" rel="noreferrer">{place}</a> : 'Not listed'}</dd></div>

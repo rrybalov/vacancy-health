@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useBoard } from '../App';
 import { source } from '../config';
 import { LEVEL } from '../data/levels';
@@ -27,7 +27,9 @@ export function DeclineChoices({ onPick }: { onPick: (reason: DeclineReason, rul
   );
 }
 
-export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex: Sex | null }) {
+interface Props { name: string; rows: Row[]; sex: Sex | null; /** How to reach the program, shown beside the buttons that log what it said. */ children?: ReactNode }
+
+export function LogActions({ name, rows, sex, children }: Props) {
   const { act } = useBoard();
   const [mode, setMode] = useState<Mode | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -54,6 +56,7 @@ export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex
   return (
     <>
       <div className="actions">
+        {children}
         {MODES.map(([m, label]) => <button key={m} type="button" className="act" aria-expanded={mode === m} aria-label={`${label}, ${name}`} onClick={() => setMode(mode === m ? null : m)}>{label}</button>)}
       </div>
       {mode && (

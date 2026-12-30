@@ -60,7 +60,7 @@ for (const f of dir.facilities) {
   const services = f.facility_services ?? {};
   facilities.push({
     id: f.facility_id, kind: 'treatment', name: nameOf(f), org: f.organization.name,
-    street: f.address.street, city: f.address.city, zip: f.address.zip,
+    street: f.address.street, city: f.address.city === 'Aliquip' ? 'Aliquippa' : f.address.city, zip: f.address.zip, // The directory cuts this name short.
     outOfCounty: !f.in_allegheny_county,
     lat: g?.lat ?? null, lng: g?.lng ?? null, approx: g ? g.precision === 'zip' : false,
     phone: phoneOf(f.phones.intake) ?? phoneOf(f.phones.main), website: f.website ?? null, email: null, hours: f.hours ?? null,
