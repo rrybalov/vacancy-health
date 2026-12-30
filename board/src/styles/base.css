@@ -1,0 +1,337 @@
+/*
+ * Shared styles: the reset, plain elements, and small classes used by more than one component.
+ * Anything that belongs to one component lives in a .css file next to that component.
+ */
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--deep);
+  font:
+    400 var(--text)/1.45 'Manrope Variable',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+/* Text */
+a {
+  color: var(--sky-700);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--sky-900);
+}
+b {
+  font-weight: 650;
+}
+small {
+  font-size: var(--small);
+}
+dt {
+  color: var(--moss);
+}
+dd {
+  overflow-wrap: anywhere;
+}
+dd.unknown {
+  color: var(--moss);
+}
+:focus-visible {
+  outline: 2px solid var(--sky-700);
+  outline-offset: 2px;
+}
+
+/* Page frame */
+.wrap {
+  width: min(100% - 32px, 1200px);
+  margin-inline: auto;
+}
+main {
+  padding-block: 14px 48px;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.page-title .info-panel {
+  right: auto;
+  left: 0;
+}
+.empty {
+  padding: 16px 0;
+}
+
+/* Helpers */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 20;
+  padding: 8px 14px;
+  background: var(--white);
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 8px;
+}
+
+/* Buttons and links */
+.link {
+  border: 0;
+  background: none;
+  padding: 4px;
+  color: var(--sky-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--sky-900);
+  text-decoration: underline;
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--control);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mint-700);
+  color: var(--white);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--mint-900);
+  color: var(--white);
+}
+/* Outlined pill buttons: dropdown buttons, filter choices and the log buttons all start from this. */
+.control,
+.pill-choice button,
+.log-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: 550;
+}
+.control:hover,
+.pill-choice button:hover,
+.log-button:hover {
+  border-color: var(--mint-700);
+  background: var(--mint-50);
+}
+.control.on {
+  border-color: var(--mint-700);
+  background: var(--mint-50);
+}
+.control svg {
+  width: 11px;
+}
+/* A row of buttons and links */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Form controls */
+legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--moss);
+}
+legend span {
+  font-weight: 450;
+}
+input[type='search'],
+input[type='text'],
+input[type='number'],
+input[type='date'],
+select {
+  height: var(--control);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+}
+input[type='checkbox']:not([role]) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--mint-700);
+}
+
+/* Small labels and secondary text */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 3px;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--unknown-bg);
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tag.maybe {
+  background: var(--few-bg);
+  color: var(--few);
+}
+.org,
+.where .org {
+  color: var(--body);
+}
+.where {
+  color: var(--moss);
+  font-size: var(--small);
+}
+.where a {
+  color: inherit;
+  text-decoration: none;
+}
+.where a:hover {
+  color: var(--sky-700);
+  text-decoration: underline;
+}
+.where b {
+  color: var(--body);
+}
+
+/* White box that holds a set of filters (the board and the activity log) */
+.filters {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+/* Simple tables (My referrals and the activity log) */
+.table {
+  margin-top: 8px;
+  padding: 4px 16px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.table:empty {
+  display: none;
+}
+.table li + li {
+  border-top: 1px solid var(--stone);
+}
+.table-row {
+  display: grid;
+  grid-template-columns: 28fr 20fr 24fr 22fr 19fr;
+  gap: 2px 16px;
+  align-items: center;
+  padding-block: 7px;
+}
+.table-row > a {
+  color: var(--deep);
+  text-decoration: none;
+}
+.table-row > a:hover {
+  color: var(--mint-700);
+  text-decoration: underline;
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  main {
+    padding-top: 10px;
+  }
+  .tag,
+  legend {
+    font-size: 16px;
+  }
+  .filters {
+    padding: 12px 14px;
+  }
+  input[type='checkbox']:not([role]) {
+    width: 20px;
+    height: 20px;
+  }
+  .table-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

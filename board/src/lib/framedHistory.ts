@@ -6,7 +6,11 @@ const TABS = ['referrals', 'activity', 'help'];
 const hashFor = (path: string) => (path === '/' ? '' : `#${path.slice(1).replace('/', '-')}`);
 const pathFor = (hash: string) => {
   const name = hash.slice(1);
-  return name.startsWith('facility-') ? `/facility/${name.slice(9)}` : TABS.includes(name) ? `/${name}` : '/';
+  return name.startsWith('facility-')
+    ? `/facility/${name.slice(9)}`
+    : TABS.includes(name)
+      ? `/${name}`
+      : '/';
 };
 export const startPath = () => pathFor(location.hash);
 
@@ -18,14 +22,22 @@ export function followBrowserHistory(router: Router) {
   const visit = Math.random().toString(36).slice(2);
   let at = 0;
   let key = router.state.location.key;
-  const entry = (path: string) => [{ visit, at, path }, '', `${location.pathname}${location.search}${hashFor(router.state.location.pathname)}`] as const;
+  const entry = (path: string) =>
+    [
+      { visit, at, path },
+      '',
+      `${location.pathname}${location.search}${hashFor(router.state.location.pathname)}`,
+    ] as const;
   const full = () => router.state.location.pathname + router.state.location.search;
 
   history.replaceState(...entry(full()));
   router.subscribe(({ location: next, historyAction }) => {
     if (next.key === key) return;
     key = next.key;
-    if (historyAction === 'PUSH') { at += 1; history.pushState(...entry(full())); }
+    if (historyAction === 'PUSH') {
+      at += 1;
+      history.pushState(...entry(full()));
+    }
     if (historyAction === 'REPLACE') history.replaceState(...entry(full()));
   });
   addEventListener('popstate', (e) => {

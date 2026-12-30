@@ -1,0 +1,65 @@
+.site-header {
+  background: var(--white);
+}
+.site-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 56px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--deep);
+  text-decoration: none;
+}
+.county {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.brand img {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+nav {
+  display: flex;
+  gap: 2px;
+}
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--body);
+}
+nav a:hover {
+  background: var(--mint-50);
+  color: var(--mint-900);
+}
+nav a.active {
+  background: var(--mint-100);
+  color: var(--mint-900);
+}
+
+@media (max-width: 640px) {
+  .site-header-row {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-block: 8px;
+  }
+  .site-header nav {
+    width: 100%;
+  }
+  nav a {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+}

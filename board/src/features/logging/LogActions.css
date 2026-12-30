@@ -1,0 +1,24 @@
+/* Contact links that sit in the row with the log buttons. The row itself is .actions in styles/base.css. */
+.actions a {
+  font-weight: 600;
+}
+.actions a:not(.call) {
+  padding-inline: 4px;
+}
+
+/* Smaller than a filter pill. The outline and hover come from .control in styles/base.css. */
+.log-button {
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: var(--small);
+}
+.log-button[aria-expanded='true'] {
+  border-color: var(--mint-700);
+  background: var(--mint-50);
+}
+
+@media (max-width: 640px) {
+  .log-button {
+    min-height: 38px;
+  }
+}

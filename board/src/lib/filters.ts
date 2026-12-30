@@ -5,7 +5,8 @@ export type Justice = 'court' | 'probation' | 'pending' | 'arson' | 'sexual' | '
 /** Out-of-county sites: "beds" is the default, residential and withdrawal levels only. */
 export type Outside = 'beds' | 'all' | 'hide';
 export type PayerChoice = Exclude<Payer, 'selfpay'>;
-export type Sort = 'fair' | 'distance' | 'open' | 'recent';
+export const SORTS = ['fair', 'distance', 'open', 'recent'] as const;
+export type Sort = (typeof SORTS)[number];
 
 export interface Filters {
   /** Any of these. A client can qualify for more than one, such as residential and shelter. */
@@ -25,30 +26,84 @@ export interface Filters {
 }
 
 export const NO_FILTERS: Filters = {
-  types: [], sex: null, levels: [], facilities: [], openNow: false, age: null, payer: null, pops: [], moud: null,
-  language: null, transport: false, justice: [], outside: 'beds',
+  types: [],
+  sex: null,
+  levels: [],
+  facilities: [],
+  openNow: false,
+  age: null,
+  payer: null,
+  pops: [],
+  moud: null,
+  language: null,
+  transport: false,
+  justice: [],
+  outside: 'beds',
 };
 
 export const OPTIONS = {
-  sex: [['m', 'Male'], ['f', 'Female']] as [Sex, string][],
-  age: [['adults', 'Adult'], ['adolescents', 'Adolescent']] as [AgeGroup, string][],
-  payer: [['medicaid', 'Medicaid (HealthChoices)'], ['medicare', 'Medicare'], ['private', 'Private insurance'], ['county', 'Uninsured or county-funded'], ['va', 'VA or TRICARE']] as [PayerChoice, string][],
-  pops: [['pregnant', 'Pregnant or postpartum'], ['parenting', 'Bringing children'], ['veterans', 'Veteran'], ['lgbtq', 'LGBTQ+'], ['cooccurring', 'Co-occurring mental health']] as [Population, string][],
-  moud: [['methadone', 'Methadone'], ['buprenorphine', 'Buprenorphine'], ['naltrexone', 'Naltrexone']] as [Moud, string][],
-  language: [['Spanish', 'Spanish'], ['Sign language', 'Sign language']] as ['Spanish' | 'Sign language', string][],
-  justice: [['court', 'Court order'], ['probation', 'Probation or parole'], ['pending', 'Pending charges'], ['arson', 'Arson history'], ['sexual', 'Sexual offense history'], ['violent', 'Violent offense history']] as [Justice, string][],
-  outside: [['beds', 'Residential and detox only'], ['all', 'All levels'], ['hide', 'Hide']] as [Outside, string][],
+  sex: [
+    ['m', 'Male'],
+    ['f', 'Female'],
+  ] as [Sex, string][],
+  age: [
+    ['adults', 'Adult'],
+    ['adolescents', 'Adolescent'],
+  ] as [AgeGroup, string][],
+  payer: [
+    ['medicaid', 'Medicaid (HealthChoices)'],
+    ['medicare', 'Medicare'],
+    ['private', 'Private insurance'],
+    ['county', 'Uninsured or county-funded'],
+    ['va', 'VA or TRICARE'],
+  ] as [PayerChoice, string][],
+  pops: [
+    ['pregnant', 'Pregnant or postpartum'],
+    ['parenting', 'Bringing children'],
+    ['veterans', 'Veteran'],
+    ['lgbtq', 'LGBTQ+'],
+    ['cooccurring', 'Co-occurring mental health'],
+  ] as [Population, string][],
+  moud: [
+    ['methadone', 'Methadone'],
+    ['buprenorphine', 'Buprenorphine'],
+    ['naltrexone', 'Naltrexone'],
+  ] as [Moud, string][],
+  language: [
+    ['Spanish', 'Spanish'],
+    ['Sign language', 'Sign language'],
+  ] as ['Spanish' | 'Sign language', string][],
+  justice: [
+    ['court', 'Court order'],
+    ['probation', 'Probation or parole'],
+    ['pending', 'Pending charges'],
+    ['arson', 'Arson history'],
+    ['sexual', 'Sexual offense history'],
+    ['violent', 'Violent offense history'],
+  ] as [Justice, string][],
+  outside: [
+    ['beds', 'Residential and detox only'],
+    ['all', 'All levels'],
+    ['hide', 'Hide'],
+  ] as [Outside, string][],
 };
 
 /** Clinical matches: "maybe" names what nobody has confirmed, so missing data never hides a program. */
-export interface Match { verdict: 'yes' | 'maybe' | 'no'; unknown: string[] }
+export interface Match {
+  verdict: 'yes' | 'maybe' | 'no';
+  unknown: string[];
+}
 const NO: Match = { verdict: 'no', unknown: [] };
 
 export function matchProgram(f: Facility, p: Program, q: Filters): Match {
   const level = LEVEL[p.level];
   // Someone who picked a facility by name wants to see it, wherever it is.
   if (f.outOfCounty && !q.facilities.includes(f.id)) {
-    if (q.outside === 'hide' || (q.outside === 'beds' && level.type !== 'residential' && level.type !== 'detox')) return NO;
+    if (
+      q.outside === 'hide' ||
+      (q.outside === 'beds' && level.type !== 'residential' && level.type !== 'detox')
+    )
+      return NO;
   }
   if (q.types.length && !q.types.includes(level.type)) return NO;
   if (q.levels.length && !q.levels.includes(p.level)) return NO;
@@ -70,13 +125,19 @@ export function matchProgram(f: Facility, p: Program, q: Filters): Match {
   for (const pop of q.pops) {
     if (p.pops.includes(pop)) continue;
     if (pop === 'pregnant' && p.sex && !p.sex.includes('f')) return NO;
-    unknown.push(OPTIONS.pops.find(([v]) => v === pop)![1].toLowerCase().replace('lgbtq', 'LGBTQ'));
+    unknown.push(
+      OPTIONS.pops
+        .find(([v]) => v === pop)![1]
+        .toLowerCase()
+        .replace('lgbtq', 'LGBTQ'),
+    );
   }
   if (q.moud && !p.moud.includes(q.moud)) {
     if (p.moud.length) return NO;
     unknown.push(q.moud);
   }
-  if (q.language && !f.languages.includes(q.language)) unknown.push(q.language === 'Spanish' ? 'Spanish' : 'sign language');
+  if (q.language && !f.languages.includes(q.language))
+    unknown.push(q.language === 'Spanish' ? 'Spanish' : 'sign language');
   if (q.transport && !f.transport) unknown.push('transport');
   for (const j of q.justice) {
     if (j === 'court' && f.courtOrdered) continue;
@@ -89,18 +150,30 @@ export const matchFacility = (f: Facility, q: Filters) =>
   !q.facilities.length || q.facilities.includes(f.id);
 
 export const moreCount = (q: Filters) =>
-  [q.age, q.payer, q.moud, q.language].filter(Boolean).length + q.pops.length + q.justice.length + Number(q.transport) + Number(q.outside !== 'beds');
+  [q.age, q.payer, q.moud, q.language].filter(Boolean).length +
+  q.pops.length +
+  q.justice.length +
+  Number(q.transport) +
+  Number(q.outside !== 'beds');
 
 // Filters live in the page address, so a search can be bookmarked or sent to a colleague.
-const oneOf = <T extends string>(v: string | null, allowed: readonly T[]): T | null => (allowed.includes(v as T) ? (v as T) : null);
-const many = <T extends string>(v: string | null, allowed: readonly T[]): T[] => (v ? v.split(',').filter((x): x is T => allowed.includes(x as T)) : []);
+const oneOf = <T extends string>(v: string | null, allowed: readonly T[]): T | null =>
+  allowed.includes(v as T) ? (v as T) : null;
+const many = <T extends string>(v: string | null, allowed: readonly T[]): T[] =>
+  v ? v.split(',').filter((x): x is T => allowed.includes(x as T)) : [];
 const values = <T extends string>(opts: [T, string][]) => opts.map(([v]) => v);
 
 export function readFilters(s: URLSearchParams): Filters {
   return {
-    types: many(s.get('type'), BED_TYPES.map((t) => t.value)),
+    types: many(
+      s.get('type'),
+      BED_TYPES.map((t) => t.value),
+    ),
     sex: oneOf(s.get('sex'), values(OPTIONS.sex)),
-    levels: many(s.get('level'), LEVELS.map((l) => l.code)),
+    levels: many(
+      s.get('level'),
+      LEVELS.map((l) => l.code),
+    ),
     facilities: s.get('facility')?.split(',').filter(Boolean) ?? [],
     openNow: s.get('open') === '1',
     age: oneOf(s.get('age'), values(OPTIONS.age)),
@@ -117,23 +190,45 @@ export function readFilters(s: URLSearchParams): Filters {
 export function writeFilters(s: URLSearchParams, q: Filters): URLSearchParams {
   const out = new URLSearchParams(s);
   const put = (k: string, v: string | null | false) => (v ? out.set(k, v) : out.delete(k));
-  put('type', q.types.join(',')); put('sex', q.sex); put('level', q.levels.join(',')); put('facility', q.facilities.join(','));
-  put('open', q.openNow && '1'); put('age', q.age); put('pay', q.payer); put('pop', q.pops.join(','));
-  put('moud', q.moud); put('lang', q.language); put('transport', q.transport && '1');
-  put('justice', q.justice.join(',')); put('outside', q.outside !== 'beds' && q.outside);
+  put('type', q.types.join(','));
+  put('sex', q.sex);
+  put('level', q.levels.join(','));
+  put('facility', q.facilities.join(','));
+  put('open', q.openNow && '1');
+  put('age', q.age);
+  put('pay', q.payer);
+  put('pop', q.pops.join(','));
+  put('moud', q.moud);
+  put('lang', q.language);
+  put('transport', q.transport && '1');
+  put('justice', q.justice.join(','));
+  put('outside', q.outside !== 'beds' && q.outside);
   return out;
 }
 
-export interface Chip { key: string; label: string; without: Filters }
+export interface Chip {
+  key: string;
+  label: string;
+  without: Filters;
+}
 
 export function chips(q: Filters, facilityName: (id: string) => string): Chip[] {
   const out: Chip[] = [];
-  const add = (key: string, label: string, change: Partial<Filters>) => out.push({ key, label, without: { ...q, ...change } });
-  const label = <T extends string>(opts: [T, string][], v: T) => opts.find(([x]) => x === v)?.[1] ?? v;
-  for (const v of q.types) add(`type-${v}`, BED_TYPES.find((t) => t.value === v)!.label, { types: q.types.filter((x) => x !== v) });
+  const add = (key: string, label: string, change: Partial<Filters>) =>
+    out.push({ key, label, without: { ...q, ...change } });
+  const label = <T extends string>(opts: [T, string][], v: T) =>
+    opts.find(([x]) => x === v)?.[1] ?? v;
+  for (const v of q.types)
+    add(`type-${v}`, BED_TYPES.find((t) => t.value === v)!.label, {
+      types: q.types.filter((x) => x !== v),
+    });
   if (q.sex) add('sex', label(OPTIONS.sex, q.sex), { sex: null });
-  for (const l of q.levels) add(l, [LEVEL[l].asam, LEVEL[l].name].filter(Boolean).join(' '), { levels: q.levels.filter((x) => x !== l) });
-  for (const f of q.facilities) add(f, facilityName(f), { facilities: q.facilities.filter((x) => x !== f) });
+  for (const l of q.levels)
+    add(l, [LEVEL[l].asam, LEVEL[l].name].filter(Boolean).join(' '), {
+      levels: q.levels.filter((x) => x !== l),
+    });
+  for (const f of q.facilities)
+    add(f, facilityName(f), { facilities: q.facilities.filter((x) => x !== f) });
   if (q.openNow) add('open', 'Open now', { openNow: false });
   if (q.age) add('age', label(OPTIONS.age, q.age), { age: null });
   if (q.payer) add('payer', label(OPTIONS.payer, q.payer), { payer: null });
@@ -141,7 +236,11 @@ export function chips(q: Filters, facilityName: (id: string) => string): Chip[] 
   if (q.moud) add('moud', label(OPTIONS.moud, q.moud), { moud: null });
   if (q.language) add('language', label(OPTIONS.language, q.language), { language: null });
   if (q.transport) add('transport', 'Transport offered', { transport: false });
-  for (const v of q.justice) add(v, label(OPTIONS.justice, v), { justice: q.justice.filter((x) => x !== v) });
-  if (q.outside !== 'beds') add('outside', q.outside === 'hide' ? 'In county only' : 'All out-of-county levels', { outside: 'beds' });
+  for (const v of q.justice)
+    add(v, label(OPTIONS.justice, v), { justice: q.justice.filter((x) => x !== v) });
+  if (q.outside !== 'beds')
+    add('outside', q.outside === 'hide' ? 'In county only' : 'All out-of-county levels', {
+      outside: 'beds',
+    });
   return out;
 }

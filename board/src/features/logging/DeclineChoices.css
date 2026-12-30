@@ -1,0 +1,10 @@
+.decline-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.decline-reasons legend {
+  float: left;
+  width: 100%;
+}

@@ -3,7 +3,8 @@ import type { LevelCode } from './levels';
 export type Sex = 'm' | 'f';
 export type AgeGroup = 'adults' | 'adolescents';
 export type Payer = 'medicaid' | 'medicare' | 'private' | 'county' | 'selfpay' | 'va';
-export type Population = 'pregnant' | 'parenting' | 'veterans' | 'lgbtq' | 'cooccurring' | 'justice';
+export type Population =
+  'pregnant' | 'parenting' | 'veterans' | 'lgbtq' | 'cooccurring' | 'justice';
 export type Moud = 'methadone' | 'buprenorphine' | 'naltrexone';
 export type Source = 'email' | 'ehr' | 'portal' | 'caseworker';
 
@@ -104,7 +105,14 @@ export interface Referral {
   basis: number | null;
 }
 
-export interface Decline { id: string; programId: string; at: number; by: string; reason: DeclineReason; rule: string | null }
+export interface Decline {
+  id: string;
+  programId: string;
+  at: number;
+  by: string;
+  reason: DeclineReason;
+  rule: string | null;
+}
 
 export interface Board {
   facilities: Facility[];
@@ -121,6 +129,16 @@ export interface BoardSource {
   getActivity(): Promise<Change[]>;
   logReferral(r: { programId: string; space: Space }): Promise<Board>;
   cancelReferral(id: string): Promise<Board>;
-  logDecline(d: { programId: string; space: Space; reason: DeclineReason; rule: string | null; referralId?: string }): Promise<Board>;
-  reportCount(c: { programId: string; counts: { space: Space; open: number }[]; note: string }): Promise<Board>;
+  logDecline(d: {
+    programId: string;
+    space: Space;
+    reason: DeclineReason;
+    rule: string | null;
+    referralId?: string;
+  }): Promise<Board>;
+  reportCount(c: {
+    programId: string;
+    counts: { space: Space; open: number }[];
+    note: string;
+  }): Promise<Board>;
 }

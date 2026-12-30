@@ -1,0 +1,43 @@
+.address-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control);
+}
+.address-search .picker {
+  width: 230px;
+}
+.address-search input {
+  width: 100%;
+}
+
+/* Suggestions under the box. The panel itself comes from ui/popover.css. */
+.panel.suggestions {
+  padding: 5px;
+}
+.suggestions li {
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.suggestions li:hover,
+.suggestions li[aria-selected='true'] {
+  background: var(--mint-50);
+}
+
+@media (max-width: 640px) {
+  .address-search {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .address-search .picker {
+    flex: 1;
+    width: auto;
+  }
+  .panel.suggestions {
+    width: calc(100vw - 24px);
+  }
+  .suggestions li {
+    padding-block: 9px;
+  }
+}

@@ -1,0 +1,7 @@
+/* Spans the full width of whatever grid it opens in. */
+.log-panel {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--mist);
+}

@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs';
 import { findAddresses, type StreetFile } from '../src/lib/address';
 import { sampleSource } from '../src/data/sample';
 import type { Availability, Facility, Program } from '../src/data/types';
-import { matchProgram, NO_FILTERS, readFilters, writeFilters, type Filters } from '../src/lib/filters';
+import {
+  matchProgram,
+  NO_FILTERS,
+  readFilters,
+  writeFilters,
+  type Filters,
+} from '../src/lib/filters';
 import { openBySex, reported, spacesOf } from '../src/lib/counts';
 import { admission } from '../src/lib/rules';
 import { search } from '../src/lib/search';
@@ -12,16 +18,55 @@ import { freshnessOf, stateOf } from '../src/lib/status';
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 11, 30, 15);
 const program = (over: Partial<Program> = {}): Program => ({
-  id: 'p', level: '3.5', ages: ['adults'], sex: ['f', 'm'], pops: [], payers: ['medicaid'], payersComplete: true,
-  moud: [], capacity: 40, loca: true, phone: null, how: null, ...over,
+  id: 'p',
+  level: '3.5',
+  ages: ['adults'],
+  sex: ['f', 'm'],
+  pops: [],
+  payers: ['medicaid'],
+  payersComplete: true,
+  moud: [],
+  capacity: 40,
+  loca: true,
+  phone: null,
+  how: null,
+  ...over,
 });
 const facility = (id: string, programs: Program[], over: Partial<Facility> = {}): Facility => ({
-  id, kind: 'treatment', name: id, org: id, street: null, city: null, zip: null, outOfCounty: false, lat: null, lng: null,
-  approx: false, phone: null, website: null, email: null, hours: null, languages: [], transport: false, courtOrdered: false, access: null, note: null, programs, ...over,
+  id,
+  kind: 'treatment',
+  name: id,
+  org: id,
+  street: null,
+  city: null,
+  zip: null,
+  outOfCounty: false,
+  lat: null,
+  lng: null,
+  approx: false,
+  phone: null,
+  website: null,
+  email: null,
+  hours: null,
+  languages: [],
+  transport: false,
+  courtOrdered: false,
+  access: null,
+  note: null,
+  programs,
+  ...over,
 });
 const update = (hoursAgo: number, over: Partial<Availability> = {}): Availability => ({
-  status: 'open', open: 3, breakdown: [], waitlist: null, nextIntake: null, expected: null,
-  updatedAt: NOW - hoursAgo * HOUR, source: 'email', by: 'x', ...over,
+  status: 'open',
+  open: 3,
+  breakdown: [],
+  waitlist: null,
+  nextIntake: null,
+  expected: null,
+  updatedAt: NOW - hoursAgo * HOUR,
+  source: 'email',
+  by: 'x',
+  ...over,
 });
 const q = (over: Partial<Filters>): Filters => ({ ...NO_FILTERS, ...over });
 
@@ -40,16 +85,31 @@ describe('freshness', () => {
     expect(freshnessOf(program(), update(5, { source: 'caseworker' }), NOW)).toBe('aging');
   });
   it('counts only the spaces for the sex being searched', () => {
-    const a = update(1, { open: 8, breakdown: [{ label: 'Men', sex: 'm', open: 0 }, { label: 'Women', sex: 'f', open: 8 }] });
+    const a = update(1, {
+      open: 8,
+      breakdown: [
+        { label: 'Men', sex: 'm', open: 0 },
+        { label: 'Women', sex: 'f', open: 8 },
+      ],
+    });
     expect(stateOf(program(), a, NOW, 'm')).toMatchObject({ status: 'full', open: 0 });
     expect(stateOf(program(), a, NOW, 'f')).toMatchObject({ status: 'open', open: 8 });
   });
 });
 
 describe('male and female counts', () => {
-  const split = update(1, { open: 8, breakdown: [{ label: 'Male', sex: 'm', open: 0 }, { label: 'Female', sex: 'f', open: 8 }] });
+  const split = update(1, {
+    open: 8,
+    breakdown: [
+      { label: 'Male', sex: 'm', open: 0 },
+      { label: 'Female', sex: 'f', open: 8 },
+    ],
+  });
   it('says who each space is for and never guesses a split', () => {
-    expect(openBySex(program(), split, 8, null)).toEqual([['m', 0], ['f', 8]]);
+    expect(openBySex(program(), split, 8, null)).toEqual([
+      ['m', 0],
+      ['f', 8],
+    ]);
     expect(openBySex(program(), split, 8, 'f')).toEqual([['f', 8]]);
     expect(openBySex(program({ sex: ['f'] }), update(1), 3, null)).toEqual([['f', 3]]);
     expect(openBySex(program(), update(1), 3, null)).toEqual([['unsaid', 3]]);
@@ -60,19 +120,40 @@ describe('male and female counts', () => {
   it('asks for male and female beds apart, even when the last count was one total', () => {
     expect(spacesOf(program(), undefined)).toEqual(['Male', 'Female']);
     expect(spacesOf(program({ sex: ['m'] }), undefined)).toEqual([null]);
-    const a = reported(undefined, [{ space: 'Male', open: 2 }, { space: 'Female', open: 0 }], NOW, 'x');
+    const a = reported(
+      undefined,
+      [
+        { space: 'Male', open: 2 },
+        { space: 'Female', open: 0 },
+      ],
+      NOW,
+      'x',
+    );
     expect(a).toMatchObject({ open: 2, status: 'open' });
-    expect(openBySex(program(), a, a.open, null)).toEqual([['m', 2], ['f', 0]]);
+    expect(openBySex(program(), a, a.open, null)).toEqual([
+      ['m', 2],
+      ['f', 0],
+    ]);
   });
 });
 
 describe('who a facility takes', () => {
   it('labels a rule only when it covers part of the facility', () => {
-    const hospital = admission(facility('h', []), [program({ level: '4-WM' }), program({ level: '4.0' })]);
+    const hospital = admission(facility('h', []), [
+      program({ level: '4-WM' }),
+      program({ level: '4.0' }),
+    ]);
     expect(hospital.levels).toBe('WM 4 · 4');
-    expect(hospital.takes).toEqual([{ label: null, text: 'People who need medical stabilization' }]);
-    expect(hospital.requires[1]).toEqual({ label: 'Hospital rehab', text: 'already through detox, relapsed, and needs medical treatment' });
-    expect(admission(facility('x', []), [program({ sex: null })]).who).toBe('Sex not confirmed, adults');
+    expect(hospital.takes).toEqual([
+      { label: null, text: 'People who need medical stabilization' },
+    ]);
+    expect(hospital.requires[1]).toEqual({
+      label: 'Hospital rehab',
+      text: 'already through detox, relapsed, and needs medical treatment',
+    });
+    expect(admission(facility('x', []), [program({ sex: null })]).who).toBe(
+      'Sex not confirmed, adults',
+    );
   });
 });
 
@@ -80,16 +161,32 @@ describe('matching', () => {
   const f = facility('f', []);
   it('rules out on a known no, and keeps an unknown as possible', () => {
     expect(matchProgram(f, program({ sex: ['f'] }), q({ sex: 'm' })).verdict).toBe('no');
-    expect(matchProgram(f, program({ sex: null }), q({ sex: 'm' }))).toEqual({ verdict: 'maybe', unknown: ['sex'] });
+    expect(matchProgram(f, program({ sex: null }), q({ sex: 'm' }))).toEqual({
+      verdict: 'maybe',
+      unknown: ['sex'],
+    });
     expect(matchProgram(f, program(), q({ payer: 'private' })).verdict).toBe('no');
-    expect(matchProgram(f, program({ payersComplete: false }), q({ payer: 'private' })).verdict).toBe('maybe');
+    expect(
+      matchProgram(f, program({ payersComplete: false }), q({ payer: 'private' })).verdict,
+    ).toBe('maybe');
     expect(matchProgram(f, program(), q({ payer: 'medicare' })).verdict).toBe('maybe');
     expect(matchProgram(f, program({ sex: ['m'] }), q({ pops: ['pregnant'] })).verdict).toBe('no');
   });
   it('round-trips through the page address and ignores junk', () => {
-    const filters = q({ types: ['detox', 'shelter'], sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], outside: 'hide' });
+    const filters = q({
+      types: ['detox', 'shelter'],
+      sex: 'f',
+      levels: ['3.7-WM', '4-WM'],
+      openNow: true,
+      payer: 'medicaid',
+      pops: ['pregnant'],
+      justice: ['court'],
+      outside: 'hide',
+    });
     expect(readFilters(writeFilters(new URLSearchParams('zip=15222'), filters))).toEqual(filters);
-    expect(readFilters(new URLSearchParams('type=nope&level=9,3.5'))).toEqual(q({ levels: ['3.5'] }));
+    expect(readFilters(new URLSearchParams('type=nope&level=9,3.5'))).toEqual(
+      q({ levels: ['3.5'] }),
+    );
   });
 });
 
@@ -104,13 +201,28 @@ describe('facility types', () => {
 });
 
 describe('ordering', () => {
-  const facilities = Array.from({ length: 10 }, (_, i) => facility(`f${i}`, [program({ id: `p${i}` })]));
+  const facilities = Array.from({ length: 10 }, (_, i) =>
+    facility(`f${i}`, [program({ id: `p${i}` })]),
+  );
   const board = (a: (i: number) => Availability | undefined) => ({
-    facilities, sample: true, referrals: [], availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
+    facilities,
+    sample: true,
+    referrals: [],
+    availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
   });
   it('puts open first, then unknown or stale, then full', () => {
-    const b = board((i) => (i < 3 ? update(1, { status: 'full', open: 0 }) : i < 5 ? undefined : i < 7 ? update(30) : update(1)));
-    const order = search(b, NO_FILTERS, 'fair', null, 's', NOW).map((r) => Number(r.facility.id.slice(1)));
+    const b = board((i) =>
+      i < 3
+        ? update(1, { status: 'full', open: 0 })
+        : i < 5
+          ? undefined
+          : i < 7
+            ? update(30)
+            : update(1),
+    );
+    const order = search(b, NO_FILTERS, 'fair', null, 's', NOW).map((r) =>
+      Number(r.facility.id.slice(1)),
+    );
     expect(order.slice(0, 3).every((i) => i >= 7)).toBe(true);
     expect(order.slice(3, 7).every((i) => i >= 3 && i < 7)).toBe(true);
     expect(order.slice(7).every((i) => i < 3)).toBe(true);
@@ -118,10 +230,14 @@ describe('ordering', () => {
   it('gives equal matches an equal chance at the top, whatever their size', () => {
     const b = board((i) => update(1, { open: i + 1 }));
     const top = new Array(10).fill(0);
-    for (let s = 0; s < 1000; s++) for (const r of search(b, NO_FILTERS, 'fair', null, `s${s}`, NOW).slice(0, 3)) top[Number(r.facility.id.slice(1))]++;
+    for (let s = 0; s < 1000; s++)
+      for (const r of search(b, NO_FILTERS, 'fair', null, `s${s}`, NOW).slice(0, 3))
+        top[Number(r.facility.id.slice(1))]++;
     expect(Math.min(...top)).toBeGreaterThan(240);
     expect(Math.max(...top)).toBeLessThan(360);
-    expect(search(b, NO_FILTERS, 'fair', null, 'same', NOW)).toEqual(search(b, NO_FILTERS, 'fair', null, 'same', NOW));
+    expect(search(b, NO_FILTERS, 'fair', null, 'same', NOW)).toEqual(
+      search(b, NO_FILTERS, 'fair', null, 'same', NOW),
+    );
   });
   it('drops stale rows from "open now" and ranks by count only when asked', () => {
     const b = board((i) => (i === 9 ? update(30) : update(1, { open: i })));
@@ -135,7 +251,9 @@ describe('sample board', () => {
   it('covers treatment and shelters, hides nothing silently, and never beats licensed capacity', async () => {
     const b = await sampleSource.getBoard();
     expect(b.sample).toBe(true);
-    expect(search(b, q({ outside: 'all' }), 'fair', null, 's', Date.now())).toHaveLength(b.facilities.length);
+    expect(search(b, q({ outside: 'all' }), 'fair', null, 's', Date.now())).toHaveLength(
+      b.facilities.length,
+    );
     for (const f of b.facilities) {
       if (f.kind === 'shelter') expect(f.programs.every((p) => !b.availability[p.id])).toBe(true);
       for (const p of f.programs) {
@@ -148,10 +266,28 @@ describe('sample board', () => {
 });
 
 describe('place', () => {
-  const at = (id: string, lat: number | null, over: Partial<Facility> = {}, level: Program['level'] = '3.5') =>
-    facility(id, [program({ id: `${id}:p`, level })], { lat, lng: lat && -80, ...over });
-  const board = { facilities: [at('near', 40.45), at('far', 40.9), at('unlisted', null), at('out-res', 40.46, { outOfCounty: true }), at('out-op', 40.46, { outOfCounty: true }, '1.0')], availability: {}, referrals: [], sample: true };
-  const ids = (filters: Filters, within: number | null) => search(board, filters, 'distance', { lat: 40.44, lng: -80 }, 's', NOW, within).map((r) => r.facility.id);
+  const at = (
+    id: string,
+    lat: number | null,
+    over: Partial<Facility> = {},
+    level: Program['level'] = '3.5',
+  ) => facility(id, [program({ id: `${id}:p`, level })], { lat, lng: lat && -80, ...over });
+  const board = {
+    facilities: [
+      at('near', 40.45),
+      at('far', 40.9),
+      at('unlisted', null),
+      at('out-res', 40.46, { outOfCounty: true }),
+      at('out-op', 40.46, { outOfCounty: true }, '1.0'),
+    ],
+    availability: {},
+    referrals: [],
+    sample: true,
+  };
+  const ids = (filters: Filters, within: number | null) =>
+    search(board, filters, 'distance', { lat: 40.44, lng: -80 }, 's', NOW, within).map(
+      (r) => r.facility.id,
+    );
   it('pares the list down by distance but keeps a site with no listed address', () => {
     expect(ids(NO_FILTERS, 10)).toEqual(['near', 'out-res', 'unlisted']);
     expect(ids(NO_FILTERS, 50)).toContain('far');
@@ -177,21 +313,42 @@ describe('place', () => {
 describe('logging', () => {
   it('takes a space, gives it back, and keeps every change in the log', async () => {
     const b = await sampleSource.getBoard();
-    const f = b.facilities.flatMap((x) => x.programs).find((p) => { const a = b.availability[p.id]; return a && a.breakdown.some((g) => g.open > 1) && freshnessOf(p, a, Date.now()) === 'fresh'; })!;
+    const f = b.facilities
+      .flatMap((x) => x.programs)
+      .find((p) => {
+        const a = b.availability[p.id];
+        return (
+          a && a.breakdown.some((g) => g.open > 1) && freshnessOf(p, a, Date.now()) === 'fresh'
+        );
+      })!;
     const before = b.availability[f.id]!;
     const space = before.breakdown.find((g) => g.open > 1)!.label;
     const after = await sampleSource.logReferral({ programId: f.id, space });
-    expect(after.availability[f.id]).toMatchObject({ open: before.open! - 1, updatedAt: before.updatedAt });
+    expect(after.availability[f.id]).toMatchObject({
+      open: before.open! - 1,
+      updatedAt: before.updatedAt,
+    });
     const back = await sampleSource.cancelReferral(after.referrals[0]!.id);
     expect(back.availability[f.id]).toEqual(before);
     const again = await sampleSource.logReferral({ programId: f.id, space });
-    const full = await sampleSource.logDecline({ programId: f.id, space, reason: 'full', rule: null, referralId: again.referrals[0]!.id });
+    const full = await sampleSource.logDecline({
+      programId: f.id,
+      space,
+      reason: 'full',
+      rule: null,
+      referralId: again.referrals[0]!.id,
+    });
     expect(full.availability[f.id]!.breakdown.find((g) => g.label === space)!.open).toBe(0);
     expect(full.availability[f.id]!.source).toBe('caseworker');
     expect(full.referrals[0]!.state).toBe('declined');
     const cancelled = await sampleSource.cancelReferral(again.referrals[0]!.id);
     expect(cancelled.availability[f.id]).toEqual(full.availability[f.id]);
-    expect((await sampleSource.getActivity()).filter((c) => c.programId === f.id && c.at >= NOW - 1e12).slice(0, 4).map((c) => c.source)).toEqual(['caseworker', 'referral', 'referral', 'referral']);
+    expect(
+      (await sampleSource.getActivity())
+        .filter((c) => c.programId === f.id && c.at >= NOW - 1e12)
+        .slice(0, 4)
+        .map((c) => c.source),
+    ).toEqual(['caseworker', 'referral', 'referral', 'referral']);
   });
   it('never invents a count for a program that gave none', async () => {
     const b = await sampleSource.getBoard();

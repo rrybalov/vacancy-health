@@ -1,0 +1,10 @@
+.log-row,
+.log-panel form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.log-panel input[type='number'] {
+  width: 66px;
+}

@@ -1,0 +1,31 @@
+.admission-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0 22px;
+  margin: 2px 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--mist);
+  font-size: var(--small);
+}
+.admission-rules div {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 0 10px;
+  padding-block: 2.5px;
+}
+.admission-rules small {
+  display: block;
+  color: var(--moss);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .admission-rules,
+  .admission-rules div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admission-rules small {
+    font-size: 16px;
+  }
+}

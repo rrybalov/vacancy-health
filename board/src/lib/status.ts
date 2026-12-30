@@ -30,7 +30,12 @@ export function openFor(a: Availability, sex: Sex | null): number | null {
   return a.breakdown.filter((g) => g.sex === null || g.sex === sex).reduce((n, g) => n + g.open, 0);
 }
 
-export function stateOf(p: Program, a: Availability | undefined, now: number, sex: Sex | null = null): ProgramState {
+export function stateOf(
+  p: Program,
+  a: Availability | undefined,
+  now: number,
+  sex: Sex | null = null,
+): ProgramState {
   const freshness = freshnessOf(p, a, now);
   if (!a || freshness === 'expired') return { status: 'unknown', freshness, open: null };
   if (a.status === 'full') return { status: 'full', freshness, open: 0 };

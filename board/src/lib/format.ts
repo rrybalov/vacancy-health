@@ -1,6 +1,8 @@
 import type { Availability, Source } from '../data/types';
 
-const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const MIN = 60_000,
+  HOUR = 60 * MIN,
+  DAY = 24 * HOUR;
 
 export function ago(at: number, now: number): string {
   const d = Math.max(0, now - at);
@@ -11,7 +13,13 @@ export function ago(at: number, now: number): string {
 }
 
 export const exactTime = (at: number) =>
-  new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  new Date(at).toLocaleString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 
 /** "today", "tomorrow", a weekday inside a week, otherwise a date. */
 export function day(iso: string, now: number): string {
@@ -25,7 +33,11 @@ export function day(iso: string, now: number): string {
 }
 
 export const SOURCE_LABEL: Record<Source | 'referral', string> = {
-  email: 'email', ehr: 'EHR report', portal: 'portal', caseworker: 'caseworker', referral: 'referral log',
+  email: 'email',
+  ehr: 'EHR report',
+  portal: 'portal',
+  caseworker: 'caseworker',
+  referral: 'referral log',
 };
 
 export function units(n: number, unit: 'bed' | 'intake'): string {
@@ -33,13 +45,22 @@ export function units(n: number, unit: 'bed' | 'intake'): string {
   return n === 1 ? 'slot' : 'slots';
 }
 
-export function countPhrase(a: Pick<Availability, 'status' | 'open'>, unit: 'bed' | 'intake'): string {
+export function countPhrase(
+  a: Pick<Availability, 'status' | 'open'>,
+  unit: 'bed' | 'intake',
+): string {
   if (a.status === 'full' || a.open === 0) return 'Full';
   return a.open == null ? 'Open' : `${a.open} ${units(a.open, unit)} open`;
 }
 
-export const tel = (phone: string) => `tel:+1${phone.replace(/ ?x.*/, '').replace(/\D/g, '').replace(/^1(?=\d{10})/, '')}`;
+export const tel = (phone: string) =>
+  `tel:+1${phone
+    .replace(/ ?x.*/, '')
+    .replace(/\D/g, '')
+    .replace(/^1(?=\d{10})/, '')}`;
 export const website = (url: string) => (/^https?:\/\//.test(url) ? url : `https://${url}`);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-export const clock = (at: number) => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-export const mapsLink = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+export const clock = (at: number) =>
+  new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+export const mapsLink = (place: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;

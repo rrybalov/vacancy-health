@@ -1,0 +1,29 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.chips button:not(.link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 9px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sky-100);
+  color: var(--sky-900);
+  font-size: var(--small);
+  font-weight: 600;
+  text-align: left;
+}
+.chips button:not(.link):hover {
+  background: var(--sky-200);
+}
+
+@media (max-width: 640px) {
+  .chips button:not(.link) {
+    min-height: 38px;
+  }
+}

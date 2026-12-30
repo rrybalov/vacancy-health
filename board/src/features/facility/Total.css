@@ -1,0 +1,33 @@
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 20px;
+}
+.total p {
+  font-weight: 550;
+  line-height: 1.3;
+}
+.total p b {
+  margin-right: 1px;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.total small {
+  color: var(--moss);
+  font-weight: 500;
+}
+
+/* Nothing left, or no number to show: a pill and a few words instead */
+.total p.zero {
+  color: var(--full);
+}
+.total.full p {
+  color: var(--full);
+  font-weight: 650;
+}
+.total:has(.pill) {
+  align-items: center;
+  gap: 6px 10px;
+}

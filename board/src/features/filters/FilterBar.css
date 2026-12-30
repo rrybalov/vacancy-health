@@ -1,0 +1,39 @@
+/* The white box itself is .filters in styles/base.css, shared with the activity log. */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 20px;
+}
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.more-link {
+  min-height: var(--control);
+  padding-inline: 6px;
+  text-decoration: underline;
+}
+.more-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stone);
+}
+
+@media (max-width: 640px) {
+  /* Facility types scroll sideways in one row instead of wrapping into several. */
+  .facility-types > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding: 3px 14px;
+    scrollbar-width: none;
+  }
+  .facility-types button {
+    flex: none;
+  }
+}

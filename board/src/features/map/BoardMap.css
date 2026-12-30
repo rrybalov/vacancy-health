@@ -1,0 +1,59 @@
+/* Loaded with the map. */
+
+/* The dot for the searcher's own location */
+.you-marker {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--apricot-500);
+  box-shadow: 0 0 0 1.5px var(--deep);
+}
+
+/* What the pin colors mean */
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin-top: 6px;
+  font-size: var(--small);
+  color: var(--body);
+}
+.map-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-left: 8px;
+}
+.map-legend i:first-child {
+  margin-left: 0;
+}
+.map-legend span {
+  margin-left: 10px;
+  color: var(--moss);
+}
+.map-legend .open {
+  background: var(--mint-700);
+}
+.map-legend .unknown {
+  background: var(--unknown);
+}
+.map-legend .full {
+  background: var(--full);
+}
+
+/* MapLibre's own parts */
+.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-popup-content {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--deep);
+  box-shadow: 0 2px 8px rgb(19 48 42 / 14%);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}

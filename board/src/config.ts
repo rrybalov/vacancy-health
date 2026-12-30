@@ -9,7 +9,7 @@ export const county = {
   name: 'Allegheny County',
   /** Path under public/. Set it to null to show the name instead. */
   logo: 'county/allegheny.png' as string | null,
-  /** Any color token from styles.css, for example { '--mint-700': '#0E7356' }. */
+  /** Any color token from src/styles/tokens.css, for example { '--mint-700': '#0E7356' }. */
   colors: {} as Record<string, string>,
   linkPhone: '866-730-2368',
 };

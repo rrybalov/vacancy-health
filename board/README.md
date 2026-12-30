@@ -16,21 +16,62 @@ npm run build      # outputs to dist/
 
 `npm run build:preview` makes a copy in `dist-preview/` that runs from any folder.
 
-## Where things live
+`npm run format` tidies the formatting of every file (Prettier). Run it before you commit.
 
-| What | File |
-| --- | --- |
-| County name, logo and colors, and which data source is used | `src/config.ts` |
-| Levels of care, their names, update windows, and the Requires and Takes text | `src/data/levels.ts` |
-| Data shapes and the `BoardSource` interface | `src/data/types.ts` |
-| Made-up counts | `src/data/sample.ts` |
-| Filter and matching rules, page address format | `src/lib/filters.ts` |
-| Fresh, aging and unknown rules | `src/lib/status.ts` |
-| Fair ordering and the distance limit | `src/lib/search.ts` |
-| Address search | `src/lib/address.ts` |
-| Who a facility takes, and the admission rules under a program | `src/lib/rules.ts` |
-| Browser Back and Forward in the preview copy | `src/lib/framedHistory.ts` |
-| Male and female counts, and taking or returning a space when a referral is logged | `src/lib/counts.ts` |
+## How the code is organized
+
+Everything is in `src/`. Each screen is built from small React components, one per file. A component's styles sit beside it in a `.css` file with the same name.
+
+| Folder      | What's in it                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `app/`      | The shell around every screen: header, status strip, toast, the list of screens and addresses   |
+| `features/` | One folder per part of the product (see the next table)                                         |
+| `ui/`       | Small building blocks used in more than one place: pills, switches, dropdowns, the "i" button   |
+| `lib/`      | The rules, with no screen code: matching, ordering, freshness, counts, wording                  |
+| `data/`     | The directory, levels of care, the made-up counts, and the shapes of the data                   |
+| `styles/`   | `tokens.css` has the colors, text sizes and spacing. `base.css` has styles shared by many parts |
+| `config.ts` | County name, logo and colors, and which data source is used                                     |
+
+## Where to change things
+
+| To change                                                       | Open                                                                        |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Colors, text sizes, corner rounding, shadows                    | `src/styles/tokens.css`                                                     |
+| The header, the tabs, the dark strip under it                   | `src/app/Header.tsx`, `src/app/StatusStrip.tsx`                             |
+| Which screens exist and their addresses                         | `src/app/router.tsx`                                                        |
+| The board screen as a whole                                     | `src/features/board/BoardPage.tsx`                                          |
+| The filter box (types, level of care, facilities, More filters) | `src/features/filters/`, starting at `FilterBar.tsx`                        |
+| The options each filter offers, and how matching works          | `src/lib/filters.ts`                                                        |
+| Address or ZIP search, distance limit, sort, list or map switch | `src/features/location/`, starting at `PlaceBar.tsx`                        |
+| A facility card                                                 | `src/features/facility/FacilityCard.tsx` and the parts it lists             |
+| The big totals on a card ("10 male beds")                       | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`           |
+| The "LOCA levels, Requires, Takes" box                          | `src/features/facility/WhoTheyTake.tsx`, wording in `src/data/levels.ts`    |
+| One program's line: name, freshness, Male and Female counts     | `src/features/programs/`, starting at `ProgramLine.tsx`                     |
+| The admission rules that open under a program                   | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`   |
+| Log referral, Log decline, Report a count                       | `src/features/logging/`, starting at `LogActions.tsx`                       |
+| The reasons offered for a decline                               | `src/lib/declines.ts`                                                       |
+| The facility page                                               | `src/features/facility/FacilityPage.tsx` and the parts it lists             |
+| The map, its pins and its colors                                | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins) |
+| My referrals                                                    | `src/features/referrals/`                                                   |
+| The activity log and its filters                                | `src/features/activity/`                                                    |
+| The Help text                                                   | `src/features/help/topics.ts`                                               |
+| Levels of care, their names and update windows                  | `src/data/levels.ts`                                                        |
+| Fresh, aging and unknown rules                                  | `src/lib/status.ts`                                                         |
+| Fair ordering and the distance limit                            | `src/lib/search.ts`                                                         |
+| Male and female counts, and what a logged referral does to them | `src/lib/counts.ts`                                                         |
+| Address matching                                                | `src/lib/address.ts`                                                        |
+| Browser Back and Forward in the preview copy                    | `src/lib/framedHistory.ts`                                                  |
+| Made-up counts                                                  | `src/data/sample.ts`                                                        |
+| Data shapes and the `BoardSource` interface                     | `src/data/types.ts`                                                         |
+
+## House rules
+
+- One component per file, named for what it shows. When a component grows a second job, give that job its own file.
+- A component imports its own `.css` file last, after the components it uses, so its styles win over theirs.
+- Styles used by one component go in that component's `.css`. Styles shared by several go in `src/styles/base.css`.
+- Colors come from the tokens in `src/styles/tokens.css`. Add a token there instead of typing a color into a component. The map is the one exception: its pin and road colors are in `src/features/map/`.
+- Screens get the board's data with `useBoard()` and save changes with its `act()`.
+- Rules and wording go in `lib/` or `data/`, not inside a component, so they can be tested and changed without touching the screens.
 
 **Requires and Takes are the standard ASAM placement guidance for each level, not a program's own rules.** Someone clinical should review the wording in `PLACEMENT` before real use.
 

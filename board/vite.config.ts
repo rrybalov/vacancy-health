@@ -9,7 +9,10 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1100, // MapLibre, loaded only when someone opens a map.
     rolldownOptions: {
       // Some hosts don't serve .mjs as JavaScript, and the map's worker is one.
-      output: { assetFileNames: (a) => `assets/[name]-[hash]${a.names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}` },
+      output: {
+        assetFileNames: (a) =>
+          `assets/[name]-[hash]${a.names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}`,
+      },
     },
   },
 }));

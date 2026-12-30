@@ -1,0 +1,147 @@
+/*
+ * The list of cards. Each card lays itself out by this list's width, not the window's,
+ * so it also works in the narrow column beside the map.
+ */
+.cards {
+  display: grid;
+  gap: 8px;
+  container-type: inline-size;
+  align-content: start;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 20px;
+  padding: 14px 16px 16px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+.card:hover {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 3px rgb(19 48 42 / 6%);
+}
+.card.selected {
+  box-shadow: 0 0 0 2px var(--apricot-500);
+}
+.card .log-panel,
+.card .admission-rules {
+  cursor: auto;
+}
+
+/* Top of the card: who it is on the left, contact and logging on the right */
+.card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 20px;
+  align-items: start;
+}
+.card-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.card h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+.card h2 .tag {
+  letter-spacing: 0;
+}
+.card h2 a {
+  color: var(--deep);
+  text-decoration: none;
+}
+.card h2 a:hover {
+  color: var(--mint-700);
+  text-decoration: underline;
+}
+.call {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--mint-100);
+  color: var(--mint-900);
+  text-decoration: none;
+}
+.call:hover {
+  background: var(--mint-300);
+  color: var(--mint-900);
+}
+
+/* Programs */
+.card-programs > ul {
+  margin-top: 5px;
+}
+.card-programs li {
+  border-top: 1px solid var(--stone);
+}
+.also-here {
+  padding-top: 6px;
+  color: var(--moss);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.card-programs > .other-programs {
+  margin-top: 2px;
+}
+/* Programs outside the filters are a step quieter, names and numbers alike. */
+.card .other-programs b {
+  font-weight: 550;
+}
+
+/* Full is said in words, in a solid pill, and by tinting the whole card when nothing is left. */
+.card.full {
+  background: var(--full-tint);
+  box-shadow: 0 0 0 1px var(--full-line);
+}
+.card.full .card-programs li {
+  border-color: var(--full-divider);
+}
+.card.full .who-they-take,
+.card.full .log-panel {
+  background: rgb(255 255 255 / 65%);
+}
+
+/* Wide cards: programs on the left two thirds, who they take on the right. */
+@container (min-width: 860px) {
+  .card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .card-head {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@container (max-width: 680px) {
+  .card {
+    padding: 12px 14px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card h2 {
+    font-size: 20px;
+  }
+  .also-here {
+    font-size: 16px;
+  }
+  .call {
+    min-height: 38px;
+  }
+}

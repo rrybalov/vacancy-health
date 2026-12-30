@@ -1,0 +1,102 @@
+.back-link {
+  font-weight: 600;
+}
+
+/* Name on the left, total open on the right */
+.facility > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 28px;
+  padding-block: 8px 12px;
+}
+.facility h1 {
+  font-size: clamp(20px, 3vw, 24px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Two columns of white boxes */
+.facility-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.facility-columns > div,
+.facility-columns aside {
+  display: grid;
+  gap: 10px;
+}
+.facility section {
+  padding: 13px 16px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.facility h2 {
+  display: flex;
+  align-items: center;
+  padding-bottom: 4px;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+/* Openings */
+.program-lines li {
+  border-top: 1px solid var(--stone);
+}
+.program-lines li:first-child {
+  border-top: 0;
+}
+.program-lines .program-line {
+  padding-block: 5px;
+}
+
+/* Update history */
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-block: 5px;
+  border-top: 1px solid var(--stone);
+}
+.history li:first-child {
+  border-top: 0;
+}
+
+/* Contact and log */
+.contact-card {
+  display: grid;
+  gap: 6px;
+}
+.facility aside dl div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 10px;
+  padding-block: 3px;
+}
+
+@media (max-width: 900px) {
+  /* One column, with contact and logging moved to the top. */
+  .facility-columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .facility-columns aside {
+    display: contents;
+  }
+  .contact-card {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .facility aside dl div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
