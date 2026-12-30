@@ -24,8 +24,8 @@ export function day(iso: string, now: number): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export const SOURCE_LABEL: Record<Source, string> = {
-  email: 'email', ehr: 'EHR report', portal: 'portal', caseworker: 'caseworker',
+export const SOURCE_LABEL: Record<Source | 'referral', string> = {
+  email: 'email', ehr: 'EHR report', portal: 'portal', caseworker: 'caseworker', referral: 'referral log',
 };
 
 export function units(n: number, unit: 'bed' | 'intake'): string {
@@ -34,10 +34,12 @@ export function units(n: number, unit: 'bed' | 'intake'): string {
 }
 
 export function countPhrase(a: Pick<Availability, 'status' | 'open'>, unit: 'bed' | 'intake'): string {
-  if (a.status === 'full') return 'Full';
+  if (a.status === 'full' || a.open === 0) return 'Full';
   return a.open == null ? 'Open' : `${a.open} ${units(a.open, unit)} open`;
 }
 
 export const tel = (phone: string) => `tel:+1${phone.replace(/ ?x.*/, '').replace(/\D/g, '').replace(/^1(?=\d{10})/, '')}`;
 export const website = (url: string) => (/^https?:\/\//.test(url) ? url : `https://${url}`);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const clock = (at: number) => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+export const mapsLink = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;

@@ -1,7 +1,9 @@
 import { LEVEL, type BedType, type LevelCode, LEVELS, BED_TYPES } from '../data/levels';
 import type { AgeGroup, Facility, Moud, Payer, Population, Program, Sex } from '../data/types';
 
-export type Justice = 'court' | 'probation' | 'pending';
+export type Justice = 'court' | 'probation' | 'pending' | 'arson' | 'sexual' | 'violent';
+/** Out-of-county sites: "beds" is the default, residential and withdrawal levels only. */
+export type Outside = 'beds' | 'all' | 'hide';
 export type PayerChoice = Exclude<Payer, 'selfpay'>;
 export type Sort = 'fair' | 'distance' | 'open' | 'recent';
 
@@ -18,12 +20,12 @@ export interface Filters {
   language: 'Spanish' | 'Sign language' | null;
   transport: boolean;
   justice: Justice[];
-  hideOutOfCounty: boolean;
+  outside: Outside;
 }
 
 export const NO_FILTERS: Filters = {
   type: null, sex: null, levels: [], facilities: [], openNow: false, age: null, payer: null, pops: [], moud: null,
-  language: null, transport: false, justice: [], hideOutOfCounty: false,
+  language: null, transport: false, justice: [], outside: 'beds',
 };
 
 export const OPTIONS = {
@@ -33,7 +35,8 @@ export const OPTIONS = {
   pops: [['pregnant', 'Pregnant or postpartum'], ['parenting', 'Bringing children'], ['veterans', 'Veteran'], ['lgbtq', 'LGBTQ+'], ['cooccurring', 'Co-occurring mental health']] as [Population, string][],
   moud: [['methadone', 'Methadone'], ['buprenorphine', 'Buprenorphine'], ['naltrexone', 'Naltrexone']] as [Moud, string][],
   language: [['Spanish', 'Spanish'], ['Sign language', 'Sign language']] as ['Spanish' | 'Sign language', string][],
-  justice: [['court', 'Court order'], ['probation', 'Probation or parole'], ['pending', 'Pending charges']] as [Justice, string][],
+  justice: [['court', 'Court order'], ['probation', 'Probation or parole'], ['pending', 'Pending charges'], ['arson', 'Arson history'], ['sexual', 'Sexual offense history'], ['violent', 'Violent offense history']] as [Justice, string][],
+  outside: [['beds', 'Residential and detox only'], ['all', 'All levels'], ['hide', 'Hide']] as [Outside, string][],
 };
 
 /** Clinical matches: "maybe" names what nobody has confirmed, so missing data never hides a program. */
@@ -42,6 +45,10 @@ const NO: Match = { verdict: 'no', unknown: [] };
 
 export function matchProgram(f: Facility, p: Program, q: Filters): Match {
   const level = LEVEL[p.level];
+  // Someone who picked a facility by name wants to see it, wherever it is.
+  if (f.outOfCounty && !q.facilities.includes(f.id)) {
+    if (q.outside === 'hide' || (q.outside === 'beds' && level.type !== 'residential' && level.type !== 'detox')) return NO;
+  }
   if (q.type && level.type !== q.type) return NO;
   if (q.levels.length && !q.levels.includes(p.level)) return NO;
   const unknown: string[] = [];
@@ -78,10 +85,10 @@ export function matchProgram(f: Facility, p: Program, q: Filters): Match {
 }
 
 export const matchFacility = (f: Facility, q: Filters) =>
-  (!q.facilities.length || q.facilities.includes(f.id)) && !(q.hideOutOfCounty && f.outOfCounty);
+  !q.facilities.length || q.facilities.includes(f.id);
 
 export const moreCount = (q: Filters) =>
-  [q.age, q.payer, q.moud, q.language].filter(Boolean).length + q.pops.length + q.justice.length + Number(q.transport) + Number(q.hideOutOfCounty);
+  [q.age, q.payer, q.moud, q.language].filter(Boolean).length + q.pops.length + q.justice.length + Number(q.transport) + Number(q.outside !== 'beds');
 
 // Filters live in the page address, so a search can be bookmarked or sent to a colleague.
 const oneOf = <T extends string>(v: string | null, allowed: readonly T[]): T | null => (allowed.includes(v as T) ? (v as T) : null);
@@ -102,7 +109,7 @@ export function readFilters(s: URLSearchParams): Filters {
     language: oneOf(s.get('lang'), values(OPTIONS.language)),
     transport: s.get('transport') === '1',
     justice: many(s.get('justice'), values(OPTIONS.justice)),
-    hideOutOfCounty: s.get('local') === '1',
+    outside: oneOf(s.get('outside'), values(OPTIONS.outside)) ?? 'beds',
   };
 }
 
@@ -112,7 +119,7 @@ export function writeFilters(s: URLSearchParams, q: Filters): URLSearchParams {
   put('type', q.type); put('sex', q.sex); put('level', q.levels.join(',')); put('facility', q.facilities.join(','));
   put('open', q.openNow && '1'); put('age', q.age); put('pay', q.payer); put('pop', q.pops.join(','));
   put('moud', q.moud); put('lang', q.language); put('transport', q.transport && '1');
-  put('justice', q.justice.join(',')); put('local', q.hideOutOfCounty && '1');
+  put('justice', q.justice.join(',')); put('outside', q.outside !== 'beds' && q.outside);
   return out;
 }
 
@@ -134,6 +141,6 @@ export function chips(q: Filters, facilityName: (id: string) => string): Chip[] 
   if (q.language) add('language', label(OPTIONS.language, q.language), { language: null });
   if (q.transport) add('transport', 'Transport offered', { transport: false });
   for (const v of q.justice) add(v, label(OPTIONS.justice, v), { justice: q.justice.filter((x) => x !== v) });
-  if (q.hideOutOfCounty) add('local', 'In county only', { hideOutOfCounty: false });
+  if (q.outside !== 'beds') add('outside', q.outside === 'hide' ? 'In county only' : 'All out-of-county levels', { outside: 'beds' });
   return out;
 }

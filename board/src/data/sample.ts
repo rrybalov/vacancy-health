@@ -1,7 +1,9 @@
 // Made-up counts for the front-end version. Facilities and admission rules are real; every number here is not.
 import directory from './directory.json';
 import { LEVEL } from './levels';
-import type { Availability, Board, BoardSource, Change, Facility, Program, Source, SpaceGroup } from './types';
+import type { Availability, Board, BoardSource, Change, Decline, Facility, Program, Referral, Source, SpaceGroup } from './types';
+import { reported, shift, spacesLeft } from '../lib/counts';
+import { freshnessOf } from '../lib/status';
 import { generator } from '../lib/random';
 import { countPhrase } from '../lib/format';
 
@@ -71,7 +73,7 @@ function sampleHistory(f: Facility, availability: Board['availability']): Change
       const n = Math.floor(rand() * 6);
       const from = countPhrase({ status: n ? 'open' : 'full', open: n }, unit);
       const source = i === 0 ? now.source : pickSource(rand());
-      changes.push({ id: `${p.id}:${i}`, programId: p.id, at, source, by: BY[source], from, to });
+      if (from !== to) changes.push({ id: `${p.id}:${i}`, programId: p.id, at, source, by: BY[source], from, to });
       to = from;
       at -= LEVEL[p.level].windowHours * HOUR * (0.4 + rand() * 0.6);
     }
@@ -79,15 +81,63 @@ function sampleHistory(f: Facility, availability: Board['availability']): Change
   return changes.sort((a, b) => b.at - a.at);
 }
 
+const USER = BY.caseworker;
+const changes: Change[] = [];
+let declines: Decline[] = [];
+let board: Board | null = null;
+let serial = 0;
+
+function load(): Board {
+  if (board) return board;
+  const availability: Board['availability'] = {};
+  for (const f of facilities) for (const p of f.programs) availability[p.id] = sampleAvailability(p);
+  return (board = { facilities, availability, referrals: [], sample: true });
+}
+const programOf = (id: string) => facilities.flatMap((f) => f.programs).find((p) => p.id === id)!;
+
+/** Saves a new count and writes it to the activity log. */
+function save(b: Board, programId: string, next: Availability, source: Change['source'], note?: string): Board {
+  const unit = LEVEL[programOf(programId).level].unit;
+  const before = b.availability[programId];
+  changes.unshift({ id: `c${++serial}`, programId, at: Date.now(), source, by: USER, from: before ? countPhrase(before, unit) : 'Unknown', to: countPhrase(next, unit), note: note || undefined });
+  return { ...b, availability: { ...b.availability, [programId]: next } };
+}
+const giveBack = (b: Board, r: Referral): Board => {
+  const a = b.availability[r.programId];
+  return a && r.tookFrom === a.updatedAt ? save(b, r.programId, shift(a, r.space, 1), 'referral', 'Space returned') : b;
+};
+const setReferral = (b: Board, id: string, state: Referral['state']): Board => ({ ...b, referrals: b.referrals.map((r) => (r.id === id ? { ...r, state } : r)) });
+
+/** Keeps everything in memory, so a refresh starts over. */
 export const sampleSource: BoardSource = {
-  async getBoard() {
-    const availability: Board['availability'] = {};
-    for (const f of facilities) for (const p of f.programs) availability[p.id] = sampleAvailability(p);
-    return { facilities, availability, sample: true };
+  async getBoard() { return load(); },
+  async getActivity() {
+    const original = Object.fromEntries(facilities.flatMap((f) => f.programs.map((p) => [p.id, sampleAvailability(p)])));
+    return [...changes, ...facilities.flatMap((f) => sampleHistory(f, original))].sort((a, b) => b.at - a.at);
   },
-  async getHistory(facilityId) {
-    const f = facilities.find((x) => x.id === facilityId);
-    if (!f) return [];
-    return sampleHistory(f, Object.fromEntries(f.programs.map((p) => [p.id, sampleAvailability(p)])));
+  async logReferral({ programId, space }) {
+    let b = load();
+    const a = b.availability[programId];
+    const known = a && freshnessOf(programOf(programId), a, Date.now()) !== 'expired' && spacesLeft(a, space) > 0;
+    if (a && known) b = save(b, programId, shift(a, space, -1), 'referral', 'Referral logged');
+    const entry: Referral = { id: `r${++serial}`, programId, space, at: Date.now(), by: USER, state: 'logged', tookFrom: known ? a.updatedAt : null, basis: a?.updatedAt ?? null };
+    return (board = { ...b, referrals: [entry, ...b.referrals] });
+  },
+  async cancelReferral(id) {
+    const b = load();
+    const r = b.referrals.find((x) => x.id === id);
+    return r?.state === 'logged' ? (board = setReferral(giveBack(b, r), id, 'cancelled')) : b;
+  },
+  async logDecline({ programId, space, reason, rule, referralId }) {
+    let b = load();
+    declines = [{ id: `d${++serial}`, programId, at: Date.now(), by: USER, reason, rule }, ...declines];
+    const r = b.referrals.find((x) => x.id === referralId && x.state === 'logged');
+    if (r) b = setReferral(reason === 'full' ? b : giveBack(b, r), r.id, 'declined');
+    if (reason === 'full') b = save(b, programId, reported(b.availability[programId], [{ space, open: 0 }], Date.now(), USER), 'caseworker', 'Program said full');
+    return (board = b);
+  },
+  async reportCount({ programId, counts, note }) {
+    const b = load();
+    return (board = save(b, programId, reported(b.availability[programId], counts, Date.now(), USER), 'caseworker', note));
   },
 };

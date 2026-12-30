@@ -52,6 +52,7 @@ for (const f of dir.facilities) {
         moud: pick(MOUD, p.medications),
         capacity: p.capacity_unit === 'beds' ? p.licensed_capacity : null,
         loca: p.referral.requires_loca,
+        phone: phoneOf(p.referral.phone), how: p.referral.how[0] ?? null,
       };
     });
   if (!programs.length) continue;
@@ -62,7 +63,7 @@ for (const f of dir.facilities) {
     street: f.address.street, city: f.address.city, zip: f.address.zip,
     outOfCounty: !f.in_allegheny_county,
     lat: g?.lat ?? null, lng: g?.lng ?? null, approx: g ? g.precision === 'zip' : false,
-    phone: phoneOf(f.phones.intake) ?? phoneOf(f.phones.main), website: f.website ?? null, hours: f.hours ?? null,
+    phone: phoneOf(f.phones.intake) ?? phoneOf(f.phones.main), website: f.website ?? null, email: null, hours: f.hours ?? null,
     languages: services.languages ?? [],
     transport: (services.ancillary ?? []).includes('Transportation assistance'),
     courtOrdered: (services.ancillary ?? []).includes('Court-ordered outpatient treatment'),
@@ -77,11 +78,11 @@ for (const s of shelters) {
     street: s.street ?? null, city: s.city ?? null, zip: s.zip ?? null, outOfCounty: false,
     lat: g?.lat ?? null, lng: g?.lng ?? null, approx: g ? g.precision === 'zip' : false,
     phone: s.phone ?? LINK_PHONE, phoneLabel: s.phone ? undefined : 'Allegheny Link',
-    website: null, hours: null, languages: [], transport: false, courtOrdered: false,
+    website: null, email: null, hours: null, languages: [], transport: false, courtOrdered: false,
     access: s.access, note: s.note ?? null,
     programs: [{
       id: `${s.id}:SHELTER`, level: 'SHELTER', ages: ['adults'], sex: s.sex ?? null, pops: s.pops ?? [],
-      payers: [], payersComplete: false, moud: [], capacity: null, loca: false,
+      payers: [], payersComplete: false, moud: [], capacity: null, loca: false, phone: null, how: null,
     }],
   });
 }

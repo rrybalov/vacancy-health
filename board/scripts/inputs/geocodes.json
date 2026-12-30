@@ -1,497 +1,99 @@
-{
- "alg-alleviation_base-45b9ad5a": {
-  "lat": 40.2724,
-  "lng": -79.8554,
-  "precision": "zip"
- },
- "alg-allied_addiction-4e2da9eb": {
-  "lat": 40.41098,
-  "lng": -80.08137,
-  "precision": "address"
- },
- "alg-alpha_house-a8f2f579": {
-  "lat": 40.45491,
-  "lng": -79.92162,
-  "precision": "address"
- },
- "alg-auberle-fb9a3a9f": {
-  "lat": 40.41288,
-  "lng": -79.98788,
-  "precision": "street"
- },
- "alg-beauty_4_ashes-e0ffafb0": {
-  "lat": 40.4678,
-  "lng": -80.0964,
-  "precision": "zip"
- },
- "alg-central_outreach_resourc-cfa2e60f": {
-  "lat": 40.44291,
-  "lng": -79.98108,
-  "precision": "address"
- },
- "alg-christian_counseling_ass-f84698b4": {
-  "lat": 40.44498,
-  "lng": -80.10199,
-  "precision": "address"
- },
- "alg-counseling_and_wellness-9063e288": {
-  "lat": 40.45231,
-  "lng": -80.01528,
-  "precision": "address"
- },
- "alg-deeshay-7b20b460": {
-  "lat": 40.4496,
-  "lng": -79.97226,
-  "precision": "street"
- },
- "alg-dreamlife_recovery-28c82cba": {
-  "lat": 40.53515,
-  "lng": -79.8827,
-  "precision": "address"
- },
- "alg-eecm-d61955b7": {
-  "lat": 40.43885,
-  "lng": -79.88075,
-  "precision": "address"
- },
- "alg-empowerment_counseling-95b58aa6": {
-  "lat": 40.43584,
-  "lng": -80.0251,
-  "precision": "address"
- },
- "alg-familylinks-d29d1783": {
-  "lat": 40.40582,
-  "lng": -80.03759,
-  "precision": "address"
- },
- "alg-familylinks-1a5711f0": {
-  "lat": 40.45811,
-  "lng": -79.92251,
-  "precision": "address"
- },
- "alg-first_step-30a26100": {
-  "lat": 40.4394,
-  "lng": -79.8746,
-  "precision": "zip"
- },
- "alg-first_step-882bb9a9": {
-  "lat": 40.34864,
-  "lng": -79.86195,
-  "precision": "address"
- },
- "alg-first_step-40d43d3c": {
-  "lat": 40.3476,
-  "lng": -79.8477,
-  "precision": "zip"
- },
- "alg-gateway-acffc7ca": {
-  "lat": 40.46286,
-  "lng": -79.92452,
-  "precision": "address"
- },
- "alg-gateway-8569e9e7": {
-  "lat": 40.40088,
-  "lng": -79.86369,
-  "precision": "address"
- },
- "alg-gateway-229f9f6f": {
-  "lat": 40.39243,
-  "lng": -80.03096,
-  "precision": "address"
- },
- "alg-gateway-334a9bee": {
-  "lat": 40.48822,
-  "lng": -79.87406,
-  "precision": "address"
- },
- "alg-grace_recovery_services-6ab3d638": {
-  "lat": 40.44627,
-  "lng": -79.82718,
-  "precision": "address"
- },
- "alg-her_safe_haven-2d724489": {
-  "lat": 40.42822,
-  "lng": -79.98488,
-  "precision": "address"
- },
- "alg-hope_recovery_group-7a479133": {
-  "lat": 40.4552,
-  "lng": -80.0568,
-  "precision": "zip"
- },
- "alg-hsao-61166d90": {
-  "lat": 40.51419,
-  "lng": -80.03062,
-  "precision": "address"
- },
- "alg-kingdom_house_w-7a598c61": {
-  "lat": 40.601,
-  "lng": -79.7906,
-  "precision": "zip"
- },
- "alg-lyric_recovery-def15b72": {
-  "lat": 40.4394,
-  "lng": -79.8746,
-  "precision": "zip"
- },
- "alg-lyric_recovery-65581926": {
-  "lat": 40.4678,
-  "lng": -80.0964,
-  "precision": "zip"
- },
- "alg-lyric_recovery-8492fbfb": {
-  "lat": 40.4394,
-  "lng": -79.8746,
-  "precision": "zip"
- },
- "alg-new_beginnings-e593fcaa": {
-  "lat": 40.45594,
-  "lng": -80.05064,
-  "precision": "street"
- },
- "alg-new_beginnings-694b5758": {
-  "lat": 40.4567,
-  "lng": -80.0041,
-  "precision": "zip"
- },
- "alg-new_beginnings-d0e56b28": {
-  "lat": 40.46626,
-  "lng": -80.07482,
-  "precision": "street"
- },
- "alg-new_outlook_academy-54e60a84": {
-  "lat": 40.39958,
-  "lng": -79.96659,
-  "precision": "address"
- },
- "alg-passages-74e5a153": {
-  "lat": 40.4287,
-  "lng": -79.89249,
-  "precision": "address"
- },
- "alg-passages-367cf177": {
-  "lat": 40.40495,
-  "lng": -79.91486,
-  "precision": "address"
- },
- "alg-pathway_to_care-e71a2af8": {
-  "lat": 40.43847,
-  "lng": -80.00078,
-  "precision": "address"
- },
- "alg-persad-3d6d133a": {
-  "lat": 40.48175,
-  "lng": -79.95286,
-  "precision": "address"
- },
- "alg-pittsburgh_recovery_cent-d712be5e": {
-  "lat": 40.39674,
-  "lng": -79.9875,
-  "precision": "address"
- },
- "alg-positive_pathways-a94e0574": {
-  "lat": 40.43575,
-  "lng": -79.92323,
-  "precision": "address"
- },
- "alg-positive_pathways-638886ac": {
-  "lat": 40.43713,
-  "lng": -80.03446,
-  "precision": "address"
- },
- "alg-power-dcf5c42f": {
-  "lat": 40.44471,
-  "lng": -79.8905,
-  "precision": "address"
- },
- "alg-power-be8ae817": {
-  "lat": 40.42289,
-  "lng": -79.89033,
-  "precision": "address"
- },
- "alg-power-fad9d52f": {
-  "lat": 40.44713,
-  "lng": -79.89254,
-  "precision": "address"
- },
- "alg-pyramid-27947dc9": {
-  "lat": 40.44514,
-  "lng": -79.89117,
-  "precision": "address"
- },
- "alg-pyramid-2f7fd835": {
-  "lat": 40.61421,
-  "lng": -79.9007,
-  "precision": "address"
- },
- "alg-renewal-75dea2b1": {
-  "lat": 40.43874,
-  "lng": -79.99344,
-  "precision": "address"
- },
- "alg-renewal-1758693a": {
-  "lat": 40.43521,
-  "lng": -79.99426,
-  "precision": "address"
- },
- "alg-renewal-02a3a78f": {
-  "lat": 40.43521,
-  "lng": -79.99426,
-  "precision": "address"
- },
- "alg-skyline_recovery-b247ca55": {
-  "lat": 40.39521,
-  "lng": -80.02155,
-  "precision": "address"
- },
- "alg-skyline_recovery-1525fbd8": {
-  "lat": 40.48226,
-  "lng": -80.04265,
-  "precision": "address"
- },
- "alg-skyline_recovery-dc6db7c6": {
-  "lat": 40.44213,
-  "lng": -79.8894,
-  "precision": "street"
- },
- "alg-sojourner-7c54bd9c": {
-  "lat": 40.46422,
-  "lng": -79.93353,
-  "precision": "address"
- },
- "alg-st_joseph_institute-34770e4e": {
-  "lat": 40.6212,
-  "lng": -80.05495,
-  "precision": "address"
- },
- "alg-steel_city_recovery-c56187f3": {
-  "lat": 40.44599,
-  "lng": -79.8712,
-  "precision": "street"
- },
- "alg-steel_wellness_center-090081d0": {
-  "lat": 40.40488,
-  "lng": -80.08977,
-  "precision": "address"
- },
- "alg-upmc_western_behavioral_-5ab177e5": {
-  "lat": 40.44009,
-  "lng": -79.95946,
-  "precision": "address"
- },
- "alg-upmc_western_behavioral_-fdc48a7e": {
-  "lat": 40.44713,
-  "lng": -79.89254,
-  "precision": "address"
- },
- "alg-upmc_western_behavioral_-2d9df77c": {
-  "lat": 40.44372,
-  "lng": -79.95995,
-  "precision": "address"
- },
- "alg-vera_s_place-843ee803": {
-  "lat": 40.47236,
-  "lng": -80.05733,
-  "precision": "street"
- },
- "alg-virgil_s_house-8ca63e04": {
-  "lat": 40.34869,
-  "lng": -79.86626,
-  "precision": "address"
- },
- "alg-zakiyah-747a2819": {
-  "lat": 40.39959,
-  "lng": -79.86395,
-  "precision": "address"
- },
- "alg-zakiyah-b7353587": {
-  "lat": 40.45005,
-  "lng": -79.88937,
-  "precision": "address"
- },
- "alg-zakiyah-355a0990": {
-  "lat": 40.4042,
-  "lng": -79.8681,
-  "precision": "zip"
- },
- "alg-zeller_and_co-eff123b8": {
-  "lat": 40.45855,
-  "lng": -79.91902,
-  "precision": "address"
- },
- "alg-cornell_abraxas_i-b525b4d7": {
-  "lat": 41.55179,
-  "lng": -79.12839,
-  "precision": "address"
- },
- "alg-cove_forge_williamsburg-72d65948": {
-  "lat": 40.48507,
-  "lng": -78.17228,
-  "precision": "address"
- },
- "alg-ellen_o_brien-ba723dcf": {
-  "lat": 40.83709,
-  "lng": -79.90288,
-  "precision": "address"
- },
- "alg-gateway-fa5421cb": {
-  "lat": 40.22431,
-  "lng": -80.18506,
-  "precision": "address"
- },
- "alg-gateway-b12823ab": {
-  "lat": 40.15784,
-  "lng": -80.29253,
-  "precision": "address"
- },
- "alg-gateway-ac1c399c": {
-  "lat": 40.63409,
-  "lng": -80.32367,
-  "precision": "address"
- },
- "alg-gateway-81542618": {
-  "lat": 40.30713,
-  "lng": -79.5037,
-  "precision": "address"
- },
- "alg-gateway-20193ac5": {
-  "lat": 40.75333,
-  "lng": -80.31979,
-  "precision": "address"
- },
- "alg-gateway-94c050f6": {
-  "lat": 40.14568,
-  "lng": -79.54937,
-  "precision": "address"
- },
- "alg-gateway-db583a91": {
-  "lat": 40.56262,
-  "lng": -79.76597,
-  "precision": "address"
- },
- "alg-gateway-dd46fac8": {
-  "lat": 40.22462,
-  "lng": -80.18474,
-  "precision": "address"
- },
- "alg-gateway-7313c214": {
-  "lat": 40.17955,
-  "lng": -80.22021,
-  "precision": "address"
- },
- "alg-gateway-8d64d587": {
-  "lat": 39.9008,
-  "lng": -80.17343,
-  "precision": "address"
- },
- "alg-gaudenzia_erie_community-46d4daef": {
-  "lat": 42.12397,
-  "lng": -80.09624,
-  "precision": "address"
- },
- "alg-gaudenzia_erie_crossroad-0fd2ff44": {
-  "lat": 42.12771,
-  "lng": -80.09566,
-  "precision": "address"
- },
- "alg-gaudenzia_erie_daniel-52ea2eed": {
-  "lat": 42.12719,
-  "lng": -80.09412,
-  "precision": "address"
- },
- "alg-penn_highlands_mon-26db784e": {
-  "lat": 40.18199,
-  "lng": -79.9112,
-  "precision": "address"
- },
- "alg-pyramid-bb571153": {
-  "lat": 40.44559,
-  "lng": -78.40968,
-  "precision": "address"
- },
- "alg-pyramid-1c9d4181": {
-  "lat": 40.51496,
-  "lng": -78.39365,
-  "precision": "address"
- },
- "alg-pyramid-7b0e8ea5": {
-  "lat": 40.72034,
-  "lng": -78.18712,
-  "precision": "address"
- },
- "alg-pyramid-8499e0eb": {
-  "lat": 40.51668,
-  "lng": -78.40397,
-  "precision": "address"
- },
- "alg-summit_academy-f2c7d8ca": {
-  "lat": 40.83059,
-  "lng": -79.81445,
-  "precision": "address"
- },
- "alg-white_deer_run-396ae32b": {
-  "lat": 41.10061,
-  "lng": -76.92564,
-  "precision": "address"
- },
- "alg-white_deer_run-8439ab0a": {
-  "lat": 40.03983,
-  "lng": -76.32273,
-  "precision": "address"
- },
- "alg-white_deer_run-adaa7778": {
-  "lat": 40.33721,
-  "lng": -76.45938,
-  "precision": "address"
- },
- "alg-white_deer_run-412aba2e": {
-  "lat": 39.9735,
-  "lng": -76.6763,
-  "precision": "zip"
- },
- "sh1": {
-  "lat": 40.43548,
-  "lng": -79.99454,
-  "precision": "address"
- },
- "sh2": {
-  "lat": 40.43885,
-  "lng": -79.88075,
-  "precision": "address"
- },
- "sh3": {
-  "lat": 40.35034,
-  "lng": -79.86177,
-  "precision": "address"
- },
- "sh5": {
-  "lat": 40.43859,
-  "lng": -79.98383,
-  "precision": "address"
- },
- "sh6": {
-  "lat": 40.43856,
-  "lng": -79.99163,
-  "precision": "address"
- },
- "sh7": {
-  "lat": 40.45079,
-  "lng": -79.99606,
-  "precision": "address"
- },
- "sh8": {
-  "lat": 40.4591,
-  "lng": -79.97386,
-  "precision": "address"
- },
- "sh9": {
-  "lat": 40.45797,
-  "lng": -80.01635,
-  "precision": "address"
- },
- "alg-highland_house-e754e7e8": {
-  "lat": 41.0005,
-  "lng": -80.3439,
-  "precision": "zip"
- }
-}
+{"alg-alleviation_base-45b9ad5a":{"lat":40.2976,"lng":-79.8411,"precision":"street"},
+"alg-allied_addiction-4e2da9eb":{"lat":40.41098,"lng":-80.08137,"precision":"address"},
+"alg-alpha_house-a8f2f579":{"lat":40.45491,"lng":-79.92162,"precision":"address"},
+"alg-auberle-fb9a3a9f":{"lat":40.41288,"lng":-79.98788,"precision":"street"},
+"alg-beauty_4_ashes-e0ffafb0":{"lat":40.468,"lng":-80.0632,"precision":"street"},
+"alg-central_outreach_resourc-cfa2e60f":{"lat":40.44291,"lng":-79.98108,"precision":"address"},
+"alg-christian_counseling_ass-f84698b4":{"lat":40.44498,"lng":-80.10199,"precision":"address"},
+"alg-counseling_and_wellness-9063e288":{"lat":40.45231,"lng":-80.01528,"precision":"address"},
+"alg-deeshay-7b20b460":{"lat":40.4496,"lng":-79.97226,"precision":"street"},
+"alg-dreamlife_recovery-28c82cba":{"lat":40.496,"lng":-79.8708,"precision":"street"},
+"alg-eecm-d61955b7":{"lat":40.4628,"lng":-79.9217,"precision":"street"},
+"alg-empowerment_counseling-95b58aa6":{"lat":40.654,"lng":-80.0868,"precision":"street"},
+"alg-familylinks-d29d1783":{"lat":40.40582,"lng":-80.03759,"precision":"address"},
+"alg-familylinks-1a5711f0":{"lat":40.45811,"lng":-79.92251,"precision":"address"},
+"alg-first_step-30a26100":{"lat":40.445,"lng":-79.875,"precision":"street"},
+"alg-first_step-882bb9a9":{"lat":40.34864,"lng":-79.86195,"precision":"address"},
+"alg-first_step-40d43d3c":{"lat":40.3476,"lng":-79.8477,"precision":"zip"},
+"alg-gateway-acffc7ca":{"lat":40.46286,"lng":-79.92452,"precision":"address"},
+"alg-gateway-8569e9e7":{"lat":40.40088,"lng":-79.86369,"precision":"address"},
+"alg-gateway-229f9f6f":{"lat":40.449,"lng":-80.1091,"precision":"street"},
+"alg-gateway-334a9bee":{"lat":40.48822,"lng":-79.87406,"precision":"address"},
+"alg-grace_recovery_services-6ab3d638":{"lat":40.44627,"lng":-79.82718,"precision":"address"},
+"alg-her_safe_haven-2d724489":{"lat":40.42822,"lng":-79.98488,"precision":"address"},
+"alg-hope_recovery_group-7a479133":{"lat":40.4579,"lng":-80.0626,"precision":"street"},
+"alg-hsao-61166d90":{"lat":40.51419,"lng":-80.03062,"precision":"address"},
+"alg-kingdom_house_w-7a598c61":{"lat":40.601,"lng":-79.7906,"precision":"zip"},
+"alg-lyric_recovery-def15b72":{"lat":40.4394,"lng":-79.8746,"precision":"zip"},
+"alg-lyric_recovery-65581926":{"lat":40.4678,"lng":-80.0964,"precision":"zip"},
+"alg-lyric_recovery-8492fbfb":{"lat":40.445,"lng":-79.875,"precision":"street"},
+"alg-new_beginnings-e593fcaa":{"lat":40.45594,"lng":-80.05064,"precision":"street"},
+"alg-new_beginnings-694b5758":{"lat":40.4801,"lng":-80.0399,"precision":"street"},
+"alg-new_beginnings-d0e56b28":{"lat":40.46626,"lng":-80.07482,"precision":"street"},
+"alg-new_outlook_academy-54e60a84":{"lat":40.39958,"lng":-79.96659,"precision":"address"},
+"alg-passages-74e5a153":{"lat":40.4287,"lng":-79.89249,"precision":"address"},
+"alg-passages-367cf177":{"lat":40.40495,"lng":-79.91486,"precision":"address"},
+"alg-pathway_to_care-e71a2af8":{"lat":40.43847,"lng":-80.00078,"precision":"address"},
+"alg-persad-3d6d133a":{"lat":40.48175,"lng":-79.95286,"precision":"address"},
+"alg-pittsburgh_recovery_cent-d712be5e":{"lat":40.39674,"lng":-79.9875,"precision":"address"},
+"alg-positive_pathways-a94e0574":{"lat":40.43575,"lng":-79.92323,"precision":"address"},
+"alg-positive_pathways-638886ac":{"lat":40.43713,"lng":-80.03446,"precision":"address"},
+"alg-power-dcf5c42f":{"lat":40.44471,"lng":-79.8905,"precision":"address"},
+"alg-power-be8ae817":{"lat":40.42289,"lng":-79.89033,"precision":"address"},
+"alg-power-fad9d52f":{"lat":40.44713,"lng":-79.89254,"precision":"address"},
+"alg-pyramid-27947dc9":{"lat":40.44514,"lng":-79.89117,"precision":"address"},
+"alg-pyramid-2f7fd835":{"lat":40.61421,"lng":-79.9007,"precision":"address"},
+"alg-renewal-75dea2b1":{"lat":40.43874,"lng":-79.99344,"precision":"address"},
+"alg-renewal-1758693a":{"lat":40.43521,"lng":-79.99426,"precision":"address"},
+"alg-renewal-02a3a78f":{"lat":40.43521,"lng":-79.99426,"precision":"address"},
+"alg-skyline_recovery-b247ca55":{"lat":40.39521,"lng":-80.02155,"precision":"address"},
+"alg-skyline_recovery-1525fbd8":{"lat":40.48226,"lng":-80.04265,"precision":"address"},
+"alg-skyline_recovery-dc6db7c6":{"lat":40.44213,"lng":-79.8894,"precision":"street"},
+"alg-sojourner-7c54bd9c":{"lat":40.46422,"lng":-79.93353,"precision":"address"},
+"alg-st_joseph_institute-34770e4e":{"lat":40.6212,"lng":-80.05495,"precision":"address"},
+"alg-steel_city_recovery-c56187f3":{"lat":40.44599,"lng":-79.8712,"precision":"street"},
+"alg-steel_wellness_center-090081d0":{"lat":40.40488,"lng":-80.08977,"precision":"address"},
+"alg-upmc_western_behavioral_-5ab177e5":{"lat":40.44009,"lng":-79.95946,"precision":"address"},
+"alg-upmc_western_behavioral_-fdc48a7e":{"lat":40.44713,"lng":-79.89254,"precision":"address"},
+"alg-upmc_western_behavioral_-2d9df77c":{"lat":40.44372,"lng":-79.95995,"precision":"address"},
+"alg-vera_s_place-843ee803":{"lat":40.47236,"lng":-80.05733,"precision":"street"},
+"alg-virgil_s_house-8ca63e04":{"lat":40.34869,"lng":-79.86626,"precision":"address"},
+"alg-zakiyah-747a2819":{"lat":40.39959,"lng":-79.86395,"precision":"address"},
+"alg-zakiyah-b7353587":{"lat":40.45005,"lng":-79.88937,"precision":"address"},
+"alg-zakiyah-355a0990":{"lat":40.4023,"lng":-79.8595,"precision":"street"},
+"alg-zeller_and_co-eff123b8":{"lat":40.45855,"lng":-79.91902,"precision":"address"},
+"alg-cornell_abraxas_i-b525b4d7":{"lat":41.55179,"lng":-79.12839,"precision":"address"},
+"alg-cove_forge_williamsburg-72d65948":{"lat":40.48507,"lng":-78.17228,"precision":"address"},
+"alg-ellen_o_brien-ba723dcf":{"lat":40.83709,"lng":-79.90288,"precision":"address"},
+"alg-gateway-fa5421cb":{"lat":40.22431,"lng":-80.18506,"precision":"address"},
+"alg-gateway-b12823ab":{"lat":40.15784,"lng":-80.29253,"precision":"address"},
+"alg-gateway-ac1c399c":{"lat":40.63409,"lng":-80.32367,"precision":"address"},
+"alg-gateway-81542618":{"lat":40.30713,"lng":-79.5037,"precision":"address"},
+"alg-gateway-20193ac5":{"lat":40.75333,"lng":-80.31979,"precision":"address"},
+"alg-gateway-94c050f6":{"lat":40.14568,"lng":-79.54937,"precision":"address"},
+"alg-gateway-db583a91":{"lat":40.56262,"lng":-79.76597,"precision":"address"},
+"alg-gateway-dd46fac8":{"lat":40.22462,"lng":-80.18474,"precision":"address"},
+"alg-gateway-7313c214":{"lat":40.17955,"lng":-80.22021,"precision":"address"},
+"alg-gateway-8d64d587":{"lat":39.9008,"lng":-80.17343,"precision":"address"},
+"alg-gaudenzia_erie_community-46d4daef":{"lat":42.12397,"lng":-80.09624,"precision":"address"},
+"alg-gaudenzia_erie_crossroad-0fd2ff44":{"lat":42.12771,"lng":-80.09566,"precision":"address"},
+"alg-gaudenzia_erie_daniel-52ea2eed":{"lat":42.12719,"lng":-80.09412,"precision":"address"},
+"alg-penn_highlands_mon-26db784e":{"lat":40.18199,"lng":-79.9112,"precision":"address"},
+"alg-pyramid-bb571153":{"lat":40.44559,"lng":-78.40968,"precision":"address"},
+"alg-pyramid-1c9d4181":{"lat":40.51496,"lng":-78.39365,"precision":"address"},
+"alg-pyramid-7b0e8ea5":{"lat":40.72034,"lng":-78.18712,"precision":"address"},
+"alg-pyramid-8499e0eb":{"lat":40.51668,"lng":-78.40397,"precision":"address"},
+"alg-summit_academy-f2c7d8ca":{"lat":40.83059,"lng":-79.81445,"precision":"address"},
+"alg-white_deer_run-396ae32b":{"lat":41.10061,"lng":-76.92564,"precision":"address"},
+"alg-white_deer_run-8439ab0a":{"lat":40.03983,"lng":-76.32273,"precision":"address"},
+"alg-white_deer_run-adaa7778":{"lat":40.33721,"lng":-76.45938,"precision":"address"},
+"alg-white_deer_run-412aba2e":{"lat":39.9735,"lng":-76.6763,"precision":"zip"},
+"sh1":{"lat":40.43548,"lng":-79.99454,"precision":"address"},
+"sh2":{"lat":40.4628,"lng":-79.9217,"precision":"street"},
+"sh3":{"lat":40.35034,"lng":-79.86177,"precision":"address"},
+"sh5":{"lat":40.43859,"lng":-79.98383,"precision":"address"},
+"sh6":{"lat":40.43856,"lng":-79.99163,"precision":"address"},
+"sh7":{"lat":40.45079,"lng":-79.99606,"precision":"address"},
+"sh8":{"lat":40.4591,"lng":-79.97386,"precision":"address"},
+"sh9":{"lat":40.45797,"lng":-80.01635,"precision":"address"},
+"alg-highland_house-e754e7e8":{"lat":41.0005,"lng":-80.3439,"precision":"zip"}}

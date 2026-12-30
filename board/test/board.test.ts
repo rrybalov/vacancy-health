@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { findAddresses, type StreetFile } from '../src/lib/address';
 import { sampleSource } from '../src/data/sample';
 import type { Availability, Facility, Program } from '../src/data/types';
 import { matchProgram, NO_FILTERS, readFilters, writeFilters, type Filters } from '../src/lib/filters';
@@ -9,11 +11,11 @@ const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 11, 30, 15);
 const program = (over: Partial<Program> = {}): Program => ({
   id: 'p', level: '3.5', ages: ['adults'], sex: ['f', 'm'], pops: [], payers: ['medicaid'], payersComplete: true,
-  moud: [], capacity: 40, loca: true, ...over,
+  moud: [], capacity: 40, loca: true, phone: null, how: null, ...over,
 });
 const facility = (id: string, programs: Program[], over: Partial<Facility> = {}): Facility => ({
   id, kind: 'treatment', name: id, org: id, street: null, city: null, zip: null, outOfCounty: false, lat: null, lng: null,
-  approx: false, phone: null, website: null, hours: null, languages: [], transport: false, courtOrdered: false, access: null, note: null, programs, ...over,
+  approx: false, phone: null, website: null, email: null, hours: null, languages: [], transport: false, courtOrdered: false, access: null, note: null, programs, ...over,
 });
 const update = (hoursAgo: number, over: Partial<Availability> = {}): Availability => ({
   status: 'open', open: 3, breakdown: [], waitlist: null, nextIntake: null, expected: null,
@@ -53,7 +55,7 @@ describe('matching', () => {
     expect(matchProgram(f, program({ sex: ['m'] }), q({ pops: ['pregnant'] })).verdict).toBe('no');
   });
   it('round-trips through the page address and ignores junk', () => {
-    const filters = q({ type: 'detox', sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], hideOutOfCounty: true });
+    const filters = q({ type: 'detox', sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], outside: 'hide' });
     expect(readFilters(writeFilters(new URLSearchParams('zip=15222'), filters))).toEqual(filters);
     expect(readFilters(new URLSearchParams('type=nope&level=9,3.5'))).toEqual(q({ levels: ['3.5'] }));
   });
@@ -62,7 +64,7 @@ describe('matching', () => {
 describe('ordering', () => {
   const facilities = Array.from({ length: 10 }, (_, i) => facility(`f${i}`, [program({ id: `p${i}` })]));
   const board = (a: (i: number) => Availability | undefined) => ({
-    facilities, sample: true, availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
+    facilities, sample: true, referrals: [], availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
   });
   it('puts open first, then unknown or stale, then full', () => {
     const b = board((i) => (i < 3 ? update(1, { status: 'full', open: 0 }) : i < 5 ? undefined : i < 7 ? update(30) : update(1)));
@@ -91,7 +93,7 @@ describe('sample board', () => {
   it('covers treatment and shelters, hides nothing silently, and never beats licensed capacity', async () => {
     const b = await sampleSource.getBoard();
     expect(b.sample).toBe(true);
-    expect(search(b, NO_FILTERS, 'fair', null, 's', Date.now())).toHaveLength(b.facilities.length);
+    expect(search(b, q({ outside: 'all' }), 'fair', null, 's', Date.now())).toHaveLength(b.facilities.length);
     for (const f of b.facilities) {
       if (f.kind === 'shelter') expect(f.programs.every((p) => !b.availability[p.id])).toBe(true);
       for (const p of f.programs) {
@@ -100,5 +102,60 @@ describe('sample board', () => {
         if (a?.breakdown.length) expect(a.breakdown.reduce((n, g) => n + g.open, 0)).toBe(a.open);
       }
     }
+  });
+});
+
+describe('place', () => {
+  const at = (id: string, lat: number | null, over: Partial<Facility> = {}, level: Program['level'] = '3.5') =>
+    facility(id, [program({ id: `${id}:p`, level })], { lat, lng: lat && -80, ...over });
+  const board = { facilities: [at('near', 40.45), at('far', 40.9), at('unlisted', null), at('out-res', 40.46, { outOfCounty: true }), at('out-op', 40.46, { outOfCounty: true }, '1.0')], availability: {}, referrals: [], sample: true };
+  const ids = (filters: Filters, within: number | null) => search(board, filters, 'distance', { lat: 40.44, lng: -80 }, 's', NOW, within).map((r) => r.facility.id);
+  it('pares the list down by distance but keeps a site with no listed address', () => {
+    expect(ids(NO_FILTERS, 10)).toEqual(['near', 'out-res', 'unlisted']);
+    expect(ids(NO_FILTERS, 50)).toContain('far');
+  });
+  it('shows out-of-county sites for residential and detox by default, and a filter hides them', () => {
+    expect(ids(q({ outside: 'all' }), null)).toContain('out-op');
+    expect(ids(NO_FILTERS, null)).not.toContain('out-op');
+    expect(ids(q({ outside: 'hide' }), null)).not.toContain('out-res');
+    expect(ids(q({ facilities: ['out-op'] }), null)).toEqual(['out-op']);
+  });
+  it('finds a typed address however it is written', () => {
+    const file = JSON.parse(readFileSync('public/map/streets.json', 'utf8')) as StreetFile;
+    for (const text of ['435 shady ave', '435 Shady Avenue, Pittsburgh, PA 15206']) {
+      const [hit] = findAddresses(file, text);
+      expect(hit!.label).toBe('435 Shady Avenue, Pittsburgh 15206');
+      expect(hit!.lat).toBeCloseTo(40.455, 2);
+    }
+    expect(findAddresses(file, '700 second ave')[0]!.label).toContain('2nd Avenue, Pittsburgh');
+    expect(findAddresses(file, 'zzzz street')).toEqual([]);
+  });
+});
+
+describe('logging', () => {
+  it('takes a space, gives it back, and keeps every change in the log', async () => {
+    const b = await sampleSource.getBoard();
+    const f = b.facilities.flatMap((x) => x.programs).find((p) => { const a = b.availability[p.id]; return a && a.breakdown.some((g) => g.open > 1) && freshnessOf(p, a, Date.now()) === 'fresh'; })!;
+    const before = b.availability[f.id]!;
+    const space = before.breakdown.find((g) => g.open > 1)!.label;
+    const after = await sampleSource.logReferral({ programId: f.id, space });
+    expect(after.availability[f.id]).toMatchObject({ open: before.open! - 1, updatedAt: before.updatedAt });
+    const back = await sampleSource.cancelReferral(after.referrals[0]!.id);
+    expect(back.availability[f.id]).toEqual(before);
+    const again = await sampleSource.logReferral({ programId: f.id, space });
+    const full = await sampleSource.logDecline({ programId: f.id, space, reason: 'full', rule: null, referralId: again.referrals[0]!.id });
+    expect(full.availability[f.id]!.breakdown.find((g) => g.label === space)!.open).toBe(0);
+    expect(full.availability[f.id]!.source).toBe('caseworker');
+    expect(full.referrals[0]!.state).toBe('declined');
+    const cancelled = await sampleSource.cancelReferral(again.referrals[0]!.id);
+    expect(cancelled.availability[f.id]).toEqual(full.availability[f.id]);
+    expect((await sampleSource.getActivity()).filter((c) => c.programId === f.id && c.at >= NOW - 1e12).slice(0, 4).map((c) => c.source)).toEqual(['caseworker', 'referral', 'referral', 'referral']);
+  });
+  it('never invents a count for a program that gave none', async () => {
+    const b = await sampleSource.getBoard();
+    const shelter = b.facilities.find((x) => x.kind === 'shelter')!.programs[0]!;
+    const after = await sampleSource.logReferral({ programId: shelter.id, space: null });
+    expect(after.availability[shelter.id]).toBeUndefined();
+    expect(after.referrals[0]!.tookFrom).toBeNull();
   });
 });

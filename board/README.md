@@ -26,7 +26,10 @@ npm run build      # outputs to dist/
 | Made-up counts | `src/data/sample.ts` |
 | Filter and matching rules, page address format | `src/lib/filters.ts` |
 | Fresh, aging and unknown rules | `src/lib/status.ts` |
-| Fair ordering | `src/lib/search.ts` |
+| Fair ordering and the distance limit | `src/lib/search.ts` |
+| Address search | `src/lib/address.ts` |
+| Admission rules shown under a program | `src/lib/rules.ts` |
+| Taking and returning a space when a referral is logged | `src/lib/counts.ts` |
 
 To connect the back end, write a new `BoardSource` and set it in `src/config.ts`. The screens don't change.
 
@@ -41,6 +44,7 @@ node scripts/build-directory.mjs <path to allegheny_bh_providers.json>
 - Two sites the state register lists as closed are left out.
 - Shelters are in `scripts/inputs/shelters.json`, from the county's Continuum of Care list (March 26, 2026). Domestic violence shelters have no address on purpose.
 - Coordinates the directory lacks are in `scripts/inputs/geocodes.json`, matched from Overture Maps places. `zip` precision means the pin is only the middle of the ZIP code.
+- `public/map/streets.json` is the address search list, built by `scripts/build-addresses.py`. It covers Allegheny County and nearby towns. House numbers come from Overture Maps places and addresses, so a spot is usually right to within a few blocks, and a street with no known numbers uses its middle. Typed addresses never leave the browser.
 - The base map in `public/map/` is built from Overture Maps and OpenStreetMap data and served by us, so no map company sees what people look up. Keep the attribution on the map. `scripts/overture-download.py`, `geocode.py` and `build-basemap.py` rebuild it.
 
 ## Deploy

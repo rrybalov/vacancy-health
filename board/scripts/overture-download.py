@@ -1,5 +1,5 @@
 """Saves the Overture Maps extracts we use as parquet files in the current folder. Needs pyarrow.
-Usage: python overture-download.py addr|pl|div|loc|water|road|roadpa"""
+Usage: python overture-download.py addr|pl|div|loc|water|road|roadpa|streets"""
 import pyarrow.fs as fs, pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.parquet as pq, os, time,sys
 p=os.environ.get('HTTPS_PROXY')
 s=fs.S3FileSystem(anonymous=True,region='us-west-2',**({'proxy_options':p} if p else {}))
@@ -19,3 +19,4 @@ if j=='water': q('base','water',['subtype','class','names','geometry','bbox'],AL
 if j=='road': q('transportation','segment',['class','names','geometry','bbox'],AL,pc.field('class').isin(['motorway','trunk','primary','secondary']),'road')
 if j=='roadpa': q('transportation','segment',['class','names','geometry','bbox'],(-81.2,39.5,-76,42.3),pc.field('class').isin(['motorway','trunk']),'roadpa')
 if j=='pl': q('places','place',['names','addresses','bbox'],(-80.9,39.6,-76,42.3),None,'pl')
+if j=='streets': q('transportation','segment',['class','names','geometry','bbox'],(-80.40,40.17,-79.66,40.70),pc.field('subtype')=='road','streets')

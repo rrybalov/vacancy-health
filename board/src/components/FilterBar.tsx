@@ -44,7 +44,7 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
 
   return (
     <section className="filters" aria-label="Filters">
-      <Choice className="types" legend="Bed type" any="All types" options={BED_TYPES.map((t) => [t.value, t.label])} value={q.type} onChange={(type) => set({ type })} />
+      <Choice className="types" legend="Bed type" any="Any type" options={BED_TYPES.map((t) => [t.value, t.label])} value={q.type} onChange={(type) => set({ type })} />
       <div className="filter-row">
         <Choice legend="Sex" options={OPTIONS.sex} value={q.sex} onChange={(sex) => set({ sex })} />
         <div className="group">
@@ -69,6 +69,9 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
           <Pick label="Insurance or payment" options={OPTIONS.payer} value={q.payer} onChange={(payer) => set({ payer })} />
           <Pick label="MOUD needed" options={OPTIONS.moud} value={q.moud} onChange={(moud) => set({ moud })} />
           <Pick label="Language" options={OPTIONS.language} value={q.language} onChange={(language) => set({ language })} />
+          <label className="pick">Out-of-county sites
+            <select value={q.outside} onChange={(e) => set({ outside: e.target.value as Filters['outside'] })}>{OPTIONS.outside.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          </label>
           </div>
           <Checks legend="Population">
             {OPTIONS.pops.map(([v, label]) => <label key={v}><input type="checkbox" checked={q.pops.includes(v)} onChange={() => set({ pops: toggle(q.pops, v) })} />{label}</label>)}
@@ -78,7 +81,6 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
           </Checks>
           <Checks legend="Travel">
             <label><input type="checkbox" checked={q.transport} onChange={(e) => set({ transport: e.target.checked })} />Program offers transport</label>
-            <label><input type="checkbox" checked={q.hideOutOfCounty} onChange={(e) => set({ hideOutOfCounty: e.target.checked })} />Hide out-of-county sites</label>
           </Checks>
         </div>
       )}

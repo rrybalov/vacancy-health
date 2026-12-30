@@ -2,53 +2,30 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useBoard } from '../App';
 import { Info } from '../components/Info';
+import { LogActions } from '../components/LogActions';
 import { ProgramLine } from '../components/ProgramLine';
 import { Total } from '../components/Total';
 import { county, source } from '../config';
 import { LEVEL } from '../data/levels';
-import type { Change, Facility, Program } from '../data/types';
-import { NO_FILTERS, OPTIONS } from '../lib/filters';
-import { ago, exactTime, SOURCE_LABEL, tel, website } from '../lib/format';
+import type { Change } from '../data/types';
+import { NO_FILTERS } from '../lib/filters';
+import { ago, exactTime, mapsLink, SOURCE_LABEL, tel, website } from '../lib/format';
+import { referredTo } from '../lib/referrals';
 import { facilityRows, summarize } from '../lib/search';
 
 const BoardMap = lazy(() => import('../components/BoardMap'));
-const ASK = null;
-type Value = string | null;
-
-const labels = <T extends string>(opts: [T, string][], have: string[]) => opts.filter(([v]) => have.includes(v)).map(([, l]) => l).join(', ') || ASK;
-
-function rules(f: Facility, p: Program): [string, Value][] {
-  const sex = p.sex && (p.sex.length === 2 ? 'Men and women' : p.sex[0] === 'm' ? 'Men only' : 'Women only');
-  const clinical: [string, Value][] = p.level === 'SHELTER' ? [] : [
-    ['Level of care assessment', p.loca ? 'LOCA required' : 'Not listed as required'],
-    ['Insurance', labels([...OPTIONS.payer, ['selfpay', 'Self-pay']], p.payers)],
-    ['MOUD', labels(OPTIONS.moud, p.moud)],
-  ];
-  return [
-    ['Ages', p.ages.length ? p.ages.map((a) => (a === 'adults' ? 'Adults' : 'Adolescents')).join(' and ') : ASK],
-    ['Sex', sex],
-    ...clinical,
-    ['Works with', labels(OPTIONS.pops, p.pops)],
-    ['Court orders', f.courtOrdered ? 'Accepts court-ordered outpatient treatment' : ASK],
-    ['Probation or parole', p.pops.includes('justice') ? 'Works with justice-involved clients, confirm details' : ASK],
-    ['Pending charges', ASK],
-    ['Offense history not accepted', ASK],
-  ];
-}
-
 export function FacilityPage() {
   const { id } = useParams();
   const { board, now } = useBoard();
   const back = (useLocation().state as { back?: string } | null)?.back;
   const [history, setHistory] = useState<Change[] | null>(null);
-  const [all, setAll] = useState(false);
   const f = board.facilities.find((x) => x.id === id);
 
   useEffect(() => {
     let live = true;
-    if (id) source.getHistory(id).then((h) => { if (live) setHistory(h); }, () => { if (live) setHistory([]); });
+    source.getActivity().then((log) => { if (live) setHistory(log.filter((c) => f?.programs.some((p) => p.id === c.programId)).slice(0, 5)); }, () => { if (live) setHistory([]); });
     return () => { live = false; };
-  }, [id]);
+  }, [f, board]);
   const result = useMemo(() => f && summarize(f, facilityRows(board, f, now, NO_FILTERS), [], null), [board, f, now]);
   const pins = useMemo(() => (result ? [result] : []), [result]);
 
@@ -69,36 +46,27 @@ export function FacilityPage() {
       <div className="columns">
         <div>
           <section>
-            <h2>What’s open</h2>
-            <ul className="lines">{result.rows.map((r) => <ProgramLine key={r.program.id} row={r} now={now} sex={null} />)}</ul>
-          </section>
-
-          <section>
-            <h2>Admission rules <Info label="Where these rules come from">From the public provider directory. A rule nobody has confirmed says so. Programs will be able to confirm and correct their own.</Info></h2>
-            {result.rows.map(({ program: p }, i) => (
-              <details key={p.id} open={i === 0} className="rules">
-                <summary>{LEVEL[p.level].name}{LEVEL[p.level].asam && <span className="code">{LEVEL[p.level].asam}</span>}</summary>
-                <dl>{rules(f, p).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={v ? '' : 'unknown'}>{v ?? 'Unknown, ask the program'}</dd></div>)}</dl>
-              </details>
-            ))}
+            <h2>Openings and admission rules <Info label="Where these rules come from">Select a program to see its admission rules. They come from the public provider directory, with the date it was read. A rule nobody has confirmed says so.</Info></h2>
+            <ul className="lines">{result.rows.map((r, i) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={null} referred={referredTo(board.referrals, r)} startOpen={i === 0} />)}</ul>
+            <div className="foot"><LogActions name={f.name} rows={result.rows} sex={null} /></div>
           </section>
 
           <section>
             <h2>Update history</h2>
             {history && history.length > 0 && (
               <ol className="history">
-                {(all ? history : history.slice(0, 5)).map((c) => {
+                {history.map((c) => {
                   const p = f.programs.find((x) => x.id === c.programId)!;
                   return (
                     <li key={c.id}>
-                      <p><b>{LEVEL[p.level].name}</b>: {c.from} to <b>{c.to}</b></p>
+                      <p><b>{LEVEL[p.level].name}</b>: {c.from} to <b>{c.to}</b>{c.note && ` (${c.note})`}</p>
                       <p className="where" title={exactTime(c.at)}>{ago(c.at, now)}, {c.source === 'caseworker' ? c.by : `${SOURCE_LABEL[c.source]}, ${c.by}`}</p>
                     </li>
                   );
                 })}
               </ol>
             )}
-            {history && history.length > 5 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? 'Show the last 5' : `Show all ${history.length} updates`}</button>}
+            {history && history.length > 0 && <Link className="link" to={`/activity?facility=${f.id}`}>Full activity log</Link>}
             {history?.length === 0 && <p className="where">No updates yet. Call to ask what’s open.</p>}
           </section>
         </div>
@@ -112,7 +80,9 @@ export function FacilityPage() {
             {f.note && <p>{f.note}</p>}
             {f.kind === 'shelter' && <p>For families, or to check shelter vacancies, call Allegheny Link at <a href={tel(county.linkPhone)}>{county.linkPhone}</a>.</p>}
             <dl>
-              <div><dt>Address</dt><dd>{f.street ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`} target="_blank" rel="noreferrer">{place}</a> : 'Not listed'}</dd></div>
+              <div><dt>Address</dt><dd>{f.street ? <a href={mapsLink(place)} target="_blank" rel="noreferrer">{place}</a> : 'Not listed'}</dd></div>
+              <div><dt>Referral</dt><dd>{f.programs.find((p) => p.how)?.how ?? (f.programs.some((p) => p.loca) ? 'Get a level of care assessment (LOCA), then call admissions.' : 'Call admissions.')}</dd></div>
+              <div><dt>Email</dt><dd className={f.email ? '' : 'unknown'}>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : 'Unknown, ask the program'}</dd></div>
               <div><dt>Hours</dt><dd className={f.hours ? '' : 'unknown'}>{f.hours ?? 'Unknown, ask the program'}</dd></div>
               <div><dt>Transport</dt><dd className={f.transport ? '' : 'unknown'}>{f.transport ? 'Offers help with transport' : 'Unknown, ask the program'}</dd></div>
               <div><dt>Languages</dt><dd className={f.languages.length ? '' : 'unknown'}>{f.languages.length ? ['English', ...f.languages].join(', ') : 'Unknown, ask the program'}</dd></div>

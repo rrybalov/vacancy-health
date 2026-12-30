@@ -20,6 +20,9 @@ export interface Program {
   moud: Moud[];
   capacity: number | null;
   loca: boolean;
+  phone: string | null;
+  /** Referral steps, when the program gives any. */
+  how: string | null;
 }
 
 export interface Facility {
@@ -38,6 +41,7 @@ export interface Facility {
   phone: string | null;
   phoneLabel?: string;
   website: string | null;
+  email: string | null;
   hours: string | null;
   languages: string[];
   transport: boolean;
@@ -74,15 +78,38 @@ export interface Change {
   id: string;
   programId: string;
   at: number;
-  source: Source;
+  source: Source | 'referral';
   by: string;
   from: string;
   to: string;
+  note?: string;
 }
+
+/** A space inside a program, such as "Women". null when the program gives one number or none. */
+export type Space = string | null;
+
+export type DeclineReason = 'full' | 'client' | 'insurance' | 'unreachable' | 'other';
+
+/** A referral someone made by phone or website. It never holds anything about the client. */
+export interface Referral {
+  id: string;
+  programId: string;
+  space: Space;
+  at: number;
+  by: string;
+  state: 'logged' | 'cancelled' | 'declined';
+  /** The count this referral took a space from, by its update time. null when there was no known count. */
+  tookFrom: number | null;
+  /** The program's update time when this was logged; a later update replaces it. */
+  basis: number | null;
+}
+
+export interface Decline { id: string; programId: string; at: number; by: string; reason: DeclineReason; rule: string | null }
 
 export interface Board {
   facilities: Facility[];
   availability: Record<string, Availability | undefined>;
+  referrals: Referral[];
   /** true while the counts are made up. */
   sample: boolean;
 }
@@ -90,5 +117,10 @@ export interface Board {
 /** The one place the screens get data from. The back end replaces this, not the screens. */
 export interface BoardSource {
   getBoard(): Promise<Board>;
-  getHistory(facilityId: string): Promise<Change[]>;
+  /** Every count change, newest first. */
+  getActivity(): Promise<Change[]>;
+  logReferral(r: { programId: string; space: Space }): Promise<Board>;
+  cancelReferral(id: string): Promise<Board>;
+  logDecline(d: { programId: string; space: Space; reason: DeclineReason; rule: string | null; referralId?: string }): Promise<Board>;
+  reportCount(c: { programId: string; counts: { space: Space; open: number }[]; note: string }): Promise<Board>;
 }

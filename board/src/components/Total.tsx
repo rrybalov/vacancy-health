@@ -9,12 +9,9 @@ export function Total({ result }: { result: Result }) {
   if (!main) return <div className="total"><StatusPill status={status} />{status === 'open' && <small>no count</small>}</div>;
   return (
     <div className="total">
-      <b className="num">{main}</b>
-      <small>
-        {units(main, beds ? 'bed' : 'intake')}
-        {beds > 0 && intakes > 0 && <><br />+{intakes} {units(intakes, 'intake')}</>}
-        {openWithoutCount && <><br /><abbr title="Some programs said they have openings but gave no number">+ uncounted</abbr></>}
-      </small>
+      <span className="lead"><b className="num">{main}</b> {units(main, beds ? 'bed' : 'intake')} open</span>
+      {beds > 0 && intakes > 0 && <small>{intakes} {units(intakes, 'intake')} open</small>}
+      {openWithoutCount && <small title="Some programs said they have openings but gave no number">+ uncounted</small>}
     </div>
   );
 }

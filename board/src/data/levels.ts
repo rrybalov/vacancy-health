@@ -40,7 +40,7 @@ export const levelOrder = (code: LevelCode) => list.findIndex((l) => l.code === 
 export const BED_TYPES: { value: BedType; label: string }[] = [
   { value: 'detox', label: 'Detox' },
   { value: 'residential', label: 'Residential' },
-  { value: 'partial', label: 'Partial and IOP' },
+  { value: 'partial', label: 'PHP and IOP' },
   { value: 'outpatient', label: 'Outpatient' },
   { value: 'moud', label: 'MOUD' },
   { value: 'housing', label: 'Recovery housing' },
