@@ -423,7 +423,7 @@ const ok = (name, pass, detail = '') =>
     }
     const update = page.getByRole('button', { name: 'Update list' });
     ok(
-      T('a facility that just filled keeps its place, and the page says the list is out of date'),
+      T('a facility that just filled keeps its place, and the page says the board has changed'),
       (await titles()).join('|') === listed.join('|') && (await update.count()) === 1,
       `${(await titles()).indexOf(listed[2])} of ${(await titles()).length}`,
     );

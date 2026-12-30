@@ -42,7 +42,7 @@ export const HELP_TOPICS: [string, string][] = [
     : []),
   [
     'Cards stay put',
-    'A card never moves while you are on the board. When a count changes, the card shows the new count where it is, even if it no longer fits your search. A line under Sort then says the list is out of date, and Update list runs the search again. Changing a filter does the same.',
+    'A card never moves while you are on the board. When a count changes, the card shows the new count where it is, even if it no longer fits your search. A line under Sort then says the board has changed since your search, and Update list runs the search again. Changing a filter does the same.',
   ],
   [
     'Filters on a phone',

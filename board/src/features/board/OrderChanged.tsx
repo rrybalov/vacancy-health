@@ -8,7 +8,8 @@ interface Props {
 
 /**
  * Cards never move by themselves, because someone may be reading one or logging on it.
- * When a count changes and the list is out of date, this line says so and runs the search again when asked.
+ * When a count changes and the list no longer matches the search, this line says so and runs the search
+ * again when asked. It says what happened, not "out of date", which on a bed board reads as stale counts.
  * Screen readers hear it appear.
  */
 export function OrderChanged({ moved, onResort }: Props) {
@@ -21,7 +22,7 @@ export function OrderChanged({ moved, onResort }: Props) {
     <p className="order-changed" role="status">
       {moved && (
         <>
-          This list is out of date.
+          The board has changed since this search.
           <button type="button" className="link" onClick={resort}>
             Update list
           </button>
