@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { sampleSource } from '../src/data/sample';
+import type { Availability, Facility, Program } from '../src/data/types';
+import { matchProgram, NO_FILTERS, readFilters, writeFilters, type Filters } from '../src/lib/filters';
+import { search } from '../src/lib/search';
+import { freshnessOf, stateOf } from '../src/lib/status';
+
+const HOUR = 3_600_000;
+const NOW = Date.UTC(2026, 11, 30, 15);
+const program = (over: Partial<Program> = {}): Program => ({
+  id: 'p', level: '3.5', ages: ['adults'], sex: ['f', 'm'], pops: [], payers: ['medicaid'], payersComplete: true,
+  moud: [], capacity: 40, loca: true, ...over,
+});
+const facility = (id: string, programs: Program[], over: Partial<Facility> = {}): Facility => ({
+  id, kind: 'treatment', name: id, org: id, street: null, city: null, zip: null, outOfCounty: false, lat: null, lng: null,
+  approx: false, phone: null, website: null, hours: null, languages: [], transport: false, courtOrdered: false, access: null, note: null, programs, ...over,
+});
+const update = (hoursAgo: number, over: Partial<Availability> = {}): Availability => ({
+  status: 'open', open: 3, breakdown: [], waitlist: null, nextIntake: null, expected: null,
+  updatedAt: NOW - hoursAgo * HOUR, source: 'email', by: 'x', ...over,
+});
+const q = (over: Partial<Filters>): Filters => ({ ...NO_FILTERS, ...over });
+
+describe('freshness', () => {
+  it('ages by level of care, then goes unknown past twice the window', () => {
+    const p = program();
+    expect(freshnessOf(p, update(23), NOW)).toBe('fresh');
+    expect(freshnessOf(p, update(25), NOW)).toBe('aging');
+    expect(freshnessOf(p, update(49), NOW)).toBe('expired');
+    expect(stateOf(p, update(49), NOW)).toMatchObject({ status: 'unknown', open: null });
+    expect(freshnessOf(program({ level: '3.7-WM' }), update(13), NOW)).toBe('aging');
+    expect(freshnessOf(program({ level: '1.0' }), update(24 * 6), NOW)).toBe('fresh');
+    expect(freshnessOf(p, undefined, NOW)).toBe('never');
+  });
+  it('ages a caseworker report after 4 hours', () => {
+    expect(freshnessOf(program(), update(5, { source: 'caseworker' }), NOW)).toBe('aging');
+  });
+  it('counts only the spaces for the sex being searched', () => {
+    const a = update(1, { open: 8, breakdown: [{ label: 'Men', sex: 'm', open: 0 }, { label: 'Women', sex: 'f', open: 8 }] });
+    expect(stateOf(program(), a, NOW, 'm')).toMatchObject({ status: 'full', open: 0 });
+    expect(stateOf(program(), a, NOW, 'f')).toMatchObject({ status: 'open', open: 8 });
+  });
+});
+
+describe('matching', () => {
+  const f = facility('f', []);
+  it('rules out on a known no, and keeps an unknown as possible', () => {
+    expect(matchProgram(f, program({ sex: ['f'] }), q({ sex: 'm' })).verdict).toBe('no');
+    expect(matchProgram(f, program({ sex: null }), q({ sex: 'm' }))).toEqual({ verdict: 'maybe', unknown: ['sex'] });
+    expect(matchProgram(f, program(), q({ payer: 'private' })).verdict).toBe('no');
+    expect(matchProgram(f, program({ payersComplete: false }), q({ payer: 'private' })).verdict).toBe('maybe');
+    expect(matchProgram(f, program(), q({ payer: 'medicare' })).verdict).toBe('maybe');
+    expect(matchProgram(f, program({ sex: ['m'] }), q({ pops: ['pregnant'] })).verdict).toBe('no');
+  });
+  it('round-trips through the page address and ignores junk', () => {
+    const filters = q({ type: 'detox', sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], hideOutOfCounty: true });
+    expect(readFilters(writeFilters(new URLSearchParams('zip=15222'), filters))).toEqual(filters);
+    expect(readFilters(new URLSearchParams('type=nope&level=9,3.5'))).toEqual(q({ levels: ['3.5'] }));
+  });
+});
+
+describe('ordering', () => {
+  const facilities = Array.from({ length: 10 }, (_, i) => facility(`f${i}`, [program({ id: `p${i}` })]));
+  const board = (a: (i: number) => Availability | undefined) => ({
+    facilities, sample: true, availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
+  });
+  it('puts open first, then unknown or stale, then full', () => {
+    const b = board((i) => (i < 3 ? update(1, { status: 'full', open: 0 }) : i < 5 ? undefined : i < 7 ? update(30) : update(1)));
+    const order = search(b, NO_FILTERS, 'fair', null, 's', NOW).map((r) => Number(r.facility.id.slice(1)));
+    expect(order.slice(0, 3).every((i) => i >= 7)).toBe(true);
+    expect(order.slice(3, 7).every((i) => i >= 3 && i < 7)).toBe(true);
+    expect(order.slice(7).every((i) => i < 3)).toBe(true);
+  });
+  it('gives equal matches an equal chance at the top, whatever their size', () => {
+    const b = board((i) => update(1, { open: i + 1 }));
+    const top = new Array(10).fill(0);
+    for (let s = 0; s < 1000; s++) for (const r of search(b, NO_FILTERS, 'fair', null, `s${s}`, NOW).slice(0, 3)) top[Number(r.facility.id.slice(1))]++;
+    expect(Math.min(...top)).toBeGreaterThan(240);
+    expect(Math.max(...top)).toBeLessThan(360);
+    expect(search(b, NO_FILTERS, 'fair', null, 'same', NOW)).toEqual(search(b, NO_FILTERS, 'fair', null, 'same', NOW));
+  });
+  it('drops stale rows from "open now" and ranks by count only when asked', () => {
+    const b = board((i) => (i === 9 ? update(30) : update(1, { open: i })));
+    const open = search(b, q({ openNow: true }), 'open', null, 's', NOW).map((r) => r.facility.id);
+    expect(open).not.toContain('f9');
+    expect(open.slice(0, 2)).toEqual(['f8', 'f7']);
+  });
+});
+
+describe('sample board', () => {
+  it('covers treatment and shelters, hides nothing silently, and never beats licensed capacity', async () => {
+    const b = await sampleSource.getBoard();
+    expect(b.sample).toBe(true);
+    expect(search(b, NO_FILTERS, 'fair', null, 's', Date.now())).toHaveLength(b.facilities.length);
+    for (const f of b.facilities) {
+      if (f.kind === 'shelter') expect(f.programs.every((p) => !b.availability[p.id])).toBe(true);
+      for (const p of f.programs) {
+        const a = b.availability[p.id];
+        if (a?.open && p.capacity) expect(a.open).toBeLessThanOrEqual(p.capacity);
+        if (a?.breakdown.length) expect(a.breakdown.reduce((n, g) => n + g.open, 0)).toBe(a.open);
+      }
+    }
+  });
+});
