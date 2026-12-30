@@ -5,10 +5,9 @@ const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 export function ago(at: number, now: number): string {
   const d = Math.max(0, now - at);
   if (d < MIN) return 'just now';
-  if (d < HOUR) return `${Math.floor(d / MIN)} min ago`;
+  if (d < HOUR) return `${Math.floor(d / MIN)}m ago`;
   if (d < DAY) return `${Math.floor(d / HOUR)}h ago`;
-  const days = Math.floor(d / DAY);
-  return days === 1 ? '1 day ago' : `${days} days ago`;
+  return `${Math.floor(d / DAY)}d ago`;
 }
 
 export const exactTime = (at: number) =>
@@ -26,12 +25,12 @@ export function day(iso: string, now: number): string {
 }
 
 export const SOURCE_LABEL: Record<Source, string> = {
-  email: 'by email', ehr: 'by EHR report', portal: 'in the portal', caseworker: 'reported by a caseworker',
+  email: 'email', ehr: 'EHR report', portal: 'portal', caseworker: 'caseworker',
 };
 
 export function units(n: number, unit: 'bed' | 'intake'): string {
   if (unit === 'bed') return n === 1 ? 'bed' : 'beds';
-  return n === 1 ? 'intake slot' : 'intake slots';
+  return n === 1 ? 'slot' : 'slots';
 }
 
 export function countPhrase(a: Pick<Availability, 'status' | 'open'>, unit: 'bed' | 'intake'): string {

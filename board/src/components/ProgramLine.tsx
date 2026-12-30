@@ -9,10 +9,9 @@ export function Freshness({ row, now }: { row: Row; now: number }) {
   if (!a) return <span className="fresh never">No recent update</span>;
   return (
     <span className={`fresh ${state.freshness}`} title={exactTime(a.updatedAt)}>
-      {state.freshness === 'aging' && 'Aging, updated '}
-      {state.freshness === 'expired' && 'No recent update, last heard '}
-      {state.freshness === 'fresh' && 'Updated '}
-      {ago(a.updatedAt, now)} {SOURCE_LABEL[a.source]}
+      {state.freshness === 'aging' && 'Aging, '}
+      {state.freshness === 'expired' && 'Last heard '}
+      {ago(a.updatedAt, now)}, {SOURCE_LABEL[a.source]}
     </span>
   );
 }
@@ -31,14 +30,15 @@ export function ProgramLine({ row, now, sex }: { row: Row; now: number; sex: Sex
   }
   return (
     <li className="line">
-      <div className="line-name">
-        <b>{level.name}</b>{level.asam && <span className="code">{level.asam}</span>}
-        {extra.length > 0 && <span className="extra">{extra.join(' · ')}</span>}
-      </div>
-      <div className="line-count">
-        {state.open ? <b className="num">{state.open}<small> {units(state.open, level.unit)}{program.capacity ? ` of ${program.capacity}` : ''}</small></b> : <StatusPill status={state.status} />}
-        {a && state.freshness === 'expired' && <small className="was">was {countPhrase(a, level.unit).toLowerCase()}</small>}
-      </div>
+      <span className="p-name">{level.name}{level.asam && <span className="code">{level.asam}</span>}</span>
+      <span className="p-count">
+        {state.open
+          ? <><b className="num">{state.open}</b> {units(state.open, level.unit)}{program.capacity ? ` of ${program.capacity}` : ''}</>
+          : <StatusPill status={state.status} />}
+      </span>
+      <span className="p-extra">
+        {a && state.freshness === 'expired' ? `was ${countPhrase(a, level.unit).toLowerCase()}` : extra.join(' · ')}
+      </span>
       <Freshness row={row} now={now} />
     </li>
   );

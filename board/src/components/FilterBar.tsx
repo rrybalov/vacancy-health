@@ -6,11 +6,11 @@ import { MultiPicker } from './MultiPicker';
 
 interface Props { filters: Filters; facilities: Facility[]; onChange: (next: Filters) => void }
 
-function Choice<T extends string>({ legend, options, value, onChange, any = 'Any' }: {
-  legend: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void; any?: string;
+function Choice<T extends string>({ className = '', legend, options, value, onChange, any = 'Any' }: {
+  legend: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void; any?: string; className?: string;
 }) {
   return (
-    <fieldset className="choice">
+    <fieldset className={`choice ${className}`}>
       <legend>{legend}</legend>
       <div>
         {([[null, any], ...options] as [T | null, string][]).map(([v, label]) => (
@@ -18,6 +18,17 @@ function Choice<T extends string>({ legend, options, value, onChange, any = 'Any
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function Pick<T extends string>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void }) {
+  return (
+    <label className="pick">{label}
+      <select value={value ?? ''} onChange={(e) => onChange((e.target.value || null) as T | null)}>
+        <option value="">Any</option>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -33,7 +44,7 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
 
   return (
     <section className="filters" aria-label="Filters">
-      <Choice legend="Bed type" any="Any type" options={BED_TYPES.map((t) => [t.value, t.label])} value={q.type} onChange={(type) => set({ type })} />
+      <Choice className="types" legend="Bed type" any="All types" options={BED_TYPES.map((t) => [t.value, t.label])} value={q.type} onChange={(type) => set({ type })} />
       <div className="filter-row">
         <Choice legend="Sex" options={OPTIONS.sex} value={q.sex} onChange={(sex) => set({ sex })} />
         <div className="group">
@@ -53,10 +64,12 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
       </div>
       {more && (
         <div className="more" id="more-filters">
-          <Choice legend="Age" options={OPTIONS.age} value={q.age} onChange={(age) => set({ age })} />
-          <Choice legend="Insurance or payment" options={OPTIONS.payer} value={q.payer} onChange={(payer) => set({ payer })} />
-          <Choice legend="MOUD needed" options={OPTIONS.moud} value={q.moud} onChange={(moud) => set({ moud })} />
-          <Choice legend="Language" options={OPTIONS.language} value={q.language} onChange={(language) => set({ language })} />
+          <div className="picks">
+            <Pick label="Age" options={OPTIONS.age} value={q.age} onChange={(age) => set({ age })} />
+          <Pick label="Insurance or payment" options={OPTIONS.payer} value={q.payer} onChange={(payer) => set({ payer })} />
+          <Pick label="MOUD needed" options={OPTIONS.moud} value={q.moud} onChange={(moud) => set({ moud })} />
+          <Pick label="Language" options={OPTIONS.language} value={q.language} onChange={(language) => set({ language })} />
+          </div>
           <Checks legend="Population">
             {OPTIONS.pops.map(([v, label]) => <label key={v}><input type="checkbox" checked={q.pops.includes(v)} onChange={() => set({ pops: toggle(q.pops, v) })} />{label}</label>)}
           </Checks>

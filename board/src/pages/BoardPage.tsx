@@ -70,6 +70,7 @@ export function BoardPage() {
       <h1 className="sr">Open beds and intake slots</h1>
       <FilterBar filters={filters} facilities={board.facilities} onChange={setFilters} />
 
+      <div className="bar">
       <div className="results-head">
         <div className="answer">
           <p className="count" role="status"><b>{plural(results.length, 'facility', 'facilities')}, {open} open</b>
@@ -97,6 +98,7 @@ export function BoardPage() {
         onSort={(s) => put('sort', s === 'fair' ? null : s)}
         onView={(v) => put('view', v === 'map' ? v : null)}
       />
+      </div>
 
       {results.length === 0 && (
         <div className="empty">
@@ -110,7 +112,9 @@ export function BoardPage() {
             <BoardMap results={results.length ? results : nearest} place={place} selected={selected} onPick={pick} />
           </Suspense>
         )}
-        <div className="cards">{(results.length ? results : nearest).map(card)}</div>
+        <div className="cards">
+          {(results.length > 0 || nearest.length > 0) && <div className="columns-head" aria-hidden="true"><span>Facility</span><span>Open</span><span className="cols"><i>Program</i><i>Space</i><i>Details</i><i>Updated</i></span><span>Contact</span></div>}
+          {(results.length ? results : nearest).map(card)}</div>
       </div>
     </>
   );

@@ -18,37 +18,36 @@ export const FacilityCard = memo(function FacilityCard({ result, now, sex, selec
   const shown = all ? [...rows, ...others] : rows.slice(0, FIRST);
   const hidden = rows.length + others.length - shown.length;
   const place = [f.street, f.city, f.zip].filter(Boolean).join(', ');
+  const where = [
+    f.org !== f.name && !f.name.startsWith(f.org) && f.org,
+    place || 'Address not listed',
+  ].filter(Boolean).join(' · ');
 
   return (
     <article className={`card${selected ? ' selected' : ''}`} id={`card-${f.id}`}>
       <div className="who">
-        <h2><Link to={`/facility/${f.id}`} state={{ back }}>{f.name}</Link></h2>
-        {f.org !== f.name && <p className="org">{f.org}</p>}
-        <p className="where">
-          {place || 'Address not listed'}
-          {distance != null && <b> · {f.approx && 'about '}{milesLabel(distance)}</b>}
-        </p>
-        {(f.outOfCounty || possible.length > 0) && (
-          <p className="tags">
-            {f.outOfCounty && <span className="tag">Out of county</span>}
-            {possible.length > 0 && <span className="tag maybe">Possible match: ask about {possible.join(', ')}</span>}
-          </p>
-        )}
-        <p className="takes">{takes(f, rows.map((r) => r.program))}</p>
-        <p className="contact">
-          {f.phone && <a className="call" href={tel(f.phone)}><span>Call{f.phoneLabel ? ` ${f.phoneLabel}` : ''}</span> {f.phone}</a>}
-          {f.website && <a href={website(f.website)} target="_blank" rel="noreferrer">Website</a>}
-        </p>
+        <h2>
+          <Link to={`/facility/${f.id}`} state={{ back }}>{f.name}</Link>
+          {' '}{f.outOfCounty && <span className="tag">Out of county</span>}
+        </h2>
+        <p className="where">{distance != null && <b>{f.approx && 'About '}{milesLabel(distance)} · </b>}{where}</p>
+        <p className="where">{takes(f, rows.map((r) => r.program))}</p>
+        {possible.length > 0 && <p className="maybe">Possible match: ask about {possible.join(', ')}</p>}
       </div>
+      <Total result={result} />
       <div className="spaces">
-        <Total result={result} />
         <ul>{shown.map((r) => <ProgramLine key={r.program.id} row={r} now={now} sex={sex} />)}</ul>
         {(hidden > 0 || all) && (
           <button type="button" className="link" onClick={() => setAll(!all)}>
-            {all ? 'Show fewer programs' : `Show ${hidden} more ${hidden === 1 ? 'program' : 'programs'}`}
+            {all ? 'Show fewer' : `${hidden} more ${hidden === 1 ? 'program' : 'programs'}`}
           </button>
         )}
       </div>
+      <p className="contact">
+        {f.phone && <a href={tel(f.phone)} aria-label={`Call ${f.phoneLabel ?? f.name}, ${f.phone}`}>{f.phone}</a>}
+        {f.phoneLabel && <span className="where">{f.phoneLabel}</span>}
+        {f.website && <a href={website(f.website)} target="_blank" rel="noreferrer">Website</a>}
+      </p>
     </article>
   );
 });

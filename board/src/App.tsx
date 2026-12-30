@@ -51,7 +51,7 @@ export function App() {
             </p>
             {board.sample && (
               <p className="sample">
-                Sample counts, not real availability
+                Sample counts, not real
                 <Info label="About the sample data">
                   Facilities, addresses, phones and admission rules come from the public provider directory. Every open count,
                   update time and history entry is made up so the screens can be tested. Don’t place anyone from this page.

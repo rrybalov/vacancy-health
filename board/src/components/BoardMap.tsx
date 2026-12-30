@@ -29,7 +29,7 @@ const style: maplibre.StyleSpecification = {
     { id: 'highways', type: 'line', source: 'highways', paint: { 'line-color': '#CBD8D3', 'line-width': 1.2 } },
     { id: 'motorway', type: 'line', source: 'roads', filter: ['==', ['get', 'c'], 'motorway'], paint: { 'line-color': '#B4C6BF', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1, 15, 8] } },
     ...([
-      ['city', 0, 14, 15], ['big', 0, 12, 13], ['town', 9.5, 24, 12], ['village', 10.5, 24, 12], ['hood', 11.5, 24, 12],
+      ['city', 0, 14, 13], ['big', 0, 12, 12], ['town', 9.5, 24, 11], ['village', 10.5, 24, 11], ['hood', 11.5, 24, 11],
     ] as const).map(([k, min, max, size]) => ({
       id: `label-${k}`, type: 'symbol' as const, source: 'places', minzoom: min, maxzoom: max, filter: ['==', ['get', 'k'], k] as maplibre.FilterSpecification,
       layout: { 'text-field': ['get', 'n'] as maplibre.ExpressionSpecification, 'text-font': FONT, 'text-size': size, 'text-padding': 8 },
@@ -82,14 +82,14 @@ export default function BoardMap({ results, place, selected, onPick, small }: Pr
     m.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
     m.touchZoomRotate.disableRotation();
     m.on('load', () => {
-      m.addSource('pins', { type: 'geojson', data: toPins([]), cluster: !small, clusterRadius: 34, clusterMaxZoom: 14, clusterProperties: { open: ['+', ['get', 'open']] } });
-      m.addLayer({ id: 'clusters', type: 'circle', source: 'pins', filter: ['has', 'point_count'], paint: { 'circle-color': ['case', ['>', ['get', 'open'], 0], '#D2F4E6', '#E0EAE6'], 'circle-stroke-color': ['case', ['>', ['get', 'open'], 0], COLOR.open, COLOR.unknown], 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 16, 10, 20, 30, 25] } });
-      m.addLayer({ id: 'cluster-text', type: 'symbol', source: 'pins', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': FONT, 'text-size': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#13302A' } });
-      m.addLayer({ id: 'pins', type: 'circle', source: 'pins', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['match', ['get', 'status'], 'open', COLOR.open, 'full', COLOR.full, COLOR.unknown], 'circle-radius': 13, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 } });
-      m.addLayer({ id: 'pin-text', type: 'symbol', source: 'pins', filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'text'], 'text-font': FONT, 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF' } });
+      m.addSource('pins', { type: 'geojson', data: toPins([]), cluster: !small, clusterRadius: 26, clusterMaxZoom: 14, clusterProperties: { open: ['+', ['get', 'open']] } });
+      m.addLayer({ id: 'clusters', type: 'circle', source: 'pins', filter: ['has', 'point_count'], paint: { 'circle-color': ['case', ['>', ['get', 'open'], 0], '#D2F4E6', '#E0EAE6'], 'circle-stroke-color': ['case', ['>', ['get', 'open'], 0], COLOR.open, COLOR.unknown], 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 12, 10, 15, 30, 19] } });
+      m.addLayer({ id: 'cluster-text', type: 'symbol', source: 'pins', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count'], 'text-font': FONT, 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#13302A' } });
+      m.addLayer({ id: 'pins', type: 'circle', source: 'pins', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['match', ['get', 'status'], 'open', COLOR.open, 'full', COLOR.full, COLOR.unknown], 'circle-radius': 10, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2 } });
+      m.addLayer({ id: 'pin-text', type: 'symbol', source: 'pins', filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['get', 'text'], 'text-font': FONT, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF' } });
       setReady(true);
     });
-    const tip = new maplibre.Popup({ closeButton: false, closeOnClick: false, offset: 16 });
+    const tip = new maplibre.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
     const show = (e: maplibre.MapLayerMouseEvent) => {
       const f = e.features?.[0];
       if (f?.geometry.type !== 'Point') return;

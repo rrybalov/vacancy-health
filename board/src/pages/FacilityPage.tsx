@@ -60,9 +60,8 @@ export function FacilityPage() {
       <Link className="back" to={{ pathname: '/', search: back ? `?${back}` : '' }}>Back to the board</Link>
       <header>
         <div>
-          <h1>{f.name}</h1>
+          <h1>{f.name}{' '}{f.outOfCounty && <span className="tag">Out of county</span>}</h1>
           {f.org !== f.name && <p className="org">{f.org}</p>}
-          {f.outOfCounty && <p className="tags"><span className="tag">Out of county</span></p>}
         </div>
         <Total result={result} />
       </header>
@@ -93,7 +92,7 @@ export function FacilityPage() {
                   return (
                     <li key={c.id}>
                       <p><b>{LEVEL[p.level].name}</b>: {c.from} to <b>{c.to}</b></p>
-                      <p className="where" title={exactTime(c.at)}>{ago(c.at, now)} {SOURCE_LABEL[c.source]}, {c.by}</p>
+                      <p className="where" title={exactTime(c.at)}>{ago(c.at, now)}, {c.source === 'caseworker' ? c.by : `${SOURCE_LABEL[c.source]}, ${c.by}`}</p>
                     </li>
                   );
                 })}
