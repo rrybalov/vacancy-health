@@ -1,0 +1,63 @@
+/* Sort and the List / Map switch, pushed to the right of the results row */
+.sort-and-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.view-toggle {
+  display: flex;
+  margin-left: 10px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--stone);
+}
+.view-toggle button {
+  min-height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-weight: var(--strong);
+}
+/* The same filled look as any other pressed pill. */
+.view-toggle button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--white);
+}
+
+@media (max-width: 640px) {
+  /* One row, even on the narrowest phone: the menu gives up width before anything wraps. */
+  .sort-and-view {
+    flex-wrap: nowrap;
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  /* The word "Sort" is left to screen readers to save room. The menu still reads as one. */
+  .sort-and-view .inline-field {
+    flex: 0 1 180px;
+    gap: 0;
+  }
+  .sort-and-view .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sort-and-view select {
+    width: 100%;
+  }
+  .sort-and-view .info {
+    margin-right: auto;
+  }
+  .view-toggle {
+    margin-left: 0;
+  }
+  .view-toggle button {
+    min-height: 36px;
+  }
+}

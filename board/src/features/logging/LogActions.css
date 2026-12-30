@@ -1,0 +1,77 @@
+/*
+ * Smaller and lighter than a filter pill, so Call stays the strongest thing on the card.
+ * The outline and hover come from .control in styles/base.css.
+ */
+.log-button {
+  min-height: var(--control);
+  padding: 0 13px;
+  font-weight: var(--regular);
+}
+/* The label is in two parts. Keep the one space between them. */
+.log-button {
+  gap: 0;
+}
+.log-verb {
+  white-space: pre;
+}
+/* Open, with its form underneath. A neutral fill, because pale green means a program is open. */
+.log-button[aria-expanded='true'] {
+  border-color: var(--body);
+  background: var(--stone);
+}
+/* What was just logged here, with a way to take it back. It stays until the next change is saved. */
+.log-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 10px;
+  color: var(--moss);
+}
+/* The three log buttons stay together when the row wraps. */
+.log-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pills);
+}
+/* "Log" in front of the row. Only phones show it. */
+.log-lead {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /*
+   * One row on a phone: "Log" once, then Referral, Decline and Count, each a third of what's left.
+   * Screen readers still hear the full label on every button.
+   */
+  .log-buttons {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .log-lead {
+    display: block;
+    color: var(--moss);
+    font-weight: var(--strong);
+  }
+  .log-verb {
+    display: none;
+  }
+  .log-button {
+    flex: 1;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 6px;
+    text-transform: capitalize;
+  }
+}
+
+/* A zoomed-in screen: a button drops to the next row when its word needs the room. */
+@media (max-width: 340px) {
+  .log-buttons {
+    flex-wrap: wrap;
+  }
+  .log-button {
+    flex: 1 0 auto;
+  }
+}

@@ -1,0 +1,19 @@
+/* A line of its own under the results row, at the right, below Sort. */
+.order-changed {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--moss);
+}
+.order-changed:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .order-changed {
+    justify-content: flex-start;
+  }
+}

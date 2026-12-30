@@ -1,0 +1,61 @@
+.info {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+/* The button is 24px so it is easy to tap (WCAG 2.5.8). The circle drawn inside it is smaller. */
+.info > button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--moss);
+}
+/* The "i" in its circle is drawn (Info.tsx), so it has no text size of its own. */
+.info > button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.info > button path {
+  stroke-width: 2.2;
+}
+/* Info.tsx sets `left` so the whole panel stays on the screen. */
+.info-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 15;
+  width: min(320px, calc(100vw - 24px));
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--body);
+  box-shadow:
+    0 0 0 1px var(--stone),
+    0 6px 18px rgb(19 48 42 / 10%);
+  font-size: var(--type-text);
+  font-weight: var(--regular);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@media (max-width: 640px) {
+  .info > button {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+  }
+  .info > button svg {
+    width: 21px;
+    height: 21px;
+  }
+}

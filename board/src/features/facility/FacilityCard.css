@@ -1,0 +1,221 @@
+/*
+ * The list of cards. Each card lays itself out by this list's width, not the window's,
+ * so it also works in the narrow column beside the map.
+ */
+.cards {
+  display: grid;
+  gap: var(--space-between);
+  container-type: inline-size;
+  align-content: start;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-part) 32px;
+  padding: 22px var(--space-box) var(--space-box);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  /*
+   * Every card is laid out in full, on screen or not. Skipping the ones off screen (content-visibility)
+   * left the page a different height each time it was built, so Back from a facility page landed on the wrong card.
+   */
+}
+.card:hover {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 3px rgb(19 48 42 / 6%);
+}
+.card.selected {
+  box-shadow: 0 0 0 2px var(--deep);
+}
+.card .log-panel,
+.card .admission-rules {
+  cursor: auto;
+}
+
+/* Top of the card: who it is on the left, contact and logging on the right */
+.card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: start;
+}
+.card-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+/* The name and its icon links stay together. A tag drops under them when there is no room. */
+.card-name,
+.card-name > div {
+  display: flex;
+  align-items: center;
+  gap: 2px 6px;
+}
+.card-name {
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+.card h2 {
+  font-size: var(--type-lead);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+.card h2 a {
+  padding-block: 0;
+  color: var(--deep);
+  text-decoration: none;
+}
+.card h2 a:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+/* The address comes first, then who runs the place, a step quieter and clear of it. */
+.card-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+}
+.card-address {
+  display: flex;
+  gap: 6px;
+  color: var(--body);
+}
+.card-address svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.5em;
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 1.6;
+}
+
+/*
+ * Call is at the top right, beside the name, and the log buttons are under it.
+ * Where there isn't room for the log buttons on the right, they take a row of their own.
+ */
+.card-head .actions {
+  display: contents;
+}
+.call {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--control);
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--white);
+  font-weight: var(--strong);
+  text-decoration: none;
+}
+.call:hover {
+  background: var(--action-dark);
+  color: var(--white);
+}
+
+/* Programs */
+.card-identity .total {
+  margin-top: 8px;
+}
+.card-programs li {
+  border-top: 1px solid var(--stone);
+}
+.also-here {
+  padding-top: 14px;
+  color: var(--moss);
+  font-weight: var(--strong);
+}
+.card-programs > .other-programs {
+  margin-top: 8px;
+}
+/* Programs outside the filters are a step quieter, names and numbers alike. */
+.card .other-programs b {
+  font-weight: var(--regular);
+}
+
+/* Full is said in words, in a solid pill, and by tinting the whole card when nothing is left. */
+.card.full {
+  background: var(--full-tint);
+  box-shadow: 0 0 0 1px var(--full-line);
+}
+.card.full .card-programs li {
+  border-color: var(--full-divider);
+}
+.card.full .who-they-take,
+.card.full .log-panel {
+  background: rgb(255 255 255 / 65%);
+}
+
+/* Everything wider than a phone. */
+@container (min-width: 420px) {
+  .card-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .card-head .call {
+    justify-self: end;
+  }
+  .card-head .log-buttons,
+  .card-head .log-saved {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* Room for the log buttons on the right: the name and address run beside both rows of buttons. */
+@container (min-width: 700px) {
+  .card-head {
+    grid-template-rows: auto 1fr;
+  }
+  .card-identity {
+    grid-row: 1 / span 2;
+  }
+  .card-head .log-buttons {
+    grid-column: 2;
+  }
+}
+
+/* Wide cards: programs on the left two thirds, who they take on the right. */
+@container (min-width: 860px) {
+  .card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .card-head {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 680px) {
+  .card {
+    padding-top: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The answer first: the total sits right under the name, ahead of the address. */
+  .card-identity .total {
+    margin-block: 2px;
+  }
+  /* Call runs across the card. The log buttons share the next row. */
+  /* If the text is made much bigger, the number drops under the word instead of being cut off. */
+  .card .call {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+    min-height: 44px;
+  }
+  .card .call span {
+    flex: none;
+  }
+}
+
+/* A zoomed-in screen: the icon drops under a name with a long word in it. */
+@media (max-width: 340px) {
+  .card-name > div {
+    flex-wrap: wrap;
+  }
+}

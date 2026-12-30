@@ -1,0 +1,128 @@
+/* The white box itself is .filters in styles/base.css, shared with the activity log. */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 28px;
+}
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pills);
+}
+.more-link {
+  min-height: var(--control);
+  padding-inline: 6px;
+}
+.more-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  padding-top: var(--space-part);
+  border-top: 1px solid var(--stone);
+}
+
+@media (min-width: 321px) and (max-width: 640px) {
+  /*
+   * Facility types scroll sideways in one row instead of wrapping into several.
+   * At 320px, which is what a zoomed-in screen looks like, they wrap, so nothing needs sideways scrolling (WCAG 1.4.10).
+   */
+  .facility-types > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--space-box));
+    padding: 3px var(--space-box);
+    scrollbar-width: none;
+  }
+  .facility-types button {
+    flex: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /*
+   * On a phone the filters are three rows, so results start higher on the screen:
+   * types, sex, then Open now and More filters.
+   * These labels are left to screen readers, since the options say what they are.
+   */
+  .filters {
+    gap: 14px;
+  }
+  .facility-types legend,
+  .filter-row > .pill-choice legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .filter-row {
+    gap: 14px 12px;
+  }
+  /* Open now on the left, More filters on the right. */
+  .filter-row > .filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .more-filters > .filter-group {
+    width: 100%;
+  }
+
+  /*
+   * A dropdown still opens right under its button, but starts at the left edge of the group
+   * instead of the button's own left edge, so it can't run off the screen.
+   */
+  .filter-group {
+    position: relative;
+  }
+  .filter-group .picker {
+    position: static;
+  }
+  .filter-group .panel {
+    top: auto;
+    margin-top: 5px;
+  }
+}
+
+/*
+ * A phone's folded filter box: one row that names what is on, and opens the box when pressed.
+ * "Change" is underlined like any other text you can press.
+ */
+.filters.folded {
+  padding: 0;
+}
+.filters-fold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px var(--space-box);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-weight: var(--strong);
+  text-align: left;
+}
+.fold-lead {
+  flex: none;
+  color: var(--moss);
+}
+/* A long search wraps onto more lines. Nothing is cut off, so every filter that is on is named (WCAG 1.4.12). */
+.fold-summary {
+  flex: 1 0 min-content;
+}
+.fold-change {
+  flex: none;
+  color: var(--sky-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The button under the open box that folds it. Outlined, so Call stays the strongest thing on the screen. */
+.show-results {
+  justify-content: center;
+  min-height: 44px;
+}

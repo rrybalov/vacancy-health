@@ -1,0 +1,17 @@
+/* A panel that drops down from a button or text box. Used by the dropdowns and the address suggestions. */
+.picker {
+  position: relative;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 12;
+  width: min(320px, calc(100vw - 48px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--stone),
+    0 8px 22px rgb(19 48 42 / 11%);
+}

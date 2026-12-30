@@ -1,0 +1,30 @@
+/* On the results row, after the count. What went wrong shows beside it, or under it when there is no room. */
+.place-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.place-note {
+  color: var(--few);
+}
+.place-note:empty {
+  display: none;
+}
+
+/* "Within 10 miles of 15222" */
+.distance-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+}
+
+@media (max-width: 640px) {
+  .place-search {
+    width: 100%;
+  }
+  .distance-limit {
+    flex-wrap: wrap;
+  }
+}

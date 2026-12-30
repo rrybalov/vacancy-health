@@ -1,0 +1,14 @@
+.log-row,
+.log-panel form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.log-panel input[type='number'] {
+  width: 66px;
+}
+/* The reasons for a decline, under the row that picks the program. */
+.log-row + .choices {
+  margin-top: 14px;
+}

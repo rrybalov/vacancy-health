@@ -1,0 +1,35 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+  padding-inline: 6px;
+  font-weight: var(--strong);
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  width: 32px;
+  height: 19px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--edge);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch input::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px auto 2.5px 2.5px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  transition: translate 0.2s;
+}
+.switch input:checked {
+  background: var(--action);
+}
+.switch input:checked::after {
+  translate: 13px 0;
+}

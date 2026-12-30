@@ -1,0 +1,9 @@
+.search-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--moss);
+}
+.search-time b {
+  color: var(--deep);
+}

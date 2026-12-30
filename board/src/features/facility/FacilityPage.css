@@ -1,0 +1,109 @@
+.back-link {
+  display: inline-block;
+  padding-block: 3px;
+  font-weight: var(--strong);
+}
+
+/* Name on the left, total open on the right */
+.facility > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 28px;
+  padding-block: 14px 20px;
+}
+.facility h1 {
+  font-size: var(--type-page);
+  font-weight: var(--heavy);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Two columns of white boxes */
+.facility-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: var(--space-between);
+  align-items: start;
+}
+.facility-columns > div,
+.facility-columns aside {
+  display: grid;
+  gap: var(--space-between);
+}
+.facility section {
+  padding: 20px var(--space-box) 22px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.facility h2 {
+  padding-bottom: 8px;
+  font-size: var(--type-sub);
+  font-weight: var(--strong);
+}
+/* A section title with an "i" beside it. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.facility .section-title h2 {
+  padding-bottom: 0;
+}
+
+/* Openings */
+.program-lines li {
+  border-top: 1px solid var(--stone);
+}
+.program-lines li:first-child {
+  border-top: 0;
+}
+.program-lines .program-line {
+  padding-block: var(--space-row);
+}
+
+/* Update history */
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-block: 9px;
+  border-top: 1px solid var(--stone);
+}
+.history li:first-child {
+  border-top: 0;
+}
+
+/* Contact and log */
+.contact-card {
+  display: grid;
+  gap: 12px;
+}
+.contact-card dl div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 10px;
+  padding-block: 5px;
+}
+/* The "Not confirmed" line has a long label, so its names go under it instead of beside it. */
+.contact-card dl .not-confirmed {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 12px;
+}
+
+@media (max-width: 900px) {
+  /* One column. FacilityPage.tsx puts contact first and the map last. */
+  .facility-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-card dl div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}

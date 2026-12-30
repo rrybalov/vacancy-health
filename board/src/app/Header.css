@@ -1,0 +1,98 @@
+.site-header {
+  background: var(--white);
+  box-shadow: 0 1px 0 var(--stone);
+}
+.site-header-row {
+  display: grid;
+  grid-template:
+    'brand nav' auto
+    'county notice' auto / auto auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding-block: 16px;
+}
+
+/* The product's name first, then the county it is for. */
+.brand {
+  grid-area: brand;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--deep);
+  font-size: var(--type-page);
+  font-weight: var(--heavy);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.brand:hover {
+  color: var(--deep);
+}
+.county {
+  grid-area: county;
+  font-size: var(--type-sub);
+  font-weight: var(--strong);
+}
+.county img {
+  display: block;
+  height: 22px;
+  width: auto;
+}
+.sample-notice {
+  grid-area: notice;
+  justify-self: end;
+}
+
+nav {
+  grid-area: nav;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: var(--strong);
+  text-decoration: none;
+  color: var(--body);
+}
+nav a:hover {
+  background: var(--action-pale);
+  color: var(--action-dark);
+}
+/* The current tab is filled like any other picked pill. Green is kept for Open. */
+nav a.active {
+  background: var(--action);
+  color: var(--white);
+}
+
+@media (max-width: 640px) {
+  .site-header-row {
+    grid-template:
+      'brand brand' auto
+      'county notice' auto
+      'nav nav' auto / auto 1fr;
+    column-gap: 12px;
+    padding-block: 12px 10px;
+  }
+  .county img {
+    height: 20px;
+  }
+  .sample-notice {
+    font-size: var(--type-small);
+  }
+  nav {
+    justify-self: start;
+    gap: 2px;
+  }
+  nav a {
+    min-height: 38px;
+    padding: 0 13px;
+  }
+}

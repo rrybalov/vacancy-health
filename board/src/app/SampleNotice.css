@@ -1,0 +1,6 @@
+.sample-notice {
+  display: flex;
+  align-items: center;
+  color: var(--body);
+  font-weight: var(--strong);
+}

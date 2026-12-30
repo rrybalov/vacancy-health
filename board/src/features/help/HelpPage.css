@@ -1,0 +1,23 @@
+.help {
+  max-width: 800px;
+  margin-top: 14px;
+  padding: 8px var(--space-box);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.help div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 2px 24px;
+  padding-block: 14px;
+}
+.help div + div {
+  border-top: 1px solid var(--stone);
+}
+
+@media (max-width: 640px) {
+  .help div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,15 @@
+/* The box a map sits in. Here, not in BoardMap.css, because it also shows while the map loads. */
+.map {
+  width: 100%;
+  height: min(760px, calc(100vh - 50px));
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--map-land);
+}
+.map.small {
+  height: 210px;
+}
+.map-note {
+  padding: 16px;
+  color: var(--moss);
+}

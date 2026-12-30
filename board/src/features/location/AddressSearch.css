@@ -1,0 +1,51 @@
+.address-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+}
+.address-search .picker {
+  width: 230px;
+}
+.address-search input {
+  width: 100%;
+}
+
+/* Suggestions under the box. The panel itself comes from ui/popover.css. */
+.panel.suggestions {
+  padding: 5px;
+}
+.suggestions li {
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.suggestions li:hover,
+.suggestions li[aria-selected='true'] {
+  background: var(--action-pale);
+}
+
+@media (max-width: 640px) {
+  .address-search {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  /*
+   * The box, Set and "Use my location" share one row down to 360px wide.
+   * Narrower than that, "Use my location" drops to its own line.
+   */
+  .address-search .picker {
+    flex: 1 1 100px;
+    width: auto;
+  }
+  .address-search input {
+    padding-inline: 8px;
+  }
+  /* As wide as the page: the screen, less the page margins. */
+  .panel.suggestions {
+    width: calc(100vw - 2 * var(--space-page-side));
+  }
+  .suggestions li {
+    padding-block: 9px;
+  }
+}

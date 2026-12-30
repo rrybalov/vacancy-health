@@ -1,0 +1,37 @@
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.field,
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: var(--strong);
+  color: var(--moss);
+}
+.field select,
+.field input,
+.inline-field select {
+  font-size: var(--type-text);
+  font-weight: var(--regular);
+  color: var(--deep);
+}
+
+/* The menu gives up width before its label does. */
+.field-label {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .field {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .field select,
+  .field input:not([type='number']) {
+    width: 62%;
+  }
+}

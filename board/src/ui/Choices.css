@@ -1,0 +1,9 @@
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-pills);
+}
+.choices legend {
+  float: left;
+  width: 100%;
+}

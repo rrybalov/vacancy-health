@@ -1,0 +1,43 @@
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.total p {
+  color: var(--open);
+  font-weight: var(--strong);
+  line-height: 1.3;
+}
+/* A number sits in the same pale green pill as the counts under it. */
+.total p.num {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--open-bg);
+}
+.total p.zero {
+  background: var(--full-bg);
+}
+.total p b {
+  margin-right: 1px;
+  font-size: var(--type-lead);
+  font-weight: var(--heavy);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+/* Beside the pills */
+.total small {
+  color: var(--open);
+  font-weight: var(--regular);
+}
+
+/* Nothing left, or no number to show: a pill and a few words instead */
+.total p.zero {
+  color: var(--full);
+}
+.total.full p {
+  color: var(--full);
+}
+.total.unknown p {
+  color: var(--moss);
+}

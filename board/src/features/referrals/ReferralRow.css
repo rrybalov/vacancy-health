@@ -1,0 +1,59 @@
+.table .log-panel {
+  margin-bottom: 14px;
+}
+
+/* How it ended: a labeled pill, then the reason for a decline. */
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.outcome small {
+  color: var(--moss);
+}
+/* Waiting is an outline, Admitted is blue, and the endings that freed the space are gray. */
+.pill.logged {
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--body);
+}
+.pill.admitted {
+  background: var(--sky-100);
+  color: var(--sky-900);
+}
+.pill.noshow,
+.pill.declined,
+.pill.cancelled {
+  background: var(--unknown-bg);
+  color: var(--body);
+}
+
+@media (min-width: 641px) {
+  /* Room for "Mark outcome" and "Cancel referral" side by side. */
+  .referral {
+    grid-template-columns: 26fr 15fr 19fr 20fr 210px;
+  }
+  /* No word or pill gets cut off, even when someone widens the letter spacing. */
+  .referral > span {
+    min-width: min-content;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Name, then program and time on one line, then the outcome, then what can be done. */
+  .referral {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 16px;
+  }
+  /* The program and who logged it share a line when they fit, and stack when they don't. */
+  .referral > a,
+  .referral > .outcome,
+  .referral > .actions {
+    flex-basis: 100%;
+  }
+  .referral > .outcome {
+    margin-top: 4px;
+  }
+}

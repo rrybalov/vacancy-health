@@ -1,0 +1,21 @@
+/* Sized in em, so the logo is as big as the text it sits with. */
+.logo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  padding: 0.24em 0.44em;
+  border: 2px solid var(--deep);
+  border-radius: 0.32em;
+  font-weight: var(--strong);
+  line-height: 1;
+  white-space: nowrap;
+}
+.logo svg {
+  width: 1em;
+  height: 1em;
+}
+.logo i {
+  font-style: normal;
+  color: var(--mint-700);
+}

@@ -1,0 +1,56 @@
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 30;
+  translate: -50% 0;
+}
+.toast p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--deep);
+  color: var(--white);
+  font-weight: var(--strong);
+}
+/* Undo and the link look alike: pale blue and underlined, with room to tap. */
+.toast a,
+.toast button {
+  min-height: 28px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--sky-200);
+  font-weight: var(--strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.toast a {
+  display: inline-flex;
+  align-items: center;
+}
+/* Undo and its keyboard shortcut, kept together when the message wraps. */
+.toast-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.toast kbd {
+  padding: 0 6px;
+  border: 1px solid var(--sky-200);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: var(--regular);
+}
+.toast :focus-visible {
+  outline-color: var(--white);
+}
+
+@media (max-width: 640px) {
+  .toast {
+    width: calc(100% - 24px);
+  }
+}

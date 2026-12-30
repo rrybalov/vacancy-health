@@ -1,0 +1,21 @@
+.who-they-take {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: var(--moss);
+  line-height: 1.5;
+}
+.who-they-take dt {
+  display: inline;
+}
+.who-they-take dd {
+  display: inline;
+}
+
+/* On a card: a pale box that stays out of the way of the counts. */
+.card .who-they-take {
+  align-self: start;
+  padding: 14px 18px 16px;
+  border-radius: 10px;
+  background: var(--mist);
+}

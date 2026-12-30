@@ -1,0 +1,12 @@
+.results-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+/* The same green as every other opening. */
+.results-total .open-total {
+  color: var(--open);
+}
+.last-update {
+  color: var(--moss);
+}

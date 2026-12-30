@@ -1,0 +1,25 @@
+.admission-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 2px 28px;
+  margin: 2px 0 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--mist);
+}
+.admission-rules div {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 0 10px;
+  padding-block: 4px;
+}
+.admission-rules small {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .admission-rules,
+  .admission-rules div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

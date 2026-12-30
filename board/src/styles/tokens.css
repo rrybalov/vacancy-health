@@ -1,0 +1,125 @@
+/*
+ * Design tokens: every color and size the board uses (NextUp brand extension v3).
+ * A county can override any of these from src/config.ts.
+ *
+ * Screen sizes used across the styles (CSS can't store these in a variable):
+ *   phones   up to 640px   bigger text and thumb-sized controls
+ *   tablets  up to 900px   single column
+ */
+:root {
+  /* Brand */
+  --mint-50: #ebfaf4;
+  --mint-100: #d2f4e6;
+  --mint-200: #a9e4cc;
+  --mint-300: #97e2c4;
+  --mint-700: #0e7356;
+  --mint-900: #084a38;
+  --sky-50: #ecf7fd;
+  --sky-100: #d4eefb;
+  --sky-200: #bfe4f8;
+  --sky-700: #1b6497;
+  --sky-900: #0f3f61;
+  --apricot-300: #ffc299;
+  --apricot-500: #ff9a5c;
+
+  /*
+   * Anything a person presses or has picked: the main buttons, filled pills, the current tab, switches, hovers.
+   * Blue, so green on the board only ever means open. The marketing site keeps the green buttons.
+   */
+  --action: var(--sky-700);
+  --action-dark: var(--sky-900);
+  --action-pale: var(--sky-50);
+
+  /* Neutrals, light to dark */
+  --mist: #f3f8f6;
+  --white: #ffffff;
+  --stone: #e0eae6;
+  --line: #bfcdc8;
+  /* The outline of a box you type in, and a switch that is off. At least 3:1 against white and the pale boxes (WCAG 1.4.11). */
+  --edge: #71867e;
+  /* Only for an option that can't be picked. Too faint for anything a person needs to read. */
+  --faded: #6b7f78;
+  --moss: #4b635c;
+  --body: #2a403a;
+  --deep: #13302a;
+
+  /* Status */
+  /* One green for everything that says something is open: totals, counts, Open pills, map pins. */
+  --open: var(--mint-700);
+  --open-bg: #ddf5ea;
+  --few: #7a5200;
+  --few-bg: #fcf1d9;
+  --full: #a8432f;
+  --full-bg: #fceae5;
+  --full-tint: #fdf3f0;
+  --full-line: #f0cfc6;
+  --full-divider: #f0d9d2;
+  --aging-mark: #d99a1c;
+  --unknown: #5f716b;
+  --unknown-bg: #eef2f0;
+
+  /* Map. The map draws its own pins and roads with the colors in features/map/pins.ts and baseMap.ts. */
+  --map-land: #edf2f0;
+
+  /*
+   * Type: five sizes and three weights, and nothing in between.
+   *   --type-page   a page's title
+   *   --type-lead   the answer: a facility's name and its open counts
+   *   --type-sub    a program's name, a section title
+   *   --type-text   everything else
+   *   --type-small  when a count was last updated, under the program's name
+   * Inside --type-text, importance is said three ways: --strong for a label or a button,
+   * the --moss color for facts that can wait, and plain for the rest.
+   */
+  --type-page: 24px;
+  --type-lead: 20px;
+  --type-sub: 15px;
+  --type-text: 13px;
+  --type-small: 12px;
+  --regular: 400;
+  --strong: 600;
+  --heavy: 700;
+
+  /* Shape and size */
+  --shadow: 0 0 0 1px rgb(19 48 42 / 5%), 0 1px 2px rgb(19 48 42 / 4%);
+  --control: 32px;
+  --radius: 14px;
+
+  /*
+   * White space, from the outside in. Change these to open up or tighten every screen at once.
+   *   --space-page-side  the edge of the window to the page (narrow screens)
+   *   --space-section    between the header, the filters and the results
+   *   --space-between    between one white box and the next
+   *   --space-box        inside the edge of a white box
+   *   --space-part       between the parts inside a box
+   *   --space-row        above and below each line in a list
+   *   --space-pills      between buttons and pills in a row
+   */
+  --space-page-side: 24px;
+  --space-section: 24px;
+  --space-between: 18px;
+  --space-box: 24px;
+  --space-part: 20px;
+  --space-row: 10px;
+  --space-pills: 8px;
+
+  color-scheme: light;
+}
+
+@media (max-width: 640px) {
+  /* On a phone the main text is 16px, so the steps above it are bigger too. Only --type-small is under it. */
+  :root {
+    --type-page: 26px;
+    --type-lead: 24px;
+    --type-sub: 18px;
+    --type-text: 16px;
+    --type-small: 14px;
+    --control: 40px;
+    --space-page-side: 16px;
+    --space-section: 18px;
+    --space-between: 16px;
+    --space-box: 18px;
+    --space-part: 16px;
+    --space-row: 12px;
+  }
+}

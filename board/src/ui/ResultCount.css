@@ -1,0 +1,13 @@
+.results-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.results-total b {
+  font-size: var(--type-sub);
+  line-height: 1.25;
+}
+.results-total span {
+  color: var(--moss);
+}

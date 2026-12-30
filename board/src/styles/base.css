@@ -1,0 +1,353 @@
+/*
+ * Shared styles: the reset, plain elements, and small classes used by more than one component.
+ * Anything that belongs to one component lives in a .css file next to that component.
+ */
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--deep);
+  font:
+    var(--regular) var(--type-text)/1.5 'Manrope Variable',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+/* Text */
+a {
+  color: var(--sky-700);
+  text-underline-offset: 3px;
+}
+/*
+ * A plain text link is at least 24px tall to tap (WCAG 2.5.8).
+ * Padding on a link inside a sentence doesn't move the lines around it.
+ */
+a:not([class]) {
+  padding-block: 3px;
+}
+a:hover {
+  color: var(--sky-900);
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  line-height: 1.25;
+}
+b {
+  font-weight: var(--strong);
+}
+/* Small print is quieter by color, not by size. */
+small {
+  color: var(--moss);
+  font-size: inherit;
+}
+/* A label and its value: the label is strong, the value is plain. */
+dt {
+  color: var(--body);
+  font-weight: var(--strong);
+}
+dt,
+dd {
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 2px solid var(--sky-700);
+  outline-offset: 2px;
+}
+/* A heading or list that the keyboard is sent to after a change. It isn't a control, so it gets no ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Page frame */
+.wrap {
+  width: min(100% - 2 * var(--space-page-side), 1200px);
+  margin-inline: auto;
+}
+main {
+  padding-block: var(--space-section) 72px;
+}
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.page-title h1 {
+  font-size: var(--type-page);
+  font-weight: var(--heavy);
+  letter-spacing: -0.02em;
+}
+.empty {
+  padding: 16px 0;
+}
+
+/* Helpers */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 20;
+  padding: 8px 14px;
+  background: var(--white);
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 8px;
+}
+
+/* Buttons and links */
+.link {
+  border: 0;
+  background: none;
+  padding: 4px;
+  color: var(--sky-700);
+  font-weight: var(--strong);
+  text-decoration: underline;
+}
+.link:hover {
+  color: var(--sky-900);
+}
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--control);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--white);
+  font-weight: var(--strong);
+  text-align: center;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--action-dark);
+  color: var(--white);
+}
+/* Outlined pill buttons: dropdown buttons, filter choices and the log buttons all start from this. */
+.control,
+.pill-choice button,
+.log-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: var(--strong);
+}
+.control:hover,
+.pill-choice button:hover,
+.log-button:hover {
+  border-color: var(--action);
+  background: var(--action-pale);
+}
+.control.on {
+  border-color: var(--action);
+  background: var(--action-pale);
+}
+.control svg {
+  width: 11px;
+}
+/* A row of buttons and links */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pills);
+}
+
+/* Form controls */
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: var(--strong);
+  color: var(--moss);
+}
+legend span {
+  font-weight: var(--regular);
+}
+input[type='search'],
+input[type='text'],
+input[type='number'],
+input[type='date'],
+select {
+  height: var(--control);
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--white);
+}
+::placeholder {
+  color: var(--moss);
+  opacity: 1;
+}
+input[type='checkbox']:not([role]) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+/* Small labels and secondary text */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 3px;
+}
+/* A plain fact such as "Out of county". A neutral fill, so it doesn't read as the Unknown status. */
+.tag {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--stone);
+  color: var(--body);
+  font-size: var(--type-text);
+  font-weight: var(--strong);
+  line-height: 1.4;
+}
+.tag.maybe {
+  background: var(--few-bg);
+  color: var(--few);
+}
+.org,
+.where .org {
+  color: var(--body);
+}
+.where {
+  /* A long address doesn't leave its ZIP code alone on a line. */
+  text-wrap: pretty;
+  color: var(--moss);
+}
+/* Quiet, but still underlined so it reads as a link. Less padding on top, so it stays clear of the name above it. */
+.where a {
+  padding-block: 2px 4px;
+  color: inherit;
+  text-decoration-thickness: 1px;
+}
+.where a:hover {
+  color: var(--sky-700);
+}
+.where b {
+  color: var(--body);
+}
+
+/* White box that holds a set of filters (the board and the activity log) */
+.filters {
+  display: grid;
+  gap: var(--space-part);
+  padding: 20px var(--space-box) 22px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+/* Simple tables (Referrals and the activity log) */
+.table {
+  margin-top: 14px;
+  padding: 8px var(--space-box);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.table:empty {
+  display: none;
+}
+.table li + li {
+  border-top: 1px solid var(--stone);
+}
+.table-row {
+  display: grid;
+  grid-template-columns: 28fr 20fr 24fr 22fr 19fr;
+  gap: 2px 16px;
+  align-items: center;
+  padding-block: 12px;
+}
+.table-row > a {
+  padding-block: 1px;
+  color: var(--deep);
+  font-size: var(--type-sub);
+  text-decoration: none;
+}
+.table-row > a:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .filters {
+    padding-block: 16px;
+  }
+  input[type='checkbox']:not([role]) {
+    width: 20px;
+    height: 20px;
+  }
+  .table-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
