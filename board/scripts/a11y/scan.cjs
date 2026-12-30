@@ -1,5 +1,10 @@
 // WCAG 2.2 AA scan: axe on every scripted state at four widths, plus checks axe can't do.
 const { chromium } = require('playwright');
+// On a phone the level of care and facility dropdowns are behind "More filters".
+const showPickers = async (page) => {
+  if (!(await page.locator('.filter-group .picker > button').count()))
+    await page.getByRole('button', { name: /More filters/ }).click();
+};
 const base = process.argv[2] || 'http://localhost:4181';
 const onlyVp = process.argv[3];
 const AXE = require.resolve('axe-core/axe.min.js');
@@ -254,6 +259,8 @@ async function spacing(page, vp, name) {
         el.matches('.facility-types') ||
         el.closest('.sr') ||
         el.classList.contains('sr') ||
+        // A label left to screen readers on phones, hidden the same way .sr does it.
+        getComputedStyle(el).clipPath === 'inset(50%)' ||
         el.classList.contains('skip')
       )
         continue;
@@ -332,6 +339,7 @@ async function spacing(page, vp, name) {
     });
     await run('level picker', async () => {
       await go(BOARD, 'article');
+      await showPickers(page);
       await page.locator('.filter-group .picker > button').first().click();
       await check(page, vp, 'level picker');
     });

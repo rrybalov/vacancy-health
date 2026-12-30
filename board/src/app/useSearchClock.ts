@@ -1,14 +1,23 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { finish, NOT_SEARCHING, step } from '../lib/searchClock';
+import { finish, NOT_SEARCHING, resume, step } from '../lib/searchClock';
 
 let clock = NOT_SEARCHING;
+/** The clock just before the last referral, in case that referral is taken back. */
+let beforeReferral = NOT_SEARCHING;
 
 /** Called when a referral is logged. Returns the search time in milliseconds and starts over. */
 export function takeSearchTime(): number | null {
-  const done = finish(clock, Date.now());
+  const now = Date.now();
+  beforeReferral = step(clock, now);
+  const done = finish(clock, now);
   clock = done.clock;
   return done.ms;
+}
+
+/** Called when the last referral is taken back with Undo. The search it ended carries on. */
+export function resumeSearch() {
+  clock = resume(beforeReferral, Date.now());
 }
 
 // A burst of scrolling or typing is one step, not hundreds.

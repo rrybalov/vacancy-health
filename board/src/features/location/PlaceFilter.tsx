@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { FAIR_ORDER, type Sort } from '../../lib/filters';
 import type { Place } from '../../lib/place';
-import { Info } from '../../ui/Info';
 import { AddressSearch } from './AddressSearch';
 import { DistanceLimit } from './DistanceLimit';
-import { SortSelect } from './SortSelect';
-import { type View, ViewToggle } from './ViewToggle';
-import './PlaceBar.css';
+import './PlaceFilter.css';
 
 /** Where the search is centered, and the ways to change it. */
 export interface BoardLocation {
@@ -20,30 +16,25 @@ export interface BoardLocation {
   clear: () => void;
 }
 
-interface Props {
-  location: BoardLocation;
-  sort: Sort;
-  onSort: (sort: Sort) => void;
-  view: View;
-  onView: (view: View) => void;
-}
-
 /**
- * Setting or clearing a location rebuilds this bar, which would drop the keyboard to the top of the page.
- * True when a keyboard user just did that, so the new bar takes the keyboard back.
+ * Setting or clearing a location rebuilds this filter, which would drop the keyboard to the top of the page.
+ * True when a keyboard user just did that, so the new one takes the keyboard back.
  */
 let keepKeyboard = false;
 const usingKeyboard = () => document.activeElement?.matches(':focus-visible') ?? false;
 
-/** The row above the results: set a location and distance on the left, sort and list/map on the right. */
-export function PlaceBar({ location, sort, onSort, view, onView }: Props) {
+/**
+ * The "Near" filter: an address or ZIP code to search from, then a distance limit once one is set.
+ * It sits in the filter box with the other things that describe the client.
+ */
+export function PlaceFilter({ location }: { location: BoardLocation }) {
   // What went wrong with the last address or ZIP code, if anything.
   const [note, setNote] = useState('');
   const { place } = location;
 
-  const bar = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (keepKeyboard) bar.current?.querySelector<HTMLElement>('select, #place')?.focus();
+    if (keepKeyboard) box.current?.querySelector<HTMLElement>('select, #place')?.focus();
     keepKeyboard = false;
   }, []);
   const setZip = (zip: string) => {
@@ -61,7 +52,10 @@ export function PlaceBar({ location, sort, onSort, view, onView }: Props) {
   };
 
   return (
-    <div className="placebar" ref={bar}>
+    <div className="place-filter" role="group" aria-labelledby="place-legend" ref={box}>
+      <p className="legend" id="place-legend">
+        Near
+      </p>
       {place ? (
         <DistanceLimit
           place={place}
@@ -75,17 +69,6 @@ export function PlaceBar({ location, sort, onSort, view, onView }: Props) {
       <p id="place-note" className="place-note" role="status">
         {note}
       </p>
-      <div className="sort-and-view">
-        <SortSelect sort={sort} hasPlace={place != null} onChange={onSort} />
-        <Info label="How results are ordered">
-          Open first shows open programs, then unknown or aging, then full. Inside each group the
-          most recently updated comes first.
-          {FAIR_ORDER &&
-            ' Fair order keeps the three groups and shuffles each one for every search, so large and small providers get the same chance to be seen.'}{' '}
-          Miles are straight-line. A typed address stays in this browser.
-        </Info>
-        <ViewToggle view={view} onChange={onView} />
-      </div>
     </div>
   );
 }

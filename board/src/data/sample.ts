@@ -121,6 +121,8 @@ const changes: Change[] = [];
 let declines: Decline[] = [];
 let board: Board | null = null;
 let serial = 0;
+/** How things stood before the last referral, decline or count, so that one save can be taken back. */
+let beforeLast: { board: Board; changes: number; declines: Decline[] } | null = null;
 
 /** Referrals colleagues logged over the last few days, so the shared list starts with something in it. */
 function sampleTeamReferrals(availability: Board['availability']): Referral[] {
@@ -222,6 +224,14 @@ const close = (
 });
 const waiting = (b: Board, id: string | undefined) =>
   b.referrals.find((r) => r.id === id && r.state === 'logged');
+/** Called at the start of a save that Undo can take back. */
+const remember = () => {
+  beforeLast = { board: load(), changes: changes.length, declines };
+};
+/** Called at the start of any other save. Undo never reaches back past it. */
+const forget = () => {
+  beforeLast = null;
+};
 
 /** Keeps everything in memory, so a refresh starts over. */
 export const sampleSource: BoardSource = {
@@ -237,6 +247,7 @@ export const sampleSource: BoardSource = {
     );
   },
   async logReferral({ programId, space, searchMs }) {
+    remember();
     let b = load();
     const a = b.availability[programId];
     const known =
@@ -262,11 +273,13 @@ export const sampleSource: BoardSource = {
     return (board = { ...b, referrals: [entry, ...b.referrals] });
   },
   async cancelReferral(id) {
+    forget();
     const b = load();
     const r = waiting(b, id);
     return r ? (board = close(giveBack(b, r), r, 'cancelled')) : b;
   },
   async markOutcome({ referralId, outcome }) {
+    forget();
     const b = load();
     const r = waiting(b, referralId);
     if (!r) return b;
@@ -274,6 +287,7 @@ export const sampleSource: BoardSource = {
     return (board = close(outcome === 'admitted' ? b : giveBack(b, r), r, outcome));
   },
   async reopenReferral(id) {
+    forget();
     let b = load();
     const r = b.referrals.find((x) => x.id === id && x.state !== 'logged');
     if (!r) return b;
@@ -294,6 +308,7 @@ export const sampleSource: BoardSource = {
     });
   },
   async logDecline({ programId, space, reason, rule, referralId }) {
+    remember();
     let b = load();
     const r = waiting(b, referralId);
     declines = [
@@ -321,6 +336,7 @@ export const sampleSource: BoardSource = {
     return (board = b);
   },
   async reportCount({ programId, counts, note }) {
+    remember();
     const b = load();
     return (board = save(
       b,
@@ -329,5 +345,14 @@ export const sampleSource: BoardSource = {
       'caseworker',
       note,
     ));
+  },
+  async undoLast() {
+    if (!beforeLast) return load();
+    // New log entries go on the front, so the ones that save added are the first few.
+    changes.splice(0, changes.length - beforeLast.changes);
+    declines = beforeLast.declines;
+    board = beforeLast.board;
+    forget();
+    return board;
   },
 };

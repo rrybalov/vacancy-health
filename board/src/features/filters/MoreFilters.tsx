@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { type Filters, OPTIONS } from '../../lib/filters';
 import { toggled } from '../../lib/list';
 import { Check, CheckGroup } from '../../ui/CheckGroup';
@@ -7,12 +8,15 @@ interface Props {
   filters: Filters;
   /** Changes only the filters passed in. */
   onChange: (change: Partial<Filters>) => void;
+  /** Filters that come first in the panel. On a phone, the level of care and facility dropdowns. */
+  children?: ReactNode;
 }
 
 /** The second tier of filters, opened by the "More filters" link. */
-export function MoreFilters({ filters, onChange }: Props) {
+export function MoreFilters({ filters, onChange, children }: Props) {
   return (
     <div className="more-filters" id="more-filters">
+      {children}
       <PillChoice
         any="Any"
         legend="Age"

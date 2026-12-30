@@ -18,7 +18,7 @@ export const HELP_TOPICS: [string, string][] = [
   ],
   [
     'Who they take',
-    'The box on a card is who the facility takes as a whole. Select a program’s name to see who that program takes. It starts closed.',
+    'The box on a card is who the facility takes as a whole. Select a program’s name to see who that program takes. It starts closed. Anything nobody has confirmed is named in one line at the end, so ask the program about those.',
   ],
   [
     'Requires and Takes',
@@ -40,6 +40,10 @@ export const HELP_TOPICS: [string, string][] = [
         ],
       ] as [string, string][])
     : []),
+  [
+    'Near',
+    'Enter an address or ZIP code, or use your location. The closest places come first, within 10 miles unless you change the distance. Miles are straight-line. A typed address stays in this browser.',
+  ],
   [
     'Out-of-county sites',
     'Residential and detox sites in the county’s network show by default. Change it under More filters.',
@@ -64,6 +68,10 @@ export const HELP_TOPICS: [string, string][] = [
   [
     'Report a count',
     'Heard a number by phone? Enter it. The program’s own next update replaces it.',
+  ],
+  [
+    'Undo',
+    'After you log a referral, a decline or a count, the message at the bottom of the screen has Undo. Ctrl+Z, or Cmd+Z on a Mac, does the same while the message is showing. Later, cancel a referral on the Referrals screen, or report the count again.',
   ],
   [
     'Map',

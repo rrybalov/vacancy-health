@@ -4,10 +4,12 @@ import { findAddresses, type StreetFile } from '../src/lib/address';
 import { sampleSource } from '../src/data/sample';
 import type { Availability, Facility, Program } from '../src/data/types';
 import {
+  chips,
   DEFAULT_SORT,
   FAIR_ORDER,
   matchProgram,
   NO_FILTERS,
+  outOfSight,
   SORTS,
   readFilters,
   writeFilters,
@@ -17,7 +19,7 @@ import { openBySex, reported, spacesOf } from '../src/lib/counts';
 import { duration } from '../src/lib/format';
 import { typicalSearch } from '../src/lib/referrals';
 import { admission, admissionRules } from '../src/lib/rules';
-import { finish, NOT_SEARCHING, SEARCH_BREAK_MS, step } from '../src/lib/searchClock';
+import { finish, NOT_SEARCHING, resume, SEARCH_BREAK_MS, step } from '../src/lib/searchClock';
 import { search } from '../src/lib/search';
 import { freshnessOf, stateOf } from '../src/lib/status';
 
@@ -177,12 +179,51 @@ describe('who a facility takes', () => {
     // A shelter has no placement criteria, so it has no Requires line.
     const shelter = admissionRules(facility('s', []), program({ level: 'SHELTER' }));
     expect(shelter.map((r) => r.label).slice(0, 2)).toEqual(['Takes', 'Ages']);
+    // "Ask about" is what the directory says to ask. With nothing to say, it isn't a line at all.
+    expect(rehab.some((r) => r.label === 'Ask about')).toBe(false);
+    expect(
+      admissionRules(facility('h', []), program({ level: '4.0', how: 'Call admissions first' })).at(
+        -1,
+      ),
+    ).toMatchObject({ label: 'Ask about', value: 'Call admissions first' });
     // A rule nobody confirmed stays in the list with no value, so the screen can say to ask.
     expect(rehab.find((r) => r.label === 'Pending charges')).toEqual({
       label: 'Pending charges',
       value: null,
       source: null,
     });
+  });
+});
+
+describe('filter tags', () => {
+  const picked: Filters = {
+    ...NO_FILTERS,
+    types: ['detox'],
+    sex: 'f',
+    openNow: true,
+    levels: ['3.5'],
+    facilities: ['a'],
+    payer: 'medicaid',
+    pops: ['veterans'],
+  };
+  const all = chips(picked, (id) => `Facility ${id}`);
+  const labels = (moreOpen: boolean) => outOfSight(all, moreOpen).map((chip) => chip.label);
+
+  it('tags only the filters that are out of sight', () => {
+    expect(all).toHaveLength(7);
+    // Type, sex and Open now show as filled-in buttons, so they never get a tag.
+    expect(labels(false)).toEqual([
+      '3.5 Residential rehab',
+      'Facility a',
+      'Medicaid (HealthChoices)',
+      'Veteran',
+    ]);
+    // With More filters open, what is picked in there can be seen. A dropdown still hides its picks.
+    expect(labels(true)).toEqual(['3.5 Residential rehab', 'Facility a']);
+  });
+  it('removes one filter per tag', () => {
+    const medicaid = all.find((chip) => chip.key === 'payer')!;
+    expect(medicaid.without).toEqual({ ...picked, payer: null });
   });
 });
 
@@ -437,6 +478,62 @@ describe('logging', () => {
         .map((c) => c.source),
     ).toEqual(['caseworker', 'referral', 'referral', 'referral']);
   });
+  it('takes back the last referral, decline or count, and nothing older', async () => {
+    const b = await sampleSource.getBoard();
+    const p = b.facilities
+      .flatMap((x) => x.programs)
+      .find((x) => {
+        const a = b.availability[x.id];
+        return (
+          a && a.breakdown.some((g) => g.open > 1) && freshnessOf(x, a, Date.now()) === 'fresh'
+        );
+      })!;
+    const before = b.availability[p.id]!;
+    const space = before.breakdown.find((g) => g.open > 1)!.label;
+    const logLength = async () => (await sampleSource.getActivity()).length;
+    const log = await logLength();
+
+    // A referral: the space, the list and the activity log all go back.
+    const referred = await sampleSource.logReferral({ programId: p.id, space, searchMs: null });
+    expect(referred.referrals).toHaveLength(b.referrals.length + 1);
+    expect(await logLength()).toBe(log + 1);
+    const noReferral = await sampleSource.undoLast();
+    expect(noReferral.referrals).toEqual(b.referrals);
+    expect(noReferral.availability[p.id]).toEqual(before);
+    expect(await logLength()).toBe(log);
+    // There is only one step back.
+    expect(await sampleSource.undoLast()).toBe(noReferral);
+
+    // A count heard by phone.
+    const counted = await sampleSource.reportCount({
+      programId: p.id,
+      counts: [{ space, open: 0 }],
+      note: '',
+    });
+    expect(counted.availability[p.id]!.source).toBe('caseworker');
+    expect((await sampleSource.undoLast()).availability[p.id]).toEqual(before);
+    expect(await logLength()).toBe(log);
+
+    // A decline because the program is full, which had set its count to zero.
+    const declined = await sampleSource.logDecline({
+      programId: p.id,
+      space,
+      reason: 'full',
+      rule: null,
+    });
+    expect(declined.availability[p.id]!.breakdown.find((g) => g.label === space)!.open).toBe(0);
+    expect((await sampleSource.undoLast()).availability[p.id]).toEqual(before);
+
+    // Anything else saved in between ends the chance: Undo never skips back over it.
+    const again = await sampleSource.logReferral({ programId: p.id, space, searchMs: null });
+    const admitted = await sampleSource.markOutcome({
+      referralId: again.referrals[0]!.id,
+      outcome: 'admitted',
+    });
+    expect(await sampleSource.undoLast()).toBe(admitted);
+    await sampleSource.reopenReferral(again.referrals[0]!.id);
+    await sampleSource.cancelReferral(again.referrals[0]!.id);
+  });
   it('marks an outcome by hand: admitted keeps the space, the rest give it back, and undo reopens', async () => {
     const b = await sampleSource.getBoard();
     const p = b.facilities
@@ -561,6 +658,15 @@ describe('team referrals and search time', () => {
     // The next search starts from nothing.
     expect(done.clock).toEqual(NOT_SEARCHING);
     expect(finish(step(done.clock, t0 + 12 * MIN), t0 + 15 * MIN).ms).toBe(3 * MIN);
+  });
+  it('carries a search on when its referral is taken back', () => {
+    const t0 = 1_000_000;
+    const before = step(step(NOT_SEARCHING, t0), t0 + 4 * MIN);
+    // Logged at 4 minutes, undone a moment later, logged for another place at 7 minutes.
+    const resumed = resume(before, t0 + 4 * MIN + 5000);
+    expect(finish(resumed, t0 + 7 * MIN).ms).toBe(7 * MIN);
+    // With no search to go back to, a new one starts.
+    expect(finish(resume(NOT_SEARCHING, t0), t0 + 2 * MIN).ms).toBe(2 * MIN);
   });
   it('starts a new search after a long break', () => {
     const t0 = 1_000_000;

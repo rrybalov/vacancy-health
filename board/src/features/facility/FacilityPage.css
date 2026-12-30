@@ -85,6 +85,11 @@
   gap: 0 10px;
   padding-block: 3px;
 }
+/* The "Not confirmed" line has a long label, so its names go under it instead of beside it. */
+.contact-card dl .not-confirmed {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 6px;
+}
 
 @media (max-width: 900px) {
   /* One column. FacilityPage.tsx puts contact first and the map last. */

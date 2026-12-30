@@ -6,16 +6,31 @@
   translate: -50% 0;
 }
 .toast p {
-  padding: 9px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 7px 16px;
   border-radius: 12px;
   background: var(--deep);
   color: var(--white);
   font-weight: var(--strong);
 }
-.toast a {
-  margin-left: 8px;
-  padding-block: 3px;
+/* Undo and the link look alike: pale green and underlined, with room to tap. */
+.toast a,
+.toast button {
+  min-height: 28px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
   color: var(--mint-200);
+  font-weight: var(--strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.toast a {
+  display: inline-flex;
+  align-items: center;
 }
 .toast :focus-visible {
   outline-color: var(--white);

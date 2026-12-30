@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Place } from '../../lib/place';
+import { PHONE, useMediaQuery } from '../../lib/useMediaQuery';
 import { browserLocation } from './browserLocation';
 import { useAddressMatches } from './useAddressMatches';
 import '../../ui/popover.css';
@@ -26,6 +27,8 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
     onNote(text);
   };
   const listId = useId();
+  // A shorter hint on a phone, so the box, Set and "Use my location" share one row.
+  const hint = useMediaQuery(PHONE) ? 'Address or ZIP' : 'Address or ZIP code';
 
   const loadFailed = useCallback(
     () => onNote('Address search didn’t load. Use a ZIP code.'),
@@ -77,7 +80,7 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
           type="text"
           autoComplete="off"
           value={text}
-          placeholder="Address or ZIP code"
+          placeholder={hint}
           aria-label="Address or ZIP code"
           role="combobox"
           aria-expanded={showing}

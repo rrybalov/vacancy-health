@@ -1,11 +1,19 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { addressOf, travelNote } from '../../lib/facility';
 import { mapsLink } from '../../lib/format';
 import { milesLabel } from '../../lib/geo';
 import type { Result } from '../../lib/search';
 
+interface Props {
+  result: Result;
+  back: string;
+  /** The facility's total, when it belongs right under the name (phones). */
+  total?: ReactNode;
+}
+
 /** The left of a card's top row: facility name, provider, address, distance, and anything to ask about. */
-export function CardIdentity({ result, back }: { result: Result; back: string }) {
+export function CardIdentity({ result, back, total }: Props) {
   const { facility: f, rows, possible, distance } = result;
   const address = addressOf(f);
   return (
@@ -16,6 +24,7 @@ export function CardIdentity({ result, back }: { result: Result; back: string })
         </Link>
         {f.outOfCounty && <span className="tag">Out of county</span>}
       </h2>
+      {total}
       <p className="where">
         {f.org !== f.name && <span className="org">{f.org} · </span>}
         {f.street ? (

@@ -1,12 +1,15 @@
-import { Fragment, Suspense, useCallback, useState } from 'react';
+import { Fragment, Suspense, useCallback, useMemo, useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
 import { usePageTitle } from '../../app/usePageTitle';
+import { chips, outOfSight } from '../../lib/filters';
 import type { Result } from '../../lib/search';
 import { ONE_COLUMN, useMediaQuery } from '../../lib/useMediaQuery';
+import { useVisitState } from '../../lib/useVisitState';
 import { SkipLink } from '../../ui/SkipLink';
 import { FacilityCard } from '../facility/FacilityCard';
 import { FilterBar } from '../filters/FilterBar';
-import { PlaceBar } from '../location/PlaceBar';
+import { PlaceFilter } from '../location/PlaceFilter';
+import { SortBar } from '../location/SortBar';
 import { BoardMap } from '../map/lazy';
 import { EmptyResults } from './EmptyResults';
 import { FilterChips } from './FilterChips';
@@ -27,6 +30,15 @@ export function BoardPage() {
   // Confirmed matches come first, so the first possible one starts the second group.
   const firstPossible = results.findIndex((r) => r.possible.length > 0);
   const possibleCount = firstPossible < 0 ? 0 : results.length - firstPossible;
+
+  // "More filters" starts closed, so the results stay near the top, and a filter that is on in there
+  // shows as a chip. Once someone opens or closes it, it stays that way for the visit, so the page is
+  // the same height when they come back from a facility page.
+  const [showMore, setShowMore] = useVisitState('more filters', () => false);
+  const on = useMemo(
+    () => chips(filters, (id) => board.facilities.find((f) => f.id === id)?.name ?? id),
+    [filters, board.facilities],
+  );
 
   // The facility picked on the map. Its card scrolls into view with an outline.
   const [selected, setSelected] = useState<string | null>(null);
@@ -73,18 +85,24 @@ export function BoardPage() {
         facilities={board.facilities}
         fits={fits}
         onChange={view.setFilters}
+        showMore={showMore}
+        onShowMore={setShowMore}
+        // The key starts the filter over when the location changes, which clears what was typed.
+        place={<PlaceFilter key={location.place?.label ?? 'none'} location={location} />}
       />
 
       <div className="results-bar">
         <div className="results-head">
           <ResultsSummary results={results} />
-          <FilterChips filters={filters} facilities={board.facilities} onChange={view.setFilters} />
+          <FilterChips
+            hidden={outOfSight(on, showMore)}
+            on={on.length}
+            onChange={view.setFilters}
+          />
         </div>
-        {/* The key starts the bar over when the location changes, which clears what was typed. */}
-        <PlaceBar
-          key={location.place?.label ?? 'none'}
-          location={location}
+        <SortBar
           sort={view.sort}
+          hasPlace={location.place != null}
           onSort={view.setSort}
           view={view.view}
           onView={view.setView}

@@ -17,5 +17,8 @@ export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(subscribe, () => matchMedia(query).matches);
 }
 
+/** Phones. Matches the 640px rules in the styles. */
+export const PHONE = '(max-width: 640px)';
+
 /** Tablets and phones: one column. Matches the 900px rules in the styles. */
 export const ONE_COLUMN = '(max-width: 900px)';

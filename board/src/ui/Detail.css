@@ -1,0 +1,10 @@
+/* Everything nobody has confirmed, named in one line across the bottom of the list. */
+.not-confirmed {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--stone);
+}
+.not-confirmed dd {
+  color: var(--moss);
+}

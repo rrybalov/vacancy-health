@@ -18,8 +18,10 @@
   background: var(--white);
   box-shadow: var(--shadow);
   cursor: pointer;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 220px;
+  /*
+   * Every card is laid out in full, on screen or not. Skipping the ones off screen (content-visibility)
+   * left the page a different height each time it was built, so Back from a facility page landed on the wrong card.
+   */
 }
 .card:hover {
   box-shadow:
@@ -76,13 +78,13 @@
   min-height: 28px;
   padding: 0 13px;
   border-radius: 999px;
-  background: var(--mint-100);
-  color: var(--mint-900);
+  background: var(--mint-700);
+  color: var(--white);
   text-decoration: none;
 }
 .call:hover {
-  background: var(--mint-300);
-  color: var(--mint-900);
+  background: var(--mint-900);
+  color: var(--white);
 }
 
 /* Programs */
@@ -135,7 +137,23 @@
 }
 
 @media (max-width: 640px) {
-  .call {
-    min-height: 38px;
+  /* The answer first: the total sits right under the name, ahead of the address. */
+  .card-identity .total {
+    margin-block: 2px;
+  }
+  /* Call runs across the card with any other link beside it. The log buttons share the next row. */
+  .card .actions {
+    gap: 8px 6px;
+  }
+  /* If the text is made much bigger, the number drops under the word instead of being cut off. */
+  .card .call {
+    flex: 1 1 60%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+    min-height: 44px;
+  }
+  .card .call span {
+    flex: none;
   }
 }

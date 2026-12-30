@@ -127,7 +127,8 @@ export function admissionRules(f: Facility, p: Program): Rule[] {
     ],
     ['Pending charges', null],
     ['Offense history not accepted', null],
-    ['Ask about', p.how],
+    // What the directory says to ask the program. It isn't a rule, so it is left out when there is nothing to say.
+    ['Ask about', p.how, Boolean(p.how)],
   ];
   return [
     ...standard,

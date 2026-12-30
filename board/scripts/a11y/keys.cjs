@@ -1,5 +1,10 @@
 // Keyboard-only run through every flow, checking where focus goes and that it can be seen.
 const { chromium } = require('playwright');
+// On a phone the level of care and facility dropdowns are behind "More filters".
+const showPickers = async (page) => {
+  if (!(await page.locator('.filter-group .picker > button').count()))
+    await page.getByRole('button', { name: /More filters/ }).click();
+};
 const base = process.argv[2] || 'http://localhost:4181';
 const out = [];
 const ok = (name, pass, detail = '') =>
@@ -102,6 +107,7 @@ const ok = (name, pass, detail = '') =>
     );
 
     // 3. Dropdown: opens, Escape closes and returns focus
+    await showPickers(page);
     await page.locator('.filter-group .picker > button').first().focus();
     const name = await focus();
     await press('Enter');
@@ -129,6 +135,13 @@ const ok = (name, pass, detail = '') =>
     );
     await page.getByRole('button', { name: 'Clear all, new client' }).focus();
     await press('Enter');
+    // This comes a few milliseconds after the chip was removed, faster than a person could, while the
+    // page address is still catching up. Give the focus a moment to settle before reading it.
+    await page
+      .waitForFunction(() => document.activeElement?.matches('.results-total'), null, {
+        timeout: 2000,
+      })
+      .catch(() => {});
     ok(
       T('clearing all moves focus to the result count'),
       /results-total/.test(await focus()),
@@ -208,6 +221,34 @@ const ok = (name, pass, detail = '') =>
       /^Log referral/.test(await focus()),
       await focus(),
     );
+
+    // 7b. Undo: Ctrl+Z from the card, then the Undo button in the message
+    const toast = page.locator('.toast');
+    ok(
+      T('the saved message offers Undo'),
+      (await toast.getByRole('button', { name: 'Undo' }).count()) === 1,
+    );
+    await press('Control+z');
+    await page.getByText(/^Referral taken back/).waitFor();
+    ok(
+      T('Ctrl+Z takes the referral back and focus stays on Log referral'),
+      /^Log referral/.test(await focus()) && !(await toast.getByRole('button').count()),
+      await focus(),
+    );
+    await press('Enter');
+    await card.getByRole('button', { name: 'Save referral' }).focus();
+    await press('Enter');
+    await page.getByText(/^Referral logged/).waitFor();
+    await press('Tab');
+    await toast.getByRole('button', { name: 'Undo' }).focus();
+    ok(T('Undo in the message shows a focus ring'), (await ring()).outline, await focus());
+    await press('Enter');
+    await page.getByText(/^Referral taken back/).waitFor();
+    ok(
+      T('after Undo in the message, focus goes back to where it came from'),
+      /^Log decline/.test(await focus()),
+      await focus(),
+    );
     await logBtn.focus();
     await press('Enter');
     await card.getByRole('button', { name: 'Close' }).focus();
@@ -279,6 +320,10 @@ const ok = (name, pass, detail = '') =>
     await page.getByRole('link', { name: 'Referrals', exact: true }).first().focus();
     await press('Enter');
     await page.getByRole('heading', { name: 'Referrals', exact: true }).waitFor();
+    // The heading takes the focus a moment after it appears, so wait for that instead of reading at once.
+    await page
+      .waitForFunction(() => document.activeElement?.tagName === 'H1', null, { timeout: 2000 })
+      .catch(() => {});
     ok(T('Referrals: focus on the heading'), /^Referrals <h1/.test(await focus()), await focus());
     const rows = page.locator('.table > li');
     const everyone = await rows.count();

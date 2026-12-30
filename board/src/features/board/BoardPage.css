@@ -1,4 +1,4 @@
-/* The row between the filters and the cards: result count and chips on the left, location and sort on the right. */
+/* The row between the filters and the cards: result count and chips on the left, sort and list or map on the right. */
 .results-bar {
   display: flex;
   flex-wrap: wrap;

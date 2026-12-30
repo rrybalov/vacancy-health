@@ -1,20 +1,22 @@
 import { useEffect, useRef } from 'react';
-import type { Facility } from '../../data/types';
-import { chips, type Filters, NO_FILTERS } from '../../lib/filters';
+import { type Chip, type Filters, NO_FILTERS } from '../../lib/filters';
 import './FilterChips.css';
 
 interface Props {
-  filters: Filters;
-  facilities: Facility[];
+  /** The filters that are on but out of sight (outOfSight in lib/filters.ts). Each gets a chip that removes it. */
+  hidden: Chip[];
+  /** How many filters are on in all, in sight or not. */
+  on: number;
   onChange: (next: Filters) => void;
 }
 
-/** One removable chip per filter that is on, plus a way to clear them all for the next client. */
-export function FilterChips({ filters, facilities, onChange }: Props) {
-  const active = chips(filters, (id) => facilities.find((f) => f.id === id)?.name ?? id);
-
+/**
+ * One removable chip per filter that is on but out of sight (inside a dropdown or behind More filters),
+ * plus a way to clear every filter for the next client.
+ */
+export function FilterChips({ hidden, on, onChange }: Props) {
   // Removing a chip takes away the button that had the keyboard. It moves to the chip that slid into
-  // its place, or to the result count once no chips are left.
+  // its place, then to "Clear all", or to the result count once no filter is left.
   const list = useRef<HTMLUListElement>(null);
   const removedAt = useRef<number | null>(null);
   useEffect(() => {
@@ -23,16 +25,16 @@ export function FilterChips({ filters, facilities, onChange }: Props) {
     const next = left?.[Math.min(removedAt.current, left.length - 1)];
     (next ?? document.querySelector<HTMLElement>('.results-total'))?.focus();
     removedAt.current = null;
-  }, [active.length]);
+  }, [on]);
   const remove = (index: number, next: Filters) => {
     removedAt.current = index;
     onChange(next);
   };
 
-  if (!active.length) return null;
+  if (!on) return null;
   return (
     <ul className="chips" aria-label="Active filters" ref={list}>
-      {active.map((chip, index) => (
+      {hidden.map((chip, index) => (
         <li key={chip.key}>
           <button
             type="button"

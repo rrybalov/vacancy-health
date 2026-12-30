@@ -90,9 +90,6 @@ dt,
 dd {
   overflow-wrap: anywhere;
 }
-dd.unknown {
-  color: var(--moss);
-}
 :focus-visible {
   outline: 2px solid var(--sky-700);
   outline-offset: 2px;
@@ -157,11 +154,10 @@ main {
   padding: 4px;
   color: var(--sky-700);
   font-weight: var(--strong);
-  text-decoration: none;
+  text-decoration: underline;
 }
 .link:hover {
   color: var(--sky-900);
-  text-decoration: underline;
 }
 .button {
   display: inline-grid;

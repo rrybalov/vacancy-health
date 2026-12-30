@@ -14,7 +14,6 @@
 .more-link {
   min-height: var(--control);
   padding-inline: 6px;
-  text-decoration: underline;
 }
 .more-filters {
   display: flex;
@@ -42,6 +41,36 @@
 }
 
 @media (max-width: 640px) {
+  /*
+   * On a phone the filters are four tight rows, so results start higher on the screen:
+   * types, sex, where to search from, then Open now and More filters.
+   * These three labels are left to screen readers. The options say what they are.
+   */
+  .filters {
+    gap: 8px;
+  }
+  .facility-types legend,
+  .filter-row > .pill-choice legend,
+  .place-filter .legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .filter-row {
+    gap: 8px 12px;
+  }
+  /* Open now on the left, More filters on the right. */
+  .filter-row > .filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .more-filters > .filter-group {
+    width: 100%;
+  }
+
   /*
    * A dropdown still opens right under its button, but starts at the left edge of the group
    * instead of the button's own left edge, so it can't run off the screen.

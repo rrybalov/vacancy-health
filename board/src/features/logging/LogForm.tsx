@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
-import { takeSearchTime } from '../../app/useSearchClock';
+import { resumeSearch, takeSearchTime } from '../../app/useSearchClock';
 import { source } from '../../config';
 import { LEVEL } from '../../data/levels';
 import type { DeclineReason, Sex, Space } from '../../data/types';
@@ -49,21 +49,23 @@ export function LogForm({ mode, name, rows, sex, onDone }: Props) {
   const group = groups.find((g) => g.label === pickedSpace) ?? usual;
   const space = group?.label ?? null;
 
+  // Each save says what it was and offers Undo, since these are logged in the middle of a call.
+  const where = `${name}, ${level}.`;
   const logReferral = () =>
     act(
       source.logReferral({ programId, space, searchMs: takeSearchTime() }),
-      `Referral logged: ${name}, ${level}.`,
-      REFERRALS,
+      `Referral logged: ${where}`,
+      // Taking the referral back means the search for a place isn't over, so its clock carries on.
+      { link: REFERRALS, undone: `Referral taken back: ${where}`, onUndo: resumeSearch },
     ).then(onDone);
   const logDecline = (reason: DeclineReason, rule: string | null) =>
-    act(
-      source.logDecline({ programId, space, reason, rule }),
-      `Decline logged: ${name}, ${level}.`,
-    ).then(onDone);
+    act(source.logDecline({ programId, space, reason, rule }), `Decline logged: ${where}`, {
+      undone: `Decline taken back: ${where}`,
+    }).then(onDone);
   const reportCount = (counts: { space: Space; open: number }[], note: string) =>
-    act(source.reportCount({ programId, counts, note }), `Count saved: ${name}, ${level}.`).then(
-      onDone,
-    );
+    act(source.reportCount({ programId, counts, note }), `Count saved: ${where}`, {
+      undone: `Count taken back: ${where}`,
+    }).then(onDone);
 
   return (
     <LogPanel>

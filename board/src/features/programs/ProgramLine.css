@@ -1,14 +1,23 @@
-/* One row per program. Narrow: name, then freshness, then counts, stacked. Wide: all three on one line. */
+/*
+ * One row per program.
+ * Narrow: two lines, the name, then freshness on the left with the counts on the right, so the numbers
+ * run down the right edge of the card. If freshness would get too narrow to read, the counts drop to a
+ * line of their own, still on the right. Wide: name, freshness and counts on one line.
+ */
 .program-line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0 12px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0 12px;
   padding-block: 4px;
+}
+.program-line .freshness {
+  flex: 1 0 8em;
 }
 
 /* Name, LOCA code, and short notes such as "Next intake Friday" */
 .program-name {
+  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -52,19 +61,19 @@ li.full .program-name b {
   color: var(--full);
 }
 
-/* Open counts: one pill per sex, all the same width so the numbers line up down the card */
+/* Open counts: one pill per sex. Narrow, a pill is as wide as its words. Wide, they share fixed widths. */
 .program-open {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 5px;
-  margin-top: 3px;
+  margin-left: auto;
 }
 .open-count {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: 98px;
+  min-width: 84px;
   height: 30px;
   padding: 0 11px;
   border-radius: 999px;
@@ -78,11 +87,6 @@ li.full .program-name b {
   font-weight: var(--heavy);
   letter-spacing: -0.01em;
   line-height: 1;
-}
-/* One pill that covers both sexes is as wide as two. */
-.open-count.any,
-.open-count.unsaid {
-  width: 201px;
 }
 .open-count.none {
   background: var(--full-bg);
@@ -98,13 +102,17 @@ li.full .program-name b {
   padding: 0 14px;
 }
 .program-open .pill.full {
-  width: 201px;
+  min-width: 84px;
   font-weight: var(--heavy);
 }
 
-/* Wide layout. A card goes by its own width, the facility page by the window's. */
+/*
+ * Wide layout. A card goes by its own width, the facility page by the window's.
+ * Every pill has the same width, and one that covers both sexes is as wide as two, so the numbers line up.
+ */
 @container (min-width: 860px) {
   .card .program-line {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) 178px 201px;
   }
   .card .freshness {
@@ -112,12 +120,19 @@ li.full .program-name b {
   }
   .card .program-open {
     grid-area: 1 / 3;
-    justify-content: flex-end;
-    margin: 0;
+  }
+  .card .open-count {
+    width: 98px;
+  }
+  .card .open-count.any,
+  .card .open-count.unsaid,
+  .card .program-open .pill.full {
+    width: 201px;
   }
 }
 @media (min-width: 901px) {
   .program-lines .program-line {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) 178px 201px;
   }
   .program-lines .freshness {
@@ -125,22 +140,29 @@ li.full .program-name b {
   }
   .program-lines .program-open {
     grid-area: 1 / 3;
-    justify-content: flex-end;
-    margin: 0;
+  }
+  .program-lines .open-count {
+    width: 98px;
+  }
+  .program-lines .open-count.any,
+  .program-lines .open-count.unsaid,
+  .program-lines .program-open .pill.full {
+    width: 201px;
   }
 }
 
 @media (max-width: 640px) {
-  .open-count {
-    width: 118px;
-    height: 36px;
+  .program-line {
+    padding-block: 6px;
   }
-  .open-count.any,
-  .open-count.unsaid,
-  .program-open .pill.full {
-    width: 241px;
+  .open-count {
+    min-width: 96px;
+    height: 36px;
   }
   .program-open .pill {
     height: 36px;
+  }
+  .program-open .pill.full {
+    min-width: 96px;
   }
 }

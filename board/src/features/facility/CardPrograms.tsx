@@ -1,18 +1,20 @@
+import type { ReactNode } from 'react';
 import type { Referral, Sex } from '../../data/types';
 import { referredTo } from '../../lib/referrals';
 import type { Result, Row } from '../../lib/search';
 import { ProgramLine } from '../programs/ProgramLine';
-import { Total } from './Total';
 
 interface Props {
   result: Result;
   now: number;
   sex: Sex | null;
   referrals: Referral[];
+  /** The facility's total, when it belongs above the programs (wider screens). */
+  total?: ReactNode;
 }
 
 /** The middle of a card: the facility's total, then a line per program. Nothing is hidden behind a "more" link. */
-export function CardPrograms({ result, now, sex, referrals }: Props) {
+export function CardPrograms({ result, now, sex, referrals, total }: Props) {
   const { facility, rows, others } = result;
   const line = (row: Row) => (
     <ProgramLine
@@ -26,7 +28,7 @@ export function CardPrograms({ result, now, sex, referrals }: Props) {
   );
   return (
     <div className="card-programs">
-      <Total result={result} sex={sex} />
+      {total}
       <ul>{rows.map(line)}</ul>
       {others.length > 0 && (
         <>

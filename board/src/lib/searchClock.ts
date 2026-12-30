@@ -21,6 +21,14 @@ export function step(clock: SearchClock, now: number): SearchClock {
   return { startedAt: away || clock.startedAt == null ? now : clock.startedAt, lastAt: now };
 }
 
+/**
+ * The referral that ended a search was taken back, so that search isn't over.
+ * `before` is the clock from just before the referral. The search carries on from where it started.
+ */
+export function resume(before: SearchClock, now: number): SearchClock {
+  return before.startedAt == null ? step(NOT_SEARCHING, now) : { ...before, lastAt: now };
+}
+
 /** A referral was logged. Gives how long the search took and leaves the clock ready for the next one. */
 export function finish(clock: SearchClock, now: number): { ms: number | null; clock: SearchClock } {
   const { startedAt } = step(clock, now);

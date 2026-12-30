@@ -178,4 +178,10 @@ export interface BoardSource {
     counts: { space: Space; open: number }[];
     note: string;
   }): Promise<Board>;
+  /**
+   * Takes back the last thing this person saved, when that was a referral, a decline or a count:
+   * the counts, the referral list and the activity log go back to how they were.
+   * Does nothing when there is nothing to take back, or when something else was saved since.
+   */
+  undoLast(): Promise<Board>;
 }

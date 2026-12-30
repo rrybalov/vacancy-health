@@ -1,9 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
 import type { ToastLink } from './BoardContext';
 
-export interface ToastMessage {
-  text: string;
+/** What a message can carry besides its words. */
+export interface ToastExtras {
+  /** A link at the end, such as "Referrals" after logging one. */
   link?: ToastLink;
+  /** Takes back what the message is about. Shown as an Undo button. */
+  undo?: () => void;
+}
+export interface ToastMessage extends ToastExtras {
+  text: string;
 }
 
 const SHOW_FOR_MS = 8000;
@@ -23,8 +29,8 @@ export function useToast() {
     timer.current = window.setTimeout(() => setToast(null), SHOW_FOR_MS);
   }, []);
   const showToast = useCallback(
-    (text: string, link?: ToastLink) => {
-      setToast({ text, link });
+    (text: string, extras?: ToastExtras) => {
+      setToast({ text, ...extras });
       release();
     },
     [release],

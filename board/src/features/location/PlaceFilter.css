@@ -1,0 +1,29 @@
+/* The "Near" filter. Its label matches the other filter labels (legend in styles/base.css). */
+.place-filter .legend {
+  margin-bottom: 4px;
+  font-weight: var(--strong);
+  color: var(--moss);
+}
+.place-note {
+  color: var(--few);
+}
+.place-note:empty {
+  display: none;
+}
+
+/* "Within 10 miles of 15222" */
+.distance-limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control);
+}
+
+@media (max-width: 640px) {
+  .place-filter {
+    width: 100%;
+  }
+  .distance-limit {
+    flex-wrap: wrap;
+  }
+}

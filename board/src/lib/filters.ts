@@ -219,16 +219,29 @@ export function writeFilters(s: URLSearchParams, q: Filters): URLSearchParams {
   return out;
 }
 
+/** Where a filter's own control is: in the open in the filter box, inside a dropdown, or behind "More filters". */
+export type ChipPlace = 'box' | 'dropdown' | 'more';
+
 export interface Chip {
   key: string;
   label: string;
+  place: ChipPlace;
   without: Filters;
 }
 
+/**
+ * The filters that are on but can't be seen. Only these get a removable tag under the filter box,
+ * so nothing is shown twice: a filled-in button already says its filter is on.
+ * A dropdown's button only shows how many are picked, so each of its picks gets a tag.
+ */
+export const outOfSight = (all: Chip[], moreOpen: boolean): Chip[] =>
+  all.filter((chip) => chip.place === 'dropdown' || (chip.place === 'more' && !moreOpen));
+
 export function chips(q: Filters, facilityName: (id: string) => string): Chip[] {
   const out: Chip[] = [];
+  let place: ChipPlace = 'box';
   const add = (key: string, label: string, change: Partial<Filters>) =>
-    out.push({ key, label, without: { ...q, ...change } });
+    out.push({ key, label, place, without: { ...q, ...change } });
   const label = <T extends string>(opts: [T, string][], v: T) =>
     opts.find(([x]) => x === v)?.[1] ?? v;
   for (const v of q.types)
@@ -236,13 +249,15 @@ export function chips(q: Filters, facilityName: (id: string) => string): Chip[] 
       types: q.types.filter((x) => x !== v),
     });
   if (q.sex) add('sex', label(OPTIONS.sex, q.sex), { sex: null });
+  if (q.openNow) add('open', 'Open now', { openNow: false });
+  place = 'dropdown';
   for (const l of q.levels)
     add(l, [LEVEL[l].asam, LEVEL[l].name].filter(Boolean).join(' '), {
       levels: q.levels.filter((x) => x !== l),
     });
   for (const f of q.facilities)
     add(f, facilityName(f), { facilities: q.facilities.filter((x) => x !== f) });
-  if (q.openNow) add('open', 'Open now', { openNow: false });
+  place = 'more';
   if (q.age) add('age', label(OPTIONS.age, q.age), { age: null });
   if (q.payer) add('payer', label(OPTIONS.payer, q.payer), { payer: null });
   for (const v of q.pops) add(v, label(OPTIONS.pops, v), { pops: q.pops.filter((x) => x !== v) });

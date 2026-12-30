@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { source } from '../config';
 import type { Board } from '../data/types';
-import type { ToastLink } from './BoardContext';
+import type { Saved } from './BoardContext';
+import type { ToastExtras } from './useToast';
 
 const MINUTE = 60_000;
 
 /** Loads the board once, keeps the clock current, and saves changes. */
-export function useBoardData(showToast: (text: string, link?: ToastLink) => void) {
+export function useBoardData(showToast: (text: string, extras?: ToastExtras) => void) {
   const [board, setBoard] = useState<Board | null>(null);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(Date.now);
@@ -21,7 +22,7 @@ export function useBoardData(showToast: (text: string, link?: ToastLink) => void
   }, []);
 
   const act = useCallback(
-    async (change: Promise<Board>, done: string, link?: ToastLink) => {
+    async (change: Promise<Board>, done: string, { link, undone, onUndo }: Saved = {}) => {
       let saved = true;
       try {
         setBoard(await change);
@@ -29,8 +30,10 @@ export function useBoardData(showToast: (text: string, link?: ToastLink) => void
         saved = false;
       }
       setNow(Date.now());
-      if (saved) showToast(done, link);
-      else showToast('That didn’t save. Try again.');
+      if (!saved) return showToast('That didn’t save. Try again.');
+      // Undo takes the change back and says so, in a message that has no Undo of its own.
+      const undo = undone && (() => act(source.undoLast(), undone).then(onUndo));
+      showToast(done, { link, undo: undo || undefined });
     },
     [showToast],
   );
