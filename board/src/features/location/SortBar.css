@@ -3,12 +3,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   margin-left: auto;
 }
 .view-toggle {
   display: flex;
-  margin-left: 6px;
+  margin-left: 10px;
   padding: 2px;
   border-radius: 999px;
   background: var(--stone);
@@ -23,7 +23,7 @@
 }
 /* The same filled look as any other pressed pill. */
 .view-toggle button[aria-pressed='true'] {
-  background: var(--mint-700);
+  background: var(--action);
   color: var(--white);
 }
 

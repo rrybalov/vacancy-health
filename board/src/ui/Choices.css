@@ -1,7 +1,7 @@
 .choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--space-pills);
 }
 .choices legend {
   float: left;

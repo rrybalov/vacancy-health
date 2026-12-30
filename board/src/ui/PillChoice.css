@@ -2,10 +2,10 @@
 .pill-choice > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--space-pills);
 }
 .pill-choice button[aria-pressed='true'] {
-  border-color: var(--mint-700);
-  background: var(--mint-700);
+  border-color: var(--action);
+  background: var(--action);
   color: var(--white);
 }

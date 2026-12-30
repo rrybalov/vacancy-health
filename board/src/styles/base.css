@@ -18,7 +18,7 @@ body {
   background: var(--mist);
   color: var(--deep);
   font:
-    var(--regular) var(--type-text)/1.45 'Manrope Variable',
+    var(--regular) var(--type-text)/1.5 'Manrope Variable',
     system-ui,
     sans-serif;
   overflow-x: clip;
@@ -101,17 +101,17 @@ dd {
 
 /* Page frame */
 .wrap {
-  width: min(100% - 32px, 1200px);
+  width: min(100% - 2 * var(--space-page-side), 1200px);
   margin-inline: auto;
 }
 main {
-  padding-block: 14px 48px;
+  padding-block: var(--space-section) 72px;
 }
 .page-title {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 .page-title h1 {
   font-size: var(--type-page);
@@ -166,14 +166,14 @@ main {
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--mint-700);
+  background: var(--action);
   color: var(--white);
   font-weight: var(--strong);
   text-align: center;
   text-decoration: none;
 }
 .button:hover {
-  background: var(--mint-900);
+  background: var(--action-dark);
   color: var(--white);
 }
 /* Outlined pill buttons: dropdown buttons, filter choices and the log buttons all start from this. */
@@ -184,7 +184,7 @@ main {
   align-items: center;
   gap: 6px;
   min-height: var(--control);
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--white);
@@ -193,12 +193,12 @@ main {
 .control:hover,
 .pill-choice button:hover,
 .log-button:hover {
-  border-color: var(--mint-700);
-  background: var(--mint-50);
+  border-color: var(--action);
+  background: var(--action-pale);
 }
 .control.on {
-  border-color: var(--mint-700);
-  background: var(--mint-50);
+  border-color: var(--action);
+  background: var(--action-pale);
 }
 .control svg {
   width: 11px;
@@ -208,13 +208,13 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-pills);
 }
 
 /* Form controls */
 legend {
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   font-weight: var(--strong);
   color: var(--moss);
 }
@@ -241,7 +241,7 @@ input[type='checkbox']:not([role]) {
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--mint-700);
+  accent-color: var(--action);
 }
 
 /* Small labels and secondary text */
@@ -270,6 +270,8 @@ input[type='checkbox']:not([role]) {
   color: var(--body);
 }
 .where {
+  /* A long address doesn't leave its ZIP code alone on a line. */
+  text-wrap: pretty;
   color: var(--moss);
 }
 /* Quiet, but still underlined so it reads as a link. Less padding on top, so it stays clear of the name above it. */
@@ -288,8 +290,8 @@ input[type='checkbox']:not([role]) {
 /* White box that holds a set of filters (the board and the activity log) */
 .filters {
   display: grid;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: var(--space-part);
+  padding: 20px var(--space-box) 22px;
   border-radius: var(--radius);
   background: var(--white);
   box-shadow: var(--shadow);
@@ -297,8 +299,8 @@ input[type='checkbox']:not([role]) {
 
 /* Simple tables (Referrals and the activity log) */
 .table {
-  margin-top: 8px;
-  padding: 4px 16px;
+  margin-top: 14px;
+  padding: 8px var(--space-box);
   border-radius: var(--radius);
   background: var(--white);
   box-shadow: var(--shadow);
@@ -314,7 +316,7 @@ input[type='checkbox']:not([role]) {
   grid-template-columns: 28fr 20fr 24fr 22fr 19fr;
   gap: 2px 16px;
   align-items: center;
-  padding-block: 7px;
+  padding-block: 12px;
 }
 .table-row > a {
   padding-block: 1px;
@@ -323,20 +325,14 @@ input[type='checkbox']:not([role]) {
   text-decoration: none;
 }
 .table-row > a:hover {
-  color: var(--mint-700);
+  color: var(--action);
   text-decoration: underline;
 }
 
 /* Phones */
 @media (max-width: 640px) {
-  .wrap {
-    width: calc(100% - 24px);
-  }
-  main {
-    padding-top: 10px;
-  }
   .filters {
-    padding: 12px 14px;
+    padding-block: 16px;
   }
   input[type='checkbox']:not([role]) {
     width: 20px;

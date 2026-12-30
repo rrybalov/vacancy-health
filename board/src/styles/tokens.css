@@ -22,6 +22,14 @@
   --apricot-300: #ffc299;
   --apricot-500: #ff9a5c;
 
+  /*
+   * Anything a person presses or has picked: the main buttons, filled pills, the current tab, switches, hovers.
+   * Blue, so green on the board only ever means open. The marketing site keeps the green buttons.
+   */
+  --action: var(--sky-700);
+  --action-dark: var(--sky-900);
+  --action-pale: var(--sky-50);
+
   /* Neutrals, light to dark */
   --mist: #f3f8f6;
   --white: #ffffff;
@@ -73,6 +81,24 @@
   --control: 32px;
   --radius: 14px;
 
+  /*
+   * White space, from the outside in. Change these to open up or tighten every screen at once.
+   *   --space-page-side  the edge of the window to the page (narrow screens)
+   *   --space-section    between the header, the filters and the results
+   *   --space-between    between one white box and the next
+   *   --space-box        inside the edge of a white box
+   *   --space-part       between the parts inside a box
+   *   --space-row        above and below each line in a list
+   *   --space-pills      between buttons and pills in a row
+   */
+  --space-page-side: 24px;
+  --space-section: 24px;
+  --space-between: 18px;
+  --space-box: 24px;
+  --space-part: 20px;
+  --space-row: 10px;
+  --space-pills: 8px;
+
   color-scheme: light;
 }
 
@@ -84,5 +110,11 @@
     --type-sub: 18px;
     --type-text: 16px;
     --control: 40px;
+    --space-page-side: 16px;
+    --space-section: 18px;
+    --space-between: 16px;
+    --space-box: 18px;
+    --space-part: 16px;
+    --space-row: 12px;
   }
 }

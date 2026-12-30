@@ -3,13 +3,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 8px 20px;
+  gap: 14px 28px;
 }
 .filter-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-pills);
 }
 .more-link {
   min-height: var(--control);
@@ -18,8 +18,8 @@
 .more-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 28px;
-  padding-top: 10px;
+  gap: 20px 36px;
+  padding-top: var(--space-part);
   border-top: 1px solid var(--stone);
 }
 
@@ -31,8 +31,8 @@
   .facility-types > div {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin-inline: -14px;
-    padding: 3px 14px;
+    margin-inline: calc(-1 * var(--space-box));
+    padding: 3px var(--space-box);
     scrollbar-width: none;
   }
   .facility-types button {
@@ -42,17 +42,15 @@
 
 @media (max-width: 640px) {
   /*
-   * On a phone the filters are four tight rows, so results start higher on the screen:
-   * types, sex, where to search from, then Open now and More filters.
+   * On a phone the filters are three rows, so results start higher on the screen:
+   * types, sex, then Open now and More filters.
    * These labels are left to screen readers, since the options say what they are.
-   * "Near" stays while the address box shows, because the hint inside the box goes away once someone types.
    */
   .filters {
-    gap: 8px;
+    gap: 14px;
   }
   .facility-types legend,
-  .filter-row > .pill-choice legend,
-  .place-filter.set .legend {
+  .filter-row > .pill-choice legend {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -61,7 +59,7 @@
     white-space: nowrap;
   }
   .filter-row {
-    gap: 8px 12px;
+    gap: 14px 12px;
   }
   /* Open now on the left, More filters on the right. */
   .filter-row > .filter-group {
@@ -97,11 +95,12 @@
 }
 .filters-fold {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   width: 100%;
-  min-height: 48px;
-  padding: 6px 16px;
+  min-height: 52px;
+  padding: 8px var(--space-box);
   border: 0;
   border-radius: var(--radius);
   background: none;
@@ -114,8 +113,7 @@
 }
 /* A long search wraps onto more lines. Nothing is cut off, so every filter that is on is named (WCAG 1.4.12). */
 .fold-summary {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 min-content;
 }
 .fold-change {
   flex: none;

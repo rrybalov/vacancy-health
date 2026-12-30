@@ -49,7 +49,7 @@ export const HELP_TOPICS: [string, string][] = [
     'Pick your filters, then press Show facilities. The filter box folds to one row that names what is on, so the results start near the top. Press that row to change the filters. Clear all, new client opens them again.',
   ],
   [
-    'Near',
+    'Location',
     'Enter an address or ZIP code, or use your location. The closest places come first, within 10 miles unless you change the distance. Miles are straight-line. A typed address stays in this browser.',
   ],
   [

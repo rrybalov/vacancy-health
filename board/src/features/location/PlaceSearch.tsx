@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Place } from '../../lib/place';
 import { AddressSearch } from './AddressSearch';
 import { DistanceLimit } from './DistanceLimit';
-import './PlaceFilter.css';
+import './PlaceSearch.css';
 
 /** Where the search is centered, and the ways to change it. */
 export interface BoardLocation {
@@ -17,17 +17,17 @@ export interface BoardLocation {
 }
 
 /**
- * Setting or clearing a location rebuilds this filter, which would drop the keyboard to the top of the page.
+ * Setting or clearing a location rebuilds this component, which would drop the keyboard to the top of the page.
  * True when a keyboard user just did that, so the new one takes the keyboard back.
  */
 let keepKeyboard = false;
 const usingKeyboard = () => document.activeElement?.matches(':focus-visible') ?? false;
 
 /**
- * The "Near" filter: an address or ZIP code to search from, then a distance limit once one is set.
- * It sits in the filter box with the other things that describe the client.
+ * Where to search from: an address or ZIP code, then a distance limit once one is set.
+ * It has its own place on the results row, apart from the filter box. Ross chose this: don't merge the two.
  */
-export function PlaceFilter({ location }: { location: BoardLocation }) {
+export function PlaceSearch({ location }: { location: BoardLocation }) {
   // What went wrong with the last address or ZIP code, if anything.
   const [note, setNote] = useState('');
   const { place } = location;
@@ -52,15 +52,7 @@ export function PlaceFilter({ location }: { location: BoardLocation }) {
   };
 
   return (
-    <div
-      className={place ? 'place-filter set' : 'place-filter'}
-      role="group"
-      aria-labelledby="place-legend"
-      ref={box}
-    >
-      <p className="legend" id="place-legend">
-        Near
-      </p>
+    <div className="place-search" role="group" aria-label="Location" ref={box}>
       {place ? (
         <DistanceLimit
           place={place}

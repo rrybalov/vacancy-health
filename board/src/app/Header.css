@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  min-height: 56px;
+  min-height: 64px;
 }
 .brand {
   display: flex;
@@ -27,7 +27,7 @@
 
 nav {
   display: flex;
-  gap: 2px;
+  gap: 6px;
 }
 nav a {
   display: grid;
@@ -40,12 +40,12 @@ nav a {
   color: var(--body);
 }
 nav a:hover {
-  background: var(--mint-50);
-  color: var(--mint-900);
+  background: var(--action-pale);
+  color: var(--action-dark);
 }
-/* The current tab is filled like any other picked pill. Pale green is kept for Open. */
+/* The current tab is filled like any other picked pill. Green is kept for Open. */
 nav a.active {
-  background: var(--mint-700);
+  background: var(--action);
   color: var(--white);
 }
 

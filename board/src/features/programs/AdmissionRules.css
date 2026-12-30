@@ -1,9 +1,9 @@
 .admission-rules {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 0 22px;
-  margin: 2px 0 8px;
-  padding: 8px 12px;
+  gap: 2px 28px;
+  margin: 2px 0 14px;
+  padding: 14px 18px;
   border-radius: 10px;
   background: var(--mist);
 }
@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
   gap: 0 10px;
-  padding-block: 2.5px;
+  padding-block: 4px;
 }
 .admission-rules small {
   display: block;

@@ -10,20 +10,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 14px;
-  padding: 7px 16px;
+  padding: 10px 20px;
   border-radius: 12px;
   background: var(--deep);
   color: var(--white);
   font-weight: var(--strong);
 }
-/* Undo and the link look alike: pale green and underlined, with room to tap. */
+/* Undo and the link look alike: pale blue and underlined, with room to tap. */
 .toast a,
 .toast button {
   min-height: 28px;
   padding: 3px 0;
   border: 0;
   background: none;
-  color: var(--mint-200);
+  color: var(--sky-200);
   font-weight: var(--strong);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -40,7 +40,7 @@
 }
 .toast kbd {
   padding: 0 6px;
-  border: 1px solid var(--mint-200);
+  border: 1px solid var(--sky-200);
   border-radius: 6px;
   font: inherit;
   font-weight: var(--regular);

@@ -8,7 +8,7 @@ import {
   writeFilters,
 } from '../../lib/filters';
 import { DISTANCES, type Place, placeForZip, STARTING_DISTANCE } from '../../lib/place';
-import type { BoardLocation } from '../location/PlaceFilter';
+import type { BoardLocation } from '../location/PlaceSearch';
 import type { View } from '../location/ViewToggle';
 import { useAddressParams } from './useAddressParams';
 

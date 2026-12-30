@@ -14,7 +14,7 @@ import { useVisitState } from '../../lib/useVisitState';
 import { SkipLink } from '../../ui/SkipLink';
 import { FacilityCard } from '../facility/FacilityCard';
 import { FilterBar } from '../filters/FilterBar';
-import { PlaceFilter } from '../location/PlaceFilter';
+import { PlaceSearch } from '../location/PlaceSearch';
 import { SortBar } from '../location/SortBar';
 import { BoardMap } from '../map/lazy';
 import { EmptyResults } from './EmptyResults';
@@ -53,13 +53,10 @@ export function BoardPage() {
   // On a phone the filter box folds to one row once a search is set, so the first count shows without
   // scrolling. It starts open when nothing is set yet, and stays how the person left it for the visit.
   const phone = useMediaQuery(PHONE);
-  const { place, within } = location;
-  const [boxOpen, setBoxOpen] = useVisitState('filter box', () => !on.length && !place);
+  const [boxOpen, setBoxOpen] = useVisitState('filter box', () => !on.length);
   const canFold = FOLD_FILTERS_ON_PHONES && phone;
   const folded = canFold && !boxOpen;
-  const near =
-    place && (within ? `Within ${within} miles of ${place.label}` : `Near ${place.label}`);
-  const summary = [...on.map((chip) => chip.label), ...(near ? [near] : [])].join(', ');
+  const summary = on.map((chip) => chip.label).join(', ');
 
   // One press clears a whole search, so the message that says so can put it back.
   // The offer ends when a filter changes again or the person leaves the board.
@@ -131,8 +128,6 @@ export function BoardPage() {
         onChange={setFilters}
         showMore={showMore}
         onShowMore={setShowMore}
-        // The key starts the filter over when the location changes, which clears what was typed.
-        place={<PlaceFilter key={location.place?.label ?? 'none'} location={location} />}
         fold={
           canFold
             ? {
@@ -156,6 +151,8 @@ export function BoardPage() {
             onClearAll={clearAll}
           />
         </div>
+        {/* The key starts it over when the location changes, which clears what was typed. */}
+        <PlaceSearch key={location.place?.label ?? 'none'} location={location} />
         <SortBar
           sort={view.sort}
           hasPlace={location.place != null}

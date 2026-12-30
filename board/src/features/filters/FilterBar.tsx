@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Facility } from '../../data/types';
 import { type Filters, moreCount, OPTIONS } from '../../lib/filters';
 import { plural } from '../../lib/format';
@@ -20,8 +20,6 @@ interface Props {
   /** Whether everything behind "More filters" is showing. */
   showMore: boolean;
   onShowMore: (show: boolean) => void;
-  /** The "Near" filter: where to search from. */
-  place: ReactNode;
   /** On a phone the box can fold to one row. Left out, it never folds. */
   fold?: {
     folded: boolean;
@@ -35,8 +33,8 @@ interface Props {
 
 /**
  * The white box of filters at the top of the board.
- * Row 1: facility type. Row 2: sex, level of care, facilities, where to search from, open now.
- * Behind a link: everything else.
+ * Row 1: facility type. Row 2: sex, level of care, facilities, open now. Behind a link: everything else.
+ * Where to search from isn't in here. It is on the results row (features/location/PlaceSearch.tsx).
  *
  * On a phone it can fold to one row, "Filters: Detox, Female. Change", so the results start near the
  * top of the screen (FOLD_FILTERS_ON_PHONES in lib/filters.ts).
@@ -48,7 +46,6 @@ export function FilterBar({
   onChange,
   showMore,
   onShowMore,
-  place,
   fold,
 }: Props) {
   const phone = useMediaQuery(PHONE);
@@ -71,7 +68,7 @@ export function FilterBar({
     moreCount(filters) + (phone ? filters.levels.length + filters.facilities.length : 0);
   const set = (change: Partial<Filters>) => onChange({ ...filters, ...change });
 
-  // On a phone the two dropdowns move behind "More filters", so the box is four short rows.
+  // On a phone the two dropdowns move behind "More filters", so the box is three short rows.
   const pickers = (
     <>
       <LevelPicker selected={filters.levels} onChange={(levels) => set({ levels })} />
@@ -112,7 +109,6 @@ export function FilterBar({
           onChange={(sex) => set({ sex })}
         />
         {!phone && <div className="filter-group">{pickers}</div>}
-        {place}
         <div className="filter-group">
           <Switch checked={filters.openNow} onChange={(openNow) => set({ openNow })}>
             Open now

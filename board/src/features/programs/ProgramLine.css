@@ -8,8 +8,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 12px;
-  padding-block: 4px;
+  gap: 2px 12px;
+  padding-block: var(--space-row);
 }
 .program-line .freshness {
   flex: 1 0 8em;
@@ -34,7 +34,7 @@
   font-size: var(--type-sub);
 }
 .program-name button:hover {
-  color: var(--mint-700);
+  color: var(--action);
 }
 .program-name svg {
   margin-left: 5px;
@@ -65,7 +65,7 @@ li.full .program-name b {
 .program-open {
   display: flex;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 6px;
   margin-left: auto;
 }
 .open-count {
@@ -113,7 +113,7 @@ li.full .program-name b {
 @container (min-width: 860px) {
   .card .program-line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 178px 201px;
+    grid-template-columns: minmax(0, 1fr) 178px 202px;
   }
   .card .freshness {
     grid-area: 1 / 2;
@@ -127,13 +127,13 @@ li.full .program-name b {
   .card .open-count.any,
   .card .open-count.unsaid,
   .card .program-open .pill.full {
-    width: 201px;
+    width: 202px;
   }
 }
 @media (min-width: 901px) {
   .program-lines .program-line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 178px 201px;
+    grid-template-columns: minmax(0, 1fr) 178px 202px;
   }
   .program-lines .freshness {
     grid-area: 1 / 2;
@@ -147,14 +147,11 @@ li.full .program-name b {
   .program-lines .open-count.any,
   .program-lines .open-count.unsaid,
   .program-lines .program-open .pill.full {
-    width: 201px;
+    width: 202px;
   }
 }
 
 @media (max-width: 640px) {
-  .program-line {
-    padding-block: 6px;
-  }
   .open-count {
     min-width: 96px;
     height: 36px;

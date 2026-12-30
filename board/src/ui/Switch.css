@@ -28,7 +28,7 @@
   transition: translate 0.2s;
 }
 .switch input:checked {
-  background: var(--mint-700);
+  background: var(--action);
 }
 .switch input:checked::after {
   translate: 13px 0;

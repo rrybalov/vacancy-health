@@ -1,8 +1,9 @@
-/* The "Near" filter. Its label matches the other filter labels (legend in styles/base.css). */
-.place-filter .legend {
-  margin-bottom: 4px;
-  font-weight: var(--strong);
-  color: var(--moss);
+/* On the results row, after the count. What went wrong shows beside it, or under it when there is no room. */
+.place-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
 }
 .place-note {
   color: var(--few);
@@ -15,12 +16,12 @@
 .distance-limit {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: var(--control);
 }
 
 @media (max-width: 640px) {
-  .place-filter {
+  .place-search {
     width: 100%;
   }
   .distance-limit {

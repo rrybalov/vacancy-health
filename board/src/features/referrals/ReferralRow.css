@@ -1,5 +1,5 @@
 .table .log-panel {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
 /* How it ended: a labeled pill, then the reason for a decline. */
@@ -44,8 +44,8 @@
   .referral {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 12px;
-    padding-block: 10px;
+    gap: 4px 12px;
+    padding-block: 16px;
   }
   /* The program and who logged it share a line when they fit, and stack when they don't. */
   .referral > a,

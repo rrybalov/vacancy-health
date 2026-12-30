@@ -20,6 +20,11 @@
   color: var(--deep);
 }
 
+/* The menu gives up width before its label does. */
+.field-label {
+  flex: none;
+}
+
 @media (max-width: 640px) {
   .field {
     width: 100%;

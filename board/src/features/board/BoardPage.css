@@ -1,23 +1,23 @@
-/* The row between the filters and the cards: result count and chips on the left, sort and list or map on the right. */
+/* The row between the filters and the cards: result count, chips and location on the left, sort and list or map on the right. */
 .results-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 20px;
-  margin-block: 14px 10px;
+  gap: 12px 28px;
+  margin-block: var(--space-section) var(--space-between);
 }
 .results-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 8px 16px;
 }
 
 /* Map view: cards on the left, a map that stays in place on the right. */
 .map-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 12px;
+  gap: var(--space-between);
   align-items: start;
 }
 .map-split .map-box {
