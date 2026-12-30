@@ -5,6 +5,10 @@ const showPickers = async (page) => {
   if (!(await page.locator('.filter-group .picker > button').count()))
     await page.getByRole('button', { name: /More filters/ }).click();
 };
+// On a phone the filter box is folded to one row when the page opens with a search set.
+const openFilters = async (page) => {
+  if (await page.locator('.filters-fold').count()) await page.locator('.filters-fold').click();
+};
 const base = process.argv[2] || 'http://localhost:4181';
 const out = [];
 const ok = (name, pass, detail = '') =>
@@ -106,7 +110,27 @@ const ok = (name, pass, detail = '') =>
       bad.slice(0, 4).join(' | '),
     );
 
+    // 2b. A phone's folded filter box: opens from its one row, and folds again from "Show facilities"
+    if (await page.locator('.filters-fold').count()) {
+      await page.locator('.filters-fold').focus();
+      ok(T('the folded filter row shows a focus ring'), (await ring()).outline, await focus());
+      await press('Enter');
+      ok(
+        T('Enter opens the filter box and focus goes to its first filter'),
+        /^Any type/.test(await focus()),
+        await focus(),
+      );
+      await page.locator('.show-results').focus();
+      await press('Enter');
+      ok(
+        T('"Show facilities" folds the box and focus goes to its one row'),
+        /filters-fold/.test(await focus()),
+        await focus(),
+      );
+    }
+
     // 3. Dropdown: opens, Escape closes and returns focus
+    await openFilters(page);
     await showPickers(page);
     await page.locator('.filter-group .picker > button').first().focus();
     const name = await focus();
@@ -274,7 +298,7 @@ const ok = (name, pass, detail = '') =>
     await card.getByRole('button', { name: 'Save referral' }).focus();
     await press('Enter');
     await toast.getByText(/^Referral logged/).waitFor();
-    // A referral can fill the program, which moves its card down the list. Find the card by its saved line.
+    // Find the card by its saved line, wherever it is in the list.
     const mine = page.locator('article').filter({ has: page.locator('.log-saved') });
     await toast.hover(); // keeps the message up while the keyboard moves on
     let under = '';
@@ -369,6 +393,54 @@ const ok = (name, pass, detail = '') =>
     ok(
       T('Back: focus returns to that facility on the board'),
       (await focus()).startsWith(facName.slice(0, 20)),
+      await focus(),
+    );
+
+    // 9b. A card that fills stays where it is until the person asks for the list again (WCAG 3.2.2)
+    await page.goto(base + '/?type=detox&open=1');
+    await page.waitForSelector('article');
+    const titles = () =>
+      page
+        .locator('article')
+        .evaluateAll((cards) => cards.map((c) => c.querySelector('h2, h3').textContent.trim()));
+    const listed = await titles();
+    const third = page.locator('article').nth(2);
+    const report = third.getByRole('button', { name: /^Report a count/ });
+    await report.focus();
+    await press('Enter');
+    const programs = await third.locator('.log-panel select').first().locator('option').count();
+    for (let i = 0; i < programs; i++) {
+      if (i) {
+        await report.focus();
+        await press('Enter');
+      }
+      await third.locator('.log-panel select').first().selectOption({ index: i });
+      const boxes = third.locator('.log-panel input[type=number]');
+      for (let b = 0; b < (await boxes.count()); b++) await boxes.nth(b).fill('0');
+      await third.getByRole('button', { name: 'Save count' }).focus();
+      await press('Enter');
+      await page.locator('.log-panel').waitFor({ state: 'detached' });
+    }
+    const update = page.getByRole('button', { name: 'Update list' });
+    ok(
+      T('a facility that just filled keeps its place, and the page says the list is out of date'),
+      (await titles()).join('|') === listed.join('|') && (await update.count()) === 1,
+      `${(await titles()).indexOf(listed[2])} of ${(await titles()).length}`,
+    );
+    ok(
+      T('focus is still on its Report a count button'),
+      /^Report a count/.test(await focus()),
+      await focus(),
+    );
+    await update.focus();
+    ok(T('Update list shows a focus ring'), (await ring()).outline, await focus());
+    await press('Enter');
+    await page.waitForFunction(() => document.activeElement?.matches('.results-total'), null, {
+      timeout: 2000,
+    });
+    ok(
+      T('Update list runs the search again and focus goes to the result count'),
+      !(await titles()).includes(listed[2]) && /results-total/.test(await focus()),
       await focus(),
     );
 

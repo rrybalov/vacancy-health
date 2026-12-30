@@ -23,7 +23,8 @@ export function SortBar({ sort, hasPlace, onSort, view, onView }: Props) {
         recently updated comes first.
         {FAIR_ORDER &&
           ' Fair order keeps the three groups and shuffles each one for every search, so large and small providers get the same chance to be seen.'}{' '}
-        Miles are straight-line. A typed address stays in this browser.
+        Cards stay where they are when a count changes, and Update list sorts them again. Miles are
+        straight-line. A typed address stays in this browser.
       </Info>
       <ViewToggle view={view} onChange={onView} />
     </div>

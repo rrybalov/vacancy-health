@@ -14,6 +14,13 @@ export type PayerChoice = Exclude<Payer, 'selfpay'>;
  */
 export const FAIR_ORDER: boolean = false;
 
+/**
+ * On a phone, the filter box folds to one row that names what is on, once a search is set and the person
+ * presses "Show facilities". The first open count then shows without scrolling. A tap opens it again.
+ * Set this to false to keep the box open on phones the whole time.
+ */
+export const FOLD_FILTERS_ON_PHONES: boolean = true;
+
 const ALL_SORTS = ['status', 'fair', 'distance', 'open', 'recent'] as const;
 export type Sort = (typeof ALL_SORTS)[number];
 /** The orders offered under Sort. */

@@ -20,7 +20,7 @@ import { duration } from '../src/lib/format';
 import { typicalSearch } from '../src/lib/referrals';
 import { admission, admissionRules } from '../src/lib/rules';
 import { finish, NOT_SEARCHING, resume, SEARCH_BREAK_MS, step } from '../src/lib/searchClock';
-import { search } from '../src/lib/search';
+import { holdOrder, sameOrder, search } from '../src/lib/search';
 import { freshnessOf, stateOf } from '../src/lib/status';
 
 const HOUR = 3_600_000;
@@ -371,6 +371,55 @@ describe('ordering', () => {
     const open = search(b, q({ openNow: true }), 'open', null, 's', NOW).map((r) => r.facility.id);
     expect(open).not.toContain('f9');
     expect(open.slice(0, 2)).toEqual(['f8', 'f7']);
+  });
+  it('keeps every card in place when a count changes, until the list is asked for again', () => {
+    const ids = (list: { facility: Facility }[]) => list.map((r) => r.facility.id);
+    const openNow = q({ openNow: true });
+    const run = (b: ReturnType<typeof board>, filters = openNow) =>
+      search(b, filters, DEFAULT_SORT, null, 's', NOW);
+    // Every program open, updated i+1 hours ago: f0 is the newest, so it is first.
+    const before = run(board((i) => update(i + 1)));
+    const held = ids(before);
+    expect(held.slice(0, 3)).toEqual(['f0', 'f1', 'f2']);
+
+    // f1 fills. With Open now on, a fresh search drops it.
+    const filled = board((i) => (i === 1 ? update(0, { status: 'full', open: 0 }) : update(i + 1)));
+    const fresh = run(filled);
+    expect(ids(fresh)).not.toContain('f1');
+    // Held, it stays second and shows as full. The list no longer matches a fresh search.
+    const inPlace = holdOrder(fresh, run(filled, NO_FILTERS), held);
+    expect(ids(inPlace)).toEqual(held);
+    expect(inPlace[1]!.status).toBe('full');
+    expect(sameOrder(inPlace, fresh)).toBe(false);
+
+    // f9 gets a new count, which would put it first. Held, nothing moves.
+    const bumped = run(board((i) => (i === 9 ? update(0) : update(i + 1))));
+    expect(ids(bumped)[0]).toBe('f9');
+    expect(ids(holdOrder(bumped, [], held))).toEqual(held);
+
+    // A facility that newly fits goes to the end, and one that is gone for good is left out.
+    const without = held.filter((id) => id !== 'f5');
+    expect(ids(holdOrder(before, [], without))).toEqual([...without, 'f5']);
+    expect(ids(holdOrder(before.slice(1), [], held))).toEqual(held.slice(1));
+    expect(sameOrder(holdOrder(before, [], held), before)).toBe(true);
+  });
+  it('keeps confirmed matches ahead of possible ones in a held list', () => {
+    const mixed = [
+      facility('sure', [program({ id: 'a' })], { transport: true }),
+      facility('maybe', [program({ id: 'b' })]),
+      facility('new-sure', [program({ id: 'c' })], { transport: true }),
+    ];
+    const b = {
+      facilities: mixed,
+      sample: true,
+      referrals: [],
+      viewer: { name: 'Tester', team: 'Test team' },
+      availability: { a: update(3), b: update(2), c: update(1) },
+    };
+    const fresh = search(b, q({ transport: true }), DEFAULT_SORT, null, 's', NOW);
+    // "new-sure" wasn't on screen before. It joins the confirmed group, not the end of the page.
+    const held = holdOrder(fresh, [], ['sure', 'maybe']);
+    expect(held.map((r) => r.facility.id)).toEqual(['sure', 'new-sure', 'maybe']);
   });
 });
 

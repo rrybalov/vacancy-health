@@ -87,3 +87,44 @@
     margin-top: 5px;
   }
 }
+
+/*
+ * A phone's folded filter box: one row that names what is on, and opens the box when pressed.
+ * "Change" is underlined like any other text you can press.
+ */
+.filters.folded {
+  padding: 0;
+}
+.filters-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-weight: var(--strong);
+  text-align: left;
+}
+.fold-lead {
+  flex: none;
+  color: var(--moss);
+}
+/* A long search wraps onto more lines. Nothing is cut off, so every filter that is on is named (WCAG 1.4.12). */
+.fold-summary {
+  flex: 1;
+  min-width: 0;
+}
+.fold-change {
+  flex: none;
+  color: var(--sky-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The button under the open box that folds it. Outlined, so Call stays the strongest thing on the screen. */
+.show-results {
+  justify-content: center;
+  min-height: 44px;
+}

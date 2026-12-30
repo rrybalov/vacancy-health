@@ -34,44 +34,46 @@ Everything is in `src/`. Each screen is built from small React components, one p
 
 ## Where to change things
 
-| To change                                                                  | Open                                                                                                                                 |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Colors, text sizes, corner rounding, shadows                               | `src/styles/tokens.css`                                                                                                              |
-| The header, the tabs, the dark strip under it                              | `src/app/Header.tsx`, `src/app/StatusStrip.tsx`                                                                                      |
-| Which screens exist and their addresses                                    | `src/app/router.tsx`                                                                                                                 |
-| The board screen as a whole                                                | `src/features/board/BoardPage.tsx`                                                                                                   |
-| The filter box (types, sex, level of care, facilities, Near, More filters) | `src/features/filters/`, starting at `FilterBar.tsx`                                                                                 |
-| Which filters get a removable tag under the box                            | `outOfSight` in `src/lib/filters.ts`, shown by `src/features/board/FilterChips.tsx`                                                  |
-| The options each filter offers, and how matching works                     | `src/lib/filters.ts`                                                                                                                 |
-| The Near filter: address or ZIP search and the distance limit              | `src/features/location/PlaceFilter.tsx`                                                                                              |
-| Sort, and the list or map switch                                           | `src/features/location/SortBar.tsx`                                                                                                  |
-| A facility card                                                            | `src/features/facility/FacilityCard.tsx` and the parts it lists                                                                      |
-| The big totals on a card ("10 male beds")                                  | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`                                                                    |
-| The "who they take" box for a whole facility                               | `src/features/facility/WhoTheyTake.tsx`, content in `src/lib/rules.ts`                                                               |
-| One program's line: name, freshness, Male and Female counts                | `src/features/programs/`, starting at `ProgramLine.tsx`                                                                              |
-| Who one program takes (opens under its name, starts closed)                | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`                                                            |
-| The Requires and Takes wording for each level of care                      | `PLACEMENT` in `src/data/levels.ts`                                                                                                  |
-| Log referral, Log decline, Report a count                                  | `src/features/logging/`, starting at `LogActions.tsx`                                                                                |
-| The reasons offered for a decline                                          | `src/lib/declines.ts`                                                                                                                |
-| The saved message and its Undo                                             | `src/app/Toast.tsx`. What each save says is in `src/features/logging/LogForm.tsx`, and `undoLast()` in the data source takes it back |
-| The Undo that stays on a card after the message has gone                   | `lastSave` in `src/app/useBoardData.ts`, shown by `src/features/logging/LogActions.tsx`                                              |
-| The "Not confirmed, ask the program" line                                  | `NotConfirmed` in `src/ui/Detail.tsx`                                                                                                |
-| The facility page                                                          | `src/features/facility/FacilityPage.tsx` and the parts it lists                                                                      |
-| The map, its pins and its colors                                           | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins)                                                          |
-| Referrals (the whole organization's), and marking how one ended            | `src/features/referrals/`, outcome names in `src/lib/referrals.ts`                                                                   |
-| Search time: what counts as one search, and the 30 minute break            | `src/lib/searchClock.ts`, kept running by `src/app/useSearchClock.ts`                                                                |
-| The tab title of each screen, and where the keyboard lands                 | `src/app/usePageTitle.ts`, `src/app/useRouteFocus.ts`                                                                                |
-| The activity log and its filters                                           | `src/features/activity/`                                                                                                             |
-| The Help text                                                              | `src/features/help/topics.ts`                                                                                                        |
-| Levels of care, their names and update windows                             | `src/data/levels.ts`                                                                                                                 |
-| Fresh, aging and unknown rules                                             | `src/lib/status.ts`                                                                                                                  |
-| The order of results, and the distance limit                               | `src/lib/search.ts`                                                                                                                  |
-| Turning Fair order back on, and the order the board starts in              | `FAIR_ORDER` and `DEFAULT_SORT` in `src/lib/filters.ts`                                                                              |
-| Male and female counts, and what a logged referral does to them            | `src/lib/counts.ts`                                                                                                                  |
-| Address matching                                                           | `src/lib/address.ts`                                                                                                                 |
-| Browser Back and Forward in the preview copy                               | `src/lib/framedHistory.ts`                                                                                                           |
-| Made-up counts                                                             | `src/data/sample.ts`                                                                                                                 |
-| Data shapes and the `BoardSource` interface                                | `src/data/types.ts`                                                                                                                  |
+| To change                                                                  | Open                                                                                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Colors, text sizes, corner rounding, shadows                               | `src/styles/tokens.css`                                                                                                               |
+| The header, the tabs, the dark strip under it                              | `src/app/Header.tsx`, `src/app/StatusStrip.tsx`                                                                                       |
+| Which screens exist and their addresses                                    | `src/app/router.tsx`                                                                                                                  |
+| The board screen as a whole                                                | `src/features/board/BoardPage.tsx`                                                                                                    |
+| The filter box (types, sex, level of care, facilities, Near, More filters) | `src/features/filters/`, starting at `FilterBar.tsx`                                                                                  |
+| Folding the filter box to one row on phones (one switch turns it off)      | `FOLD_FILTERS_ON_PHONES` in `src/lib/filters.ts`. The row is in `FilterBar.tsx`, and `BoardPage.tsx` decides when it is folded        |
+| Cards staying in place when a count changes, and "Update list"             | `src/features/board/useBoardResults.ts` holds the list, `holdOrder()` in `src/lib/search.ts` is the rule, `OrderChanged.tsx` the line |
+| Which filters get a removable tag under the box                            | `outOfSight` in `src/lib/filters.ts`, shown by `src/features/board/FilterChips.tsx`                                                   |
+| The options each filter offers, and how matching works                     | `src/lib/filters.ts`                                                                                                                  |
+| The Near filter: address or ZIP search and the distance limit              | `src/features/location/PlaceFilter.tsx`                                                                                               |
+| Sort, and the list or map switch                                           | `src/features/location/SortBar.tsx`                                                                                                   |
+| A facility card                                                            | `src/features/facility/FacilityCard.tsx` and the parts it lists                                                                       |
+| The big totals on a card ("10 male beds")                                  | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`                                                                     |
+| The "who they take" box for a whole facility                               | `src/features/facility/WhoTheyTake.tsx`, content in `src/lib/rules.ts`                                                                |
+| One program's line: name, freshness, Male and Female counts                | `src/features/programs/`, starting at `ProgramLine.tsx`                                                                               |
+| Who one program takes (opens under its name, starts closed)                | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`                                                             |
+| The Requires and Takes wording for each level of care                      | `PLACEMENT` in `src/data/levels.ts`                                                                                                   |
+| Log referral, Log decline, Report a count                                  | `src/features/logging/`, starting at `LogActions.tsx`                                                                                 |
+| The reasons offered for a decline                                          | `src/lib/declines.ts`                                                                                                                 |
+| The saved message and its Undo                                             | `src/app/Toast.tsx`. What each save says is in `src/features/logging/LogForm.tsx`, and `undoLast()` in the data source takes it back  |
+| The Undo that stays on a card after the message has gone                   | `lastSave` in `src/app/useBoardData.ts`, shown by `src/features/logging/LogActions.tsx`                                               |
+| The "Not confirmed, ask the program" line                                  | `NotConfirmed` in `src/ui/Detail.tsx`                                                                                                 |
+| The facility page                                                          | `src/features/facility/FacilityPage.tsx` and the parts it lists                                                                       |
+| The map, its pins and its colors                                           | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins)                                                           |
+| Referrals (the whole organization's), and marking how one ended            | `src/features/referrals/`, outcome names in `src/lib/referrals.ts`                                                                    |
+| Search time: what counts as one search, and the 30 minute break            | `src/lib/searchClock.ts`, kept running by `src/app/useSearchClock.ts`                                                                 |
+| The tab title of each screen, and where the keyboard lands                 | `src/app/usePageTitle.ts`, `src/app/useRouteFocus.ts`                                                                                 |
+| The activity log and its filters                                           | `src/features/activity/`                                                                                                              |
+| The Help text                                                              | `src/features/help/topics.ts`                                                                                                         |
+| Levels of care, their names and update windows                             | `src/data/levels.ts`                                                                                                                  |
+| Fresh, aging and unknown rules                                             | `src/lib/status.ts`                                                                                                                   |
+| The order of results, and the distance limit                               | `src/lib/search.ts`                                                                                                                   |
+| Turning Fair order back on, and the order the board starts in              | `FAIR_ORDER` and `DEFAULT_SORT` in `src/lib/filters.ts`                                                                               |
+| Male and female counts, and what a logged referral does to them            | `src/lib/counts.ts`                                                                                                                   |
+| Address matching                                                           | `src/lib/address.ts`                                                                                                                  |
+| Browser Back and Forward in the preview copy                               | `src/lib/framedHistory.ts`                                                                                                            |
+| Made-up counts                                                             | `src/data/sample.ts`                                                                                                                  |
+| Data shapes and the `BoardSource` interface                                | `src/data/types.ts`                                                                                                                   |
 
 ## House rules
 
@@ -103,6 +105,8 @@ Ten principles guide every screen. Each has a test, so a new screen can be check
 What follows from them in the code:
 
 - On a phone the facility's total sits right under its name, the filter box is four short rows, and More filters starts closed. A filter that is on but out of sight gets a removable tag; one that shows as a filled-in button doesn't.
+- On a phone the filter box folds to one row once a search is set: "Filters: Detox, Female. Change". It starts open when nothing is set, folds on "Show facilities", and arrives folded when the page opens with a search. With a phone browser's bars showing, that is what puts the first count on the first screen. `FOLD_FILTERS_ON_PHONES = false` turns it off.
+- The list is taken when the search changes (a filter, the sort, the location, the distance, or a fresh page load) and held until it changes again. A save, an Undo, a new count or the clock updates a card where it stands, even when it no longer fits the search. A line under Sort then says "This list is out of date" and offers "Update list". Nothing moves unless the person asks.
 - Call is the only solid button on a card. The log buttons are outlined and quieter.
 - The saved message goes away by itself, so nothing can only be done from it. The card keeps an Undo for the last referral, decline or count until the next save, and "Clear all, new client" can be put back from its message.
 - A fact nobody has confirmed is never left blank and never repeated: the known facts are listed, then one "Not confirmed, ask the program" line names the rest.

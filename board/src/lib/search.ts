@@ -144,3 +144,29 @@ export function search(
     Number(a.possible.length > 0) - Number(b.possible.length > 0);
   return results.sort((a, b) => confirmedFirst(a, b) || by[sort](a, b) || 0);
 }
+
+const isPossible = (r: Result) => r.possible.length > 0;
+
+/**
+ * Puts a fresh search back in the order the list had when the search was last asked for, so a card
+ * never moves while someone is reading it or logging on it. A count can change at any moment: the card
+ * shows the new count where it stands.
+ *
+ * `held` is the facility ids in the order they were shown. `loose` is the same search with Open now
+ * switched off: a held facility that just filled no longer fits Open now, and it is taken from there so
+ * its card stays instead of vanishing. A facility that newly fits goes to the end of its group.
+ * Confirmed matches still come before possible ones.
+ */
+export function holdOrder(fresh: Result[], loose: Result[], held: readonly string[]): Result[] {
+  const byId = (list: Result[]) => new Map(list.map((r) => [r.facility.id, r]));
+  const now = byId(fresh);
+  const before = byId(loose);
+  const kept = held.flatMap((id) => now.get(id) ?? before.get(id) ?? []);
+  const was = new Set(held);
+  const all = [...kept, ...fresh.filter((r) => !was.has(r.facility.id))];
+  return [...all.filter((r) => !isPossible(r)), ...all.filter(isPossible)];
+}
+
+/** True when two lists show the same facilities in the same order. */
+export const sameOrder = (a: Result[], b: Result[]) =>
+  a.length === b.length && a.every((r, i) => r.facility.id === b[i]!.facility.id);

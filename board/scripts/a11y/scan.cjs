@@ -5,6 +5,10 @@ const showPickers = async (page) => {
   if (!(await page.locator('.filter-group .picker > button').count()))
     await page.getByRole('button', { name: /More filters/ }).click();
 };
+// On a phone the filter box is folded to one row when the page opens with a search set.
+const openFilters = async (page) => {
+  if (await page.locator('.filters-fold').count()) await page.locator('.filters-fold').click();
+};
 const base = process.argv[2] || 'http://localhost:4181';
 const onlyVp = process.argv[3];
 const AXE = require.resolve('axe-core/axe.min.js');
@@ -330,7 +334,11 @@ async function spacing(page, vp, name) {
     });
     await run('filtered', async () => {
       await go('/?type=detox&sex=f', 'article');
+      // As a phone shows it on arrival: the filter box folded to one row.
       await check(page, vp, 'board filtered');
+      await spacing(page, vp, 'board filtered');
+      await openFilters(page);
+      await check(page, vp, 'board filtered, filters open');
     });
     await run('more filters', async () => {
       await page.getByRole('button', { name: /More filters/ }).click();
@@ -339,6 +347,7 @@ async function spacing(page, vp, name) {
     });
     await run('level picker', async () => {
       await go(BOARD, 'article');
+      await openFilters(page);
       await showPickers(page);
       await page.locator('.filter-group .picker > button').first().click();
       await check(page, vp, 'level picker');

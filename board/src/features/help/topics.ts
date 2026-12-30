@@ -41,6 +41,14 @@ export const HELP_TOPICS: [string, string][] = [
       ] as [string, string][])
     : []),
   [
+    'Cards stay put',
+    'A card never moves while you are on the board. When a count changes, the card shows the new count where it is, even if it no longer fits your search. A line under Sort then says the list is out of date, and Update list runs the search again. Changing a filter does the same.',
+  ],
+  [
+    'Filters on a phone',
+    'Pick your filters, then press Show facilities. The filter box folds to one row that names what is on, so the results start near the top. Press that row to change the filters. Clear all, new client opens them again.',
+  ],
+  [
     'Near',
     'Enter an address or ZIP code, or use your location. The closest places come first, within 10 miles unless you change the distance. Miles are straight-line. A typed address stays in this browser.',
   ],

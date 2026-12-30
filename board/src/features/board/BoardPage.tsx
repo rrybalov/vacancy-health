@@ -1,9 +1,15 @@
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
 import { usePageTitle } from '../../app/usePageTitle';
-import { chips, type Filters, NO_FILTERS, outOfSight } from '../../lib/filters';
+import {
+  chips,
+  type Filters,
+  FOLD_FILTERS_ON_PHONES,
+  NO_FILTERS,
+  outOfSight,
+} from '../../lib/filters';
 import type { Result } from '../../lib/search';
-import { ONE_COLUMN, useMediaQuery } from '../../lib/useMediaQuery';
+import { ONE_COLUMN, PHONE, useMediaQuery } from '../../lib/useMediaQuery';
 import { useVisitState } from '../../lib/useVisitState';
 import { SkipLink } from '../../ui/SkipLink';
 import { FacilityCard } from '../facility/FacilityCard';
@@ -13,6 +19,7 @@ import { SortBar } from '../location/SortBar';
 import { BoardMap } from '../map/lazy';
 import { EmptyResults } from './EmptyResults';
 import { FilterChips } from './FilterChips';
+import { OrderChanged } from './OrderChanged';
 import { PossibleMatches } from './PossibleMatches';
 import { ResultsSummary } from './ResultsSummary';
 import { useBoardResults } from './useBoardResults';
@@ -25,7 +32,10 @@ export function BoardPage() {
   usePageTitle('Open beds and intake slots');
   const view = useBoardView();
   const { filters, location } = view;
-  const { shown, results, fits, nearest } = useBoardResults(board, now, { ...view, ...location });
+  const { shown, results, fits, nearest, moved, resort } = useBoardResults(board, now, {
+    ...view,
+    ...location,
+  });
   const listed = results.length ? results : nearest;
   // Confirmed matches come first, so the first possible one starts the second group.
   const firstPossible = results.findIndex((r) => r.possible.length > 0);
@@ -40,6 +50,17 @@ export function BoardPage() {
     [filters, board.facilities],
   );
 
+  // On a phone the filter box folds to one row once a search is set, so the first count shows without
+  // scrolling. It starts open when nothing is set yet, and stays how the person left it for the visit.
+  const phone = useMediaQuery(PHONE);
+  const { place, within } = location;
+  const [boxOpen, setBoxOpen] = useVisitState('filter box', () => !on.length && !place);
+  const canFold = FOLD_FILTERS_ON_PHONES && phone;
+  const folded = canFold && !boxOpen;
+  const near =
+    place && (within ? `Within ${within} miles of ${place.label}` : `Near ${place.label}`);
+  const summary = [...on.map((chip) => chip.label), ...(near ? [near] : [])].join(', ');
+
   // One press clears a whole search, so the message that says so can put it back.
   // The offer ends when a filter changes again or the person leaves the board.
   const endOffer = useRef<() => void>(undefined);
@@ -50,10 +71,14 @@ export function BoardPage() {
   };
   const clearAll = () => {
     const before = filters;
+    const wasOpen = boxOpen;
     setFilters(NO_FILTERS);
+    // A new client starts with the filters in front of them.
+    setBoxOpen(true);
     endOffer.current = say('Filters cleared.', {
       undo: () => {
         view.setFilters(before);
+        setBoxOpen(wasOpen);
         say('Filters put back.');
       },
     });
@@ -108,13 +133,24 @@ export function BoardPage() {
         onShowMore={setShowMore}
         // The key starts the filter over when the location changes, which clears what was typed.
         place={<PlaceFilter key={location.place?.label ?? 'none'} location={location} />}
+        fold={
+          canFold
+            ? {
+                folded,
+                onFold: (fold) => setBoxOpen(!fold),
+                summary: summary || 'None set',
+                found: results.length,
+              }
+            : undefined
+        }
       />
 
       <div className="results-bar">
         <div className="results-head">
           <ResultsSummary results={results} />
           <FilterChips
-            hidden={outOfSight(on, showMore)}
+            // The folded row already names every filter, so none needs a chip of its own.
+            hidden={folded ? [] : outOfSight(on, showMore)}
             on={on.length}
             onChange={setFilters}
             onClearAll={clearAll}
@@ -127,6 +163,7 @@ export function BoardPage() {
           view={view.view}
           onView={view.setView}
         />
+        <OrderChanged moved={moved} onResort={resort} />
       </div>
 
       {results.length === 0 && (
