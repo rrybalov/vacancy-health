@@ -5,7 +5,7 @@ import { MAP_FONT } from './baseMap';
 /** Pin colors. They match --mint-700, --unknown and --full in styles/tokens.css, which color the legend. */
 const COLOR = { open: '#0E7356', unknown: '#5F716B', full: '#A8432F' };
 const WORD = { open: 'Open', unknown: 'Unknown', full: 'Full' };
-const SELECTED = '#FF9A5C';
+const SELECTED = '#13302A';
 
 /** What a pin says: the open count when there is one, otherwise a mark for its status. */
 function pinText(result: Result): string {
@@ -129,7 +129,7 @@ export function addPinLayers(map: maplibre.Map, cluster: boolean) {
   });
 }
 
-/** Outlines one pin in apricot, or none. */
+/** Outlines one pin in the darkest green, or none. It matches the outline on the picked card. */
 export function outlinePin(map: maplibre.Map, facilityId: string | null) {
   map.setPaintProperty('pins', 'circle-stroke-color', [
     'case',
@@ -139,34 +139,60 @@ export function outlinePin(map: maplibre.Map, facilityId: string | null) {
   ]);
 }
 
+/** How long the name stays after the pointer leaves a pin, so the pointer can reach it. */
+const TIP_LINGERS_MS = 300;
+
 /**
- * Pointing at a pin shows the facility's name and status. Clicking a pin picks it,
- * and clicking a cluster zooms in until it comes apart.
+ * Pointing at a pin shows the facility's name and status. The name stays while the pointer is on it,
+ * and Escape hides it (WCAG 1.4.13). Clicking a pin picks it, clicking a cluster zooms in until it
+ * comes apart, and clicking an empty spot centers the map there, so nobody has to drag (WCAG 2.5.7).
  */
 export function watchPins(map: maplibre.Map, onPick?: (facilityId: string) => void) {
   const tip = new maplibre.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
+  let hiding = 0;
   const setCursor = (cursor: string) => {
     map.getCanvas().style.cursor = cursor;
+  };
+  const hideTip = () => {
+    clearTimeout(hiding);
+    tip.remove();
+  };
+  const hideOnEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') hideTip();
   };
   const showTip = (e: maplibre.MapLayerMouseEvent) => {
     const pin = e.features?.[0];
     if (pin?.geometry.type !== 'Point') return;
+    clearTimeout(hiding);
     setCursor('pointer');
     tip
       .setLngLat(pin.geometry.coordinates as [number, number])
       .setText(`${pin.properties.name}: ${pin.properties.word}`)
       .addTo(map);
+    const box = tip.getElement();
+    // Mouse events, like the map's own, so they arrive in the same order as its "left the pin".
+    box.onmouseenter = () => clearTimeout(hiding);
+    box.onmouseleave = hideTip;
   };
 
+  document.addEventListener('keydown', hideOnEscape);
+  map.on('remove', () => {
+    clearTimeout(hiding);
+    document.removeEventListener('keydown', hideOnEscape);
+  });
   map.on('mouseenter', 'pins', showTip);
   map.on('mouseleave', 'pins', () => {
     setCursor('');
-    tip.remove();
+    hiding = window.setTimeout(hideTip, TIP_LINGERS_MS);
   });
   map.on('click', 'pins', (e) => {
     showTip(e);
     const id = e.features?.[0]?.properties.id;
     if (id) onPick?.(id);
+  });
+  map.on('click', (e) => {
+    const onSomething = map.queryRenderedFeatures(e.point, { layers: ['pins', 'clusters'] });
+    if (!onSomething.length) map.easeTo({ center: e.lngLat });
   });
 
   map.on('mouseenter', 'clusters', () => setCursor('pointer'));

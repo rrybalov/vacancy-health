@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Sort } from '../../lib/filters';
 import type { Place } from '../../lib/place';
 import { Info } from '../../ui/Info';
@@ -28,23 +28,49 @@ interface Props {
   onView: (view: View) => void;
 }
 
+/**
+ * Setting or clearing a location rebuilds this bar, which would drop the keyboard to the top of the page.
+ * True when a keyboard user just did that, so the new bar takes the keyboard back.
+ */
+let keepKeyboard = false;
+const usingKeyboard = () => document.activeElement?.matches(':focus-visible') ?? false;
+
 /** The row above the results: set a location and distance on the left, sort and list/map on the right. */
 export function PlaceBar({ location, sort, onSort, view, onView }: Props) {
   // What went wrong with the last address or ZIP code, if anything.
   const [note, setNote] = useState('');
   const { place } = location;
 
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (keepKeyboard) bar.current?.querySelector<HTMLElement>('select, #place')?.focus();
+    keepKeyboard = false;
+  }, []);
+  const setZip = (zip: string) => {
+    const found = location.setZip(zip);
+    keepKeyboard = found && usingKeyboard();
+    return found;
+  };
+  const setPlace: BoardLocation['setPlace'] = (next) => {
+    keepKeyboard = usingKeyboard();
+    location.setPlace(next);
+  };
+  const clear = () => {
+    keepKeyboard = usingKeyboard();
+    location.clear();
+  };
+
   return (
-    <div className="placebar">
+    <div className="placebar" ref={bar}>
       {place ? (
         <DistanceLimit
           place={place}
           within={location.within}
           onWithin={location.setWithin}
-          onClear={location.clear}
+          onClear={clear}
         />
       ) : (
-        <AddressSearch onZip={location.setZip} onPlace={location.setPlace} onNote={setNote} />
+        <AddressSearch onZip={setZip} onPlace={setPlace} onNote={setNote} />
       )}
       <p id="place-note" className="place-note" role="status">
         {note}

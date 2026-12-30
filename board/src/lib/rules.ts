@@ -13,40 +13,17 @@ const PAYER: [Payer, string][] = [
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
-export interface Line {
-  label: string | null;
-  text: string;
-}
 export interface Admission {
   levels: string | null;
-  requires: Line[];
   who: string;
-  takes: Line[];
   access: string | null;
   insurance: string | null;
 }
 
-/** One line per different rule. Programs that share a rule share a line, and a rule that covers them all needs no label. */
-function lines(programs: Program[], key: 'takes' | 'requires'): Line[] {
-  const byText = new Map<string, string[]>();
-  for (const p of programs) {
-    const { short, [key]: text } = PLACEMENT[p.level];
-    if (text) byText.set(text, [...(byText.get(text) ?? []), short]);
-  }
-  const covers = (names: string[]) => names.length === programs.length;
-  return [...byText].map(([text, names]) =>
-    covers(names)
-      ? { label: null, text: cap(text) }
-      : {
-          label: cap(
-            names.map((n, i) => (i && !/^(PHP|IOP)$/.test(n) ? n.toLowerCase() : n)).join(' and '),
-          ),
-          text,
-        },
-  );
-}
-
-/** Who a facility takes, spelled out. Anything nobody confirmed is said, not skipped. */
+/**
+ * Who a facility takes as a whole, spelled out. Anything nobody confirmed is said, not skipped.
+ * What each level of care requires is per program, so it is in admissionRules() below.
+ */
 export function admission(f: Facility, programs: Program[]): Admission {
   const sexes = new Set(programs.flatMap((p) => p.sex ?? []));
   const ages = new Set(programs.flatMap((p) => p.ages));
@@ -58,7 +35,6 @@ export function admission(f: Facility, programs: Program[]): Admission {
     .map((l) => l.asam);
   return {
     levels: levels.join(' · ') || null,
-    requires: lines(programs, 'requires'),
     who:
       f.note ??
       [
@@ -75,7 +51,6 @@ export function admission(f: Facility, programs: Program[]): Admission {
             : 'adolescents'
           : 'adults',
       ].join(', '),
-    takes: lines(programs, 'takes'),
     access: f.access,
     insurance: shelter
       ? null
@@ -88,10 +63,14 @@ export function admission(f: Facility, programs: Program[]): Admission {
 
 /** When the public provider directory was read. Programs will confirm their own fields once the back end is live. */
 const LISTED = 'Listed Dec 16, 2026';
+/** Requires and Takes are the standard criteria for the level, not something the program told us. */
+const STANDARD = 'Standard LOCA criteria, ask about their own';
 export interface Rule {
   label: string;
+  /** null means nobody has confirmed it. */
   value: string | null;
-  confirmed: string | null;
+  /** Where a known value comes from. */
+  source: string | null;
 }
 
 const words = <T extends string>(opts: [T, string][], have: string[]) =>
@@ -100,8 +79,15 @@ const words = <T extends string>(opts: [T, string][], have: string[]) =>
     .map(([, l]) => l)
     .join(', ') || null;
 
-/** Every admission field the PRD asks for. null means nobody has confirmed it. */
+/**
+ * Who one program takes: what its level of care requires and is for, then every admission field the PRD asks for.
+ */
 export function admissionRules(f: Facility, p: Program): Rule[] {
+  const { requires, takes } = PLACEMENT[p.level];
+  const standard: Rule[] = [
+    ...(requires ? [{ label: 'Requires', value: cap(requires), source: STANDARD }] : []),
+    { label: 'Takes', value: cap(takes), source: STANDARD },
+  ];
   const type = LEVEL[p.level].type;
   const shelter = type === 'shelter';
   const family = shelter || (p.sex?.length === 1 && p.sex[0] === 'f');
@@ -143,7 +129,10 @@ export function admissionRules(f: Facility, p: Program): Rule[] {
     ['Offense history not accepted', null],
     ['Ask about', p.how],
   ];
-  return rows
-    .filter(([, , show]) => show !== false)
-    .map(([label, value]) => ({ label, value, confirmed: value && LISTED }));
+  return [
+    ...standard,
+    ...rows
+      .filter(([, , show]) => show !== false)
+      .map(([label, value]) => ({ label, value, source: value && LISTED })),
+  ];
 }

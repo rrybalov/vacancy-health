@@ -27,7 +27,9 @@
   --white: #ffffff;
   --stone: #e0eae6;
   --line: #bfcdc8;
-  --switch-off: #71867e;
+  /* The outline of a box you type in, and a switch that is off. At least 3:1 against white and the pale boxes (WCAG 1.4.11). */
+  --edge: #71867e;
+  /* Only for an option that can't be picked. Too faint for anything a person needs to read. */
   --faded: #6b7f78;
   --moss: #4b635c;
   --body: #2a403a;
@@ -49,10 +51,25 @@
   /* Map. The map draws its own pins and roads with the colors in features/map/pins.ts and baseMap.ts. */
   --map-land: #edf2f0;
 
+  /*
+   * Type: four sizes and three weights, and nothing in between.
+   *   --type-page   a page's title
+   *   --type-lead   the answer: a facility's name and its open counts
+   *   --type-sub    a program's name, a section title
+   *   --type-text   everything else
+   * Inside --type-text, importance is said three ways: --strong for a label or a button,
+   * the --moss color for facts that can wait, and plain for the rest.
+   */
+  --type-page: 24px;
+  --type-lead: 20px;
+  --type-sub: 15px;
+  --type-text: 13px;
+  --regular: 400;
+  --strong: 600;
+  --heavy: 700;
+
   /* Shape and size */
   --shadow: 0 0 0 1px rgb(19 48 42 / 5%), 0 1px 2px rgb(19 48 42 / 4%);
-  --text: 14px;
-  --small: 13px;
   --control: 32px;
   --radius: 14px;
 
@@ -60,9 +77,12 @@
 }
 
 @media (max-width: 640px) {
+  /* Nothing on a phone is smaller than 16px, so the steps above it are bigger too. */
   :root {
-    --text: 16px;
-    --small: 16px;
+    --type-page: 26px;
+    --type-lead: 24px;
+    --type-sub: 18px;
+    --type-text: 16px;
     --control: 40px;
   }
 }

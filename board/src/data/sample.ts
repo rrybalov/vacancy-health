@@ -149,16 +149,29 @@ function save(
   });
   return { ...b, availability: { ...b.availability, [programId]: next } };
 }
-const giveBack = (b: Board, r: Referral): Board => {
+/** A referral only moves a count the program itself hasn't replaced since. */
+const sameCount = (b: Board, r: Referral) => {
   const a = b.availability[r.programId];
-  return a && r.tookFrom === a.updatedAt
-    ? save(b, r.programId, shift(a, r.space, 1), 'referral', 'Space returned')
-    : b;
+  return a && r.tookFrom === a.updatedAt ? a : undefined;
 };
-const setReferral = (b: Board, id: string, state: Referral['state']): Board => ({
+const giveBack = (b: Board, r: Referral): Board => {
+  const a = sameCount(b, r);
+  return a ? save(b, r.programId, shift(a, r.space, 1), 'referral', 'Space returned') : b;
+};
+/** Ends a referral that is still waiting. Anything else is left alone. */
+const close = (
+  b: Board,
+  r: Referral,
+  state: Referral['state'],
+  declineReason: Referral['declineReason'] = null,
+): Board => ({
   ...b,
-  referrals: b.referrals.map((r) => (r.id === id ? { ...r, state } : r)),
+  referrals: b.referrals.map((x) =>
+    x.id === r.id ? { ...x, state, declineReason, outcomeAt: Date.now() } : x,
+  ),
 });
+const waiting = (b: Board, id: string | undefined) =>
+  b.referrals.find((r) => r.id === id && r.state === 'logged');
 
 /** Keeps everything in memory, so a refresh starts over. */
 export const sampleSource: BoardSource = {
@@ -188,6 +201,8 @@ export const sampleSource: BoardSource = {
       at: Date.now(),
       by: USER,
       state: 'logged',
+      outcomeAt: null,
+      declineReason: null,
       tookFrom: known ? a.updatedAt : null,
       basis: a?.updatedAt ?? null,
     };
@@ -195,17 +210,53 @@ export const sampleSource: BoardSource = {
   },
   async cancelReferral(id) {
     const b = load();
-    const r = b.referrals.find((x) => x.id === id);
-    return r?.state === 'logged' ? (board = setReferral(giveBack(b, r), id, 'cancelled')) : b;
+    const r = waiting(b, id);
+    return r ? (board = close(giveBack(b, r), r, 'cancelled')) : b;
+  },
+  async markOutcome({ referralId, outcome }) {
+    const b = load();
+    const r = waiting(b, referralId);
+    if (!r) return b;
+    // An admitted client is in the space, so it stays taken. A no-show frees it.
+    return (board = close(outcome === 'admitted' ? b : giveBack(b, r), r, outcome));
+  },
+  async reopenReferral(id) {
+    let b = load();
+    const r = b.referrals.find((x) => x.id === id && x.state !== 'logged');
+    if (!r) return b;
+    let tookFrom = r.tookFrom;
+    // Every outcome but Admitted gave the space back, so take it again if it is still there.
+    const a = r.state === 'admitted' ? undefined : sameCount(b, r);
+    if (a) {
+      const left = spacesLeft(a, r.space) > 0;
+      if (left) b = save(b, r.programId, shift(a, r.space, -1), 'referral', 'Referral reopened');
+      else tookFrom = null;
+    }
+    declines = declines.filter((d) => d.referralId !== id);
+    return (board = {
+      ...b,
+      referrals: b.referrals.map((x) =>
+        x.id === id ? { ...x, state: 'logged', outcomeAt: null, declineReason: null, tookFrom } : x,
+      ),
+    });
   },
   async logDecline({ programId, space, reason, rule, referralId }) {
     let b = load();
+    const r = waiting(b, referralId);
     declines = [
-      { id: `d${++serial}`, programId, at: Date.now(), by: USER, reason, rule },
+      {
+        id: `d${++serial}`,
+        programId,
+        at: Date.now(),
+        by: USER,
+        reason,
+        rule,
+        referralId: r?.id ?? null,
+      },
       ...declines,
     ];
-    const r = b.referrals.find((x) => x.id === referralId && x.state === 'logged');
-    if (r) b = setReferral(reason === 'full' ? b : giveBack(b, r), r.id, 'declined');
+    // A program that is full has no space to give back. Its count goes to zero instead.
+    if (r) b = close(reason === 'full' ? b : giveBack(b, r), r, 'declined', reason);
     if (reason === 'full')
       b = save(
         b,

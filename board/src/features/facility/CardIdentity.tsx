@@ -19,7 +19,12 @@ export function CardIdentity({ result, back }: { result: Result; back: string })
       <p className="where">
         {f.org !== f.name && <span className="org">{f.org} · </span>}
         {f.street ? (
-          <a href={mapsLink(address)} target="_blank" rel="noreferrer">
+          <a
+            href={mapsLink(address)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${address}, map, opens in a new tab`}
+          >
             {address}
           </a>
         ) : (

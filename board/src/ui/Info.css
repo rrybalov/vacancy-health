@@ -1,34 +1,40 @@
 .info {
   position: relative;
   display: inline-flex;
+  flex: none;
   vertical-align: middle;
 }
+/* The button is 24px so it is easy to tap (WCAG 2.5.8). The circle drawn inside it is smaller. */
 .info > button {
-  position: relative;
-  width: 17px;
-  height: 17px;
-  margin: 0 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 2px;
   padding: 0;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+  border: 0;
   background: none;
   color: var(--moss);
+}
+/* The "i" is an icon, so its size is not one of the type sizes. */
+.info > button span {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: var(--heavy);
   line-height: 1;
 }
-/* A larger invisible target, so the small "i" is easy to tap. */
-.info > button::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
+/* Info.tsx sets `left` so the whole panel stays on the screen. */
 .info-panel {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  left: 0;
   z-index: 15;
-  width: min(320px, calc(100vw - 48px));
+  width: min(320px, calc(100vw - 24px));
   padding: 11px 13px;
   border-radius: 10px;
   background: var(--white);
@@ -36,19 +42,21 @@
   box-shadow:
     0 0 0 1px var(--stone),
     0 6px 18px rgb(19 48 42 / 10%);
-  font-size: var(--small);
-  font-weight: 400;
+  font-size: var(--type-text);
+  font-weight: var(--regular);
   line-height: 1.5;
   letter-spacing: 0;
 }
 
 @media (max-width: 640px) {
   .info > button {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+  }
+  .info > button span {
     width: 20px;
     height: 20px;
     font-size: 13px;
-  }
-  .info > button::after {
-    inset: -10px;
   }
 }

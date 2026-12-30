@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useBoard } from '../../app/BoardContext';
+import { usePageTitle } from '../../app/usePageTitle';
 import { plural } from '../../lib/format';
 import { Info } from '../../ui/Info';
+import { PageTitle } from '../../ui/PageTitle';
 import { ResultCount } from '../../ui/ResultCount';
 import { ActivityFilterBar } from './ActivityFilterBar';
 import {
@@ -20,6 +22,7 @@ const PAGE = 100;
 /** Every change to a count, newest first, with filters. Entries can't be edited or deleted. */
 export function ActivityPage() {
   const { board, now } = useBoard();
+  usePageTitle('Activity log');
   const log = useActivityLog();
   const [params, setParams] = useSearchParams();
   const [shown, setShown] = useState(PAGE);
@@ -57,13 +60,16 @@ export function ActivityPage() {
 
   return (
     <>
-      <h1 className="page-title">
-        Activity log{' '}
-        <Info label="About this log">
-          Every change to a count: who made it, when, how, and the old and new value. Entries can’t
-          be edited or deleted.
-        </Info>
-      </h1>
+      <PageTitle
+        info={
+          <Info label="About this log">
+            Every change to a count: who made it, when, how, and the old and new value. Entries
+            can’t be edited or deleted.
+          </Info>
+        }
+      >
+        Activity log
+      </PageTitle>
       <ActivityFilterBar
         filters={filters}
         facilities={board.facilities}

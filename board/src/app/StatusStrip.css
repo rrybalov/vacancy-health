@@ -1,7 +1,6 @@
 .status-strip {
   background: var(--deep);
   color: var(--white);
-  font-size: var(--small);
 }
 .status-strip-row {
   display: flex;
@@ -16,6 +15,7 @@
   align-items: center;
 }
 .board-pulse {
+  padding-block: 3px;
   color: inherit;
   text-decoration: none;
 }
@@ -28,7 +28,7 @@
 }
 .status-strip .sample-notice {
   color: var(--apricot-300);
-  font-weight: 600;
+  font-weight: var(--strong);
 }
 .status-strip .info > button {
   color: inherit;

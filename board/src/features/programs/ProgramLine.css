@@ -15,10 +15,14 @@
   gap: 0 10px;
 }
 .program-name button {
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
   text-align: left;
+}
+.program-name b {
+  font-size: var(--type-sub);
 }
 .program-name button:hover {
   color: var(--mint-700);
@@ -34,12 +38,9 @@
 .loca-code {
   margin-left: 6px;
   color: var(--moss);
-  font-size: var(--small);
-  font-weight: 500;
 }
 .program-extra {
   color: var(--body);
-  font-size: var(--small);
 }
 .program-extra::first-letter {
   text-transform: uppercase;
@@ -64,18 +65,17 @@ li.full .program-name b {
   justify-content: space-between;
   gap: 8px;
   width: 98px;
-  height: 28px;
+  height: 30px;
   padding: 0 11px;
   border-radius: 999px;
   background: var(--open-bg);
   color: var(--mint-900);
-  font-size: var(--small);
-  font-weight: 550;
+  font-weight: var(--strong);
   white-space: nowrap;
 }
 .open-count b {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-lead);
+  font-weight: var(--heavy);
   letter-spacing: -0.01em;
   line-height: 1;
 }
@@ -89,17 +89,17 @@ li.full .program-name b {
   color: var(--full);
 }
 .open-count.none b {
-  font-size: var(--small);
+  font-size: inherit;
+  font-weight: var(--strong);
 }
 .program-open .pill {
   justify-content: center;
-  height: 28px;
+  height: 30px;
   padding: 0 14px;
-  font-size: var(--small);
 }
 .program-open .pill.full {
   width: 201px;
-  font-weight: 700;
+  font-weight: var(--heavy);
 }
 
 /* Wide layout. A card goes by its own width, the facility page by the window's. */
@@ -131,14 +131,9 @@ li.full .program-name b {
 }
 
 @media (max-width: 640px) {
-  .loca-code,
-  .program-open .pill,
-  .open-count.none b {
-    font-size: 16px;
-  }
   .open-count {
     width: 118px;
-    height: 32px;
+    height: 36px;
   }
   .open-count.any,
   .open-count.unsaid,
@@ -146,6 +141,6 @@ li.full .program-name b {
     width: 241px;
   }
   .program-open .pill {
-    height: 32px;
+    height: 36px;
   }
 }

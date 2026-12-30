@@ -11,7 +11,7 @@ import {
   type Filters,
 } from '../src/lib/filters';
 import { openBySex, reported, spacesOf } from '../src/lib/counts';
-import { admission } from '../src/lib/rules';
+import { admission, admissionRules } from '../src/lib/rules';
 import { search } from '../src/lib/search';
 import { freshnessOf, stateOf } from '../src/lib/status';
 
@@ -138,22 +138,45 @@ describe('male and female counts', () => {
 });
 
 describe('who a facility takes', () => {
-  it('labels a rule only when it covers part of the facility', () => {
+  it('says the facility-wide facts and leaves each level’s rules to its program', () => {
     const hospital = admission(facility('h', []), [
       program({ level: '4-WM' }),
       program({ level: '4.0' }),
     ]);
-    expect(hospital.levels).toBe('WM 4 · 4');
-    expect(hospital.takes).toEqual([
-      { label: null, text: 'People who need medical stabilization' },
-    ]);
-    expect(hospital.requires[1]).toEqual({
-      label: 'Hospital rehab',
-      text: 'already through detox, relapsed, and needs medical treatment',
+    expect(hospital).toEqual({
+      levels: 'WM 4 · 4',
+      who: 'Male and female, adults',
+      access: null,
+      insurance: 'Medicaid',
     });
     expect(admission(facility('x', []), [program({ sex: null })]).who).toBe(
       'Sex not confirmed, adults',
     );
+  });
+
+  it('opens each program’s rules with what its level requires and takes', () => {
+    const rehab = admissionRules(facility('h', []), program({ level: '4.0' }));
+    expect(rehab.slice(0, 2)).toEqual([
+      {
+        label: 'Requires',
+        value: 'Already through detox, relapsed, and needs medical treatment',
+        source: 'Standard LOCA criteria, ask about their own',
+      },
+      {
+        label: 'Takes',
+        value: 'People who need medical stabilization',
+        source: 'Standard LOCA criteria, ask about their own',
+      },
+    ]);
+    // A shelter has no placement criteria, so it has no Requires line.
+    const shelter = admissionRules(facility('s', []), program({ level: 'SHELTER' }));
+    expect(shelter.map((r) => r.label).slice(0, 2)).toEqual(['Takes', 'Ages']);
+    // A rule nobody confirmed stays in the list with no value, so the screen can say to ask.
+    expect(rehab.find((r) => r.label === 'Pending charges')).toEqual({
+      label: 'Pending charges',
+      value: null,
+      source: null,
+    });
   });
 });
 
@@ -349,6 +372,78 @@ describe('logging', () => {
         .slice(0, 4)
         .map((c) => c.source),
     ).toEqual(['caseworker', 'referral', 'referral', 'referral']);
+  });
+  it('marks an outcome by hand: admitted keeps the space, the rest give it back, and undo reopens', async () => {
+    const b = await sampleSource.getBoard();
+    const p = b.facilities
+      .flatMap((x) => x.programs)
+      .find((x) => {
+        const a = b.availability[x.id];
+        return (
+          a && a.breakdown.some((g) => g.open > 1) && freshnessOf(x, a, Date.now()) === 'fresh'
+        );
+      })!;
+    const before = b.availability[p.id]!;
+    const space = before.breakdown.find((g) => g.open > 1)!.label;
+    const logged = await sampleSource.logReferral({ programId: p.id, space });
+    const taken = logged.availability[p.id]!;
+    const id = logged.referrals[0]!.id;
+    expect(logged.referrals[0]).toMatchObject({ state: 'logged', outcomeAt: null });
+
+    const admitted = await sampleSource.markOutcome({ referralId: id, outcome: 'admitted' });
+    expect(admitted.referrals[0]).toMatchObject({ state: 'admitted', declineReason: null });
+    expect(admitted.referrals[0]!.outcomeAt).not.toBeNull();
+    expect(admitted.availability[p.id]).toEqual(taken);
+    // Once it has an outcome, only Undo changes it.
+    expect(await sampleSource.cancelReferral(id)).toBe(admitted);
+    expect(await sampleSource.markOutcome({ referralId: id, outcome: 'noshow' })).toBe(admitted);
+
+    const reopened = await sampleSource.reopenReferral(id);
+    expect(reopened.referrals[0]).toMatchObject({ state: 'logged', outcomeAt: null });
+    expect(reopened.availability[p.id]).toEqual(taken);
+
+    const noShow = await sampleSource.markOutcome({ referralId: id, outcome: 'noshow' });
+    expect(noShow.referrals[0]!.state).toBe('noshow');
+    expect(noShow.availability[p.id]).toEqual(before);
+    // Undoing a no-show takes the space again.
+    expect((await sampleSource.reopenReferral(id)).availability[p.id]).toEqual(taken);
+
+    const declined = await sampleSource.logDecline({
+      programId: p.id,
+      space,
+      reason: 'insurance',
+      rule: null,
+      referralId: id,
+    });
+    expect(declined.referrals[0]).toMatchObject({ state: 'declined', declineReason: 'insurance' });
+    expect(declined.availability[p.id]).toEqual(before);
+    const undone = await sampleSource.reopenReferral(id);
+    expect(undone.referrals[0]).toMatchObject({ state: 'logged', declineReason: null });
+    expect(undone.availability[p.id]).toEqual(taken);
+    // Leave the board as it was found.
+    expect((await sampleSource.cancelReferral(id)).availability[p.id]).toEqual(before);
+  });
+  it('does not give a space back to a count the program has replaced', async () => {
+    const b = await sampleSource.getBoard();
+    const p = b.facilities
+      .flatMap((x) => x.programs)
+      .find((x) => {
+        const a = b.availability[x.id];
+        return (
+          a && !a.breakdown.length && (a.open ?? 0) > 1 && freshnessOf(x, a, Date.now()) === 'fresh'
+        );
+      })!;
+    const logged = await sampleSource.logReferral({ programId: p.id, space: null });
+    const id = logged.referrals[0]!.id;
+    const heard = await sampleSource.reportCount({
+      programId: p.id,
+      counts: [{ space: null, open: 5 }],
+      note: '',
+    });
+    expect(heard.availability[p.id]!.open).toBe(5);
+    const noShow = await sampleSource.markOutcome({ referralId: id, outcome: 'noshow' });
+    expect(noShow.availability[p.id]!.open).toBe(5);
+    expect((await sampleSource.reopenReferral(id)).availability[p.id]!.open).toBe(5);
   });
   it('never invents a count for a program that gave none', async () => {
     const b = await sampleSource.getBoard();

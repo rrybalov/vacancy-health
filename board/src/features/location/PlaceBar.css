@@ -6,7 +6,6 @@
   gap: 6px 12px;
 }
 .place-note {
-  font-size: var(--small);
   color: var(--few);
 }
 
@@ -39,11 +38,12 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  font-weight: 600;
+  font-weight: var(--strong);
 }
+/* The same filled look as any other pressed pill. */
 .view-toggle button[aria-pressed='true'] {
-  background: var(--white);
-  box-shadow: 0 1px 2px rgb(19 48 42 / 12%);
+  background: var(--mint-700);
+  color: var(--white);
 }
 
 @media (max-width: 640px) {

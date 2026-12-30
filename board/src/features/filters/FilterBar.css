@@ -24,8 +24,11 @@
   border-top: 1px solid var(--stone);
 }
 
-@media (max-width: 640px) {
-  /* Facility types scroll sideways in one row instead of wrapping into several. */
+@media (min-width: 361px) and (max-width: 640px) {
+  /*
+   * Facility types scroll sideways in one row instead of wrapping into several.
+   * Below 361px, which is also what a zoomed-in screen looks like, they wrap, so nothing needs sideways scrolling (WCAG 1.4.10).
+   */
   .facility-types > div {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -36,7 +39,9 @@
   .facility-types button {
     flex: none;
   }
+}
 
+@media (max-width: 640px) {
   /*
    * A dropdown still opens right under its button, but starts at the left edge of the group
    * instead of the button's own left edge, so it can't run off the screen.

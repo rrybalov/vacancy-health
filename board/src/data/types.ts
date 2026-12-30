@@ -91,6 +91,14 @@ export type Space = string | null;
 
 export type DeclineReason = 'full' | 'client' | 'insurance' | 'unreachable' | 'other';
 
+/**
+ * Where a referral stands. `logged` means no outcome yet.
+ * The rest are marked by hand by the person who logged it, from a fixed list.
+ */
+export type ReferralState = 'logged' | 'admitted' | 'noshow' | 'declined' | 'cancelled';
+/** The outcomes that need no reason. A decline also records why (see logDecline). */
+export type Outcome = 'admitted' | 'noshow';
+
 /** A referral someone made by phone or website. It never holds anything about the client. */
 export interface Referral {
   id: string;
@@ -98,7 +106,11 @@ export interface Referral {
   space: Space;
   at: number;
   by: string;
-  state: 'logged' | 'cancelled' | 'declined';
+  state: ReferralState;
+  /** When the outcome was marked. null while there is none. */
+  outcomeAt: number | null;
+  /** Why the program said no, when it did. */
+  declineReason: DeclineReason | null;
   /** The count this referral took a space from, by its update time. null when there was no known count. */
   tookFrom: number | null;
   /** The program's update time when this was logged; a later update replaces it. */
@@ -112,6 +124,8 @@ export interface Decline {
   by: string;
   reason: DeclineReason;
   rule: string | null;
+  /** The logged referral this decline closed, if there was one. */
+  referralId: string | null;
 }
 
 export interface Board {
@@ -128,7 +142,12 @@ export interface BoardSource {
   /** Every count change, newest first. */
   getActivity(): Promise<Change[]>;
   logReferral(r: { programId: string; space: Space }): Promise<Board>;
+  /** Logged by mistake. Gives the space back. */
   cancelReferral(id: string): Promise<Board>;
+  /** Marks how a referral ended. Admitted keeps the space taken. A no-show gives it back. */
+  markOutcome(o: { referralId: string; outcome: Outcome }): Promise<Board>;
+  /** Takes an outcome, a decline or a cancel back, so the referral is waiting again. */
+  reopenReferral(id: string): Promise<Board>;
   logDecline(d: {
     programId: string;
     space: Space;

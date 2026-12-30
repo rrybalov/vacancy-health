@@ -1,16 +1,19 @@
 /* Contact links that sit in the row with the log buttons. The row itself is .actions in styles/base.css. */
 .actions a {
-  font-weight: 600;
+  font-weight: var(--strong);
 }
 .actions a:not(.call) {
-  padding-inline: 4px;
+  padding: 3px 4px;
 }
 
-/* Smaller than a filter pill. The outline and hover come from .control in styles/base.css. */
+/*
+ * Smaller and lighter than a filter pill, so Call stays the strongest thing in the row.
+ * The outline and hover come from .control in styles/base.css.
+ */
 .log-button {
   min-height: 28px;
   padding: 0 11px;
-  font-size: var(--small);
+  font-weight: var(--regular);
 }
 .log-button[aria-expanded='true'] {
   border-color: var(--mint-700);

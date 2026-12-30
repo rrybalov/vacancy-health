@@ -9,15 +9,14 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--strong);
   color: var(--moss);
 }
 .field select,
 .field input,
 .inline-field select {
-  font-size: var(--text);
-  font-weight: 500;
+  font-size: var(--type-text);
+  font-weight: var(--regular);
   color: var(--deep);
 }
 

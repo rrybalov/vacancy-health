@@ -1,10 +1,9 @@
-.decline-reasons {
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: 8px;
 }
-.decline-reasons legend {
+.choices legend {
   float: left;
   width: 100%;
 }

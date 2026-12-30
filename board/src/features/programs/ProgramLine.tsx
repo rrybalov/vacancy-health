@@ -16,13 +16,14 @@ interface Props {
   sex: Sex | null;
   /** Referrals logged since the program's last update. */
   referred: number;
-  /** Show the admission rules without a click. */
-  startOpen?: boolean;
 }
 
-/** One program inside a facility: its level, how fresh the count is, and what's open. The name opens its admission rules. */
-export function ProgramLine({ facility, row, now, sex, referred, startOpen = false }: Props) {
-  const [open, setOpen] = useState(startOpen);
+/**
+ * One program inside a facility: its level, how fresh the count is, and what's open.
+ * Who the program takes starts closed. Its name opens it.
+ */
+export function ProgramLine({ facility, row, now, sex, referred }: Props) {
+  const [open, setOpen] = useState(false);
   const rulesId = useId();
   const { program, state } = row;
   const level = LEVEL[program.level];
@@ -36,7 +37,7 @@ export function ProgramLine({ facility, row, now, sex, referred, startOpen = fal
             type="button"
             aria-expanded={open}
             aria-controls={rulesId}
-            title="Admission rules"
+            title="Who this program takes"
             onClick={() => setOpen(!open)}
           >
             <b>{level.name}</b>

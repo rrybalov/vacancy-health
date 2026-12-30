@@ -8,3 +8,7 @@
 .log-panel input[type='number'] {
   width: 66px;
 }
+/* The reasons for a decline, under the row that picks the program. */
+.log-row + .choices {
+  margin-top: 8px;
+}

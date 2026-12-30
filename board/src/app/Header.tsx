@@ -15,7 +15,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="wrap site-header-row">
-        <Link to="/" className="brand" aria-label={`${county.name} bed board, home`}>
+        <Link to="/" className="brand" aria-label={`${county.name} NextUp bed board, home`}>
           {county.logo ? (
             <img src={import.meta.env.BASE_URL + county.logo} alt={county.name} height="32" />
           ) : (

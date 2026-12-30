@@ -2,8 +2,3 @@
   display: flex;
   align-items: center;
 }
-/* Opens to the right, since this "i" sits at the left edge of the page. */
-.results-summary .info-panel {
-  right: auto;
-  left: 0;
-}

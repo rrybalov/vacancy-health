@@ -23,7 +23,6 @@
 .map-split .map-box {
   position: sticky;
   top: 10px;
-  order: 2;
 }
 
 @media (max-width: 900px) {
@@ -33,7 +32,6 @@
   }
   .map-split .map-box {
     position: static;
-    order: 0;
   }
   .map-split .map {
     height: 50vh;

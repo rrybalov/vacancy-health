@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { useBoard } from '../../app/BoardContext';
+import { usePageTitle } from '../../app/usePageTitle';
 import { NO_FILTERS } from '../../lib/filters';
 import { referredTo } from '../../lib/referrals';
 import { facilityRows, summarize } from '../../lib/search';
+import { ONE_COLUMN, useMediaQuery } from '../../lib/useMediaQuery';
 import { Info } from '../../ui/Info';
+import { PageTitle } from '../../ui/PageTitle';
 import { ProgramLine } from '../programs/ProgramLine';
 import { BackToBoard } from './BackToBoard';
 import { ContactCard } from './ContactCard';
@@ -16,13 +19,16 @@ import './FacilityPage.css';
 
 /**
  * Everything about one facility.
- * Left column: openings with admission rules, who they take, update history.
- * Right column: contact and logging, then a small map. On a phone, contact comes first.
+ * Left column: openings (each program's admission rules start closed), who the facility takes, update history.
+ * Right column: contact and logging, then a small map.
+ * In one column (tablets and phones), contact comes first and the map last.
  */
 export function FacilityPage() {
   const { id } = useParams();
   const { board, now } = useBoard();
   const facility = board.facilities.find((f) => f.id === id);
+  usePageTitle(facility?.name ?? 'Facility not found');
+  const oneColumn = useMediaQuery(ONE_COLUMN);
   // All of the facility's programs, with no filters applied.
   const result = useMemo(
     () => facility && summarize(facility, facilityRows(board, facility, now, NO_FILTERS), [], null),
@@ -31,9 +37,12 @@ export function FacilityPage() {
 
   if (!facility || !result) {
     return (
-      <p className="empty">
-        This facility isn’t on the board. <Link to="/">Go to the board</Link>
-      </p>
+      <>
+        <PageTitle>Facility not found</PageTitle>
+        <p className="empty">
+          This facility isn’t on the board. <Link to="/">Go to the board</Link>
+        </p>
+      </>
     );
   }
 
@@ -55,16 +64,19 @@ export function FacilityPage() {
 
       <div className="facility-columns">
         <div>
+          {oneColumn && <ContactCard facility={facility} rows={result.rows} />}
           <section>
-            <h2>
-              Openings and admission rules{' '}
+            <div className="section-title">
+              <h2>Openings and admission rules</h2>
               <Info label="Where these rules come from">
-                Select a program to see its admission rules. They come from the public provider
-                directory, with the date it was read. A rule nobody has confirmed says so.
+                Select a program’s name to see who it takes. Requires and Takes are the standard
+                LOCA criteria for its level, so ask the program about its own rules. The rest comes
+                from the public provider directory, with the date it was read. A rule nobody has
+                confirmed says so.
               </Info>
-            </h2>
+            </div>
             <ul className="program-lines">
-              {result.rows.map((row, i) => (
+              {result.rows.map((row) => (
                 <ProgramLine
                   key={row.program.id}
                   facility={facility}
@@ -72,7 +84,6 @@ export function FacilityPage() {
                   now={now}
                   sex={null}
                   referred={referredTo(board.referrals, row)}
-                  startOpen={i === 0}
                 />
               ))}
             </ul>
@@ -81,21 +92,18 @@ export function FacilityPage() {
           <section>
             <h2>Who they take</h2>
             <WhoTheyTake facility={facility} programs={result.rows.map((r) => r.program)} />
-            {facility.kind === 'treatment' && (
-              <p className="where">
-                Requires and Takes come from the standard LOCA criteria for each level. This program
-                may have its own rules, so ask.
-              </p>
-            )}
           </section>
 
           <UpdateHistory facility={facility} />
+          {oneColumn && <FacilityMap result={result} />}
         </div>
 
-        <aside>
-          <ContactCard facility={facility} rows={result.rows} />
-          <FacilityMap result={result} />
-        </aside>
+        {!oneColumn && (
+          <aside>
+            <ContactCard facility={facility} rows={result.rows} />
+            <FacilityMap result={result} />
+          </aside>
+        )}
       </div>
     </div>
   );

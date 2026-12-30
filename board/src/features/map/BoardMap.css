@@ -17,7 +17,6 @@
   align-items: center;
   gap: 3px 6px;
   margin-top: 6px;
-  font-size: var(--small);
   color: var(--body);
 }
 .map-legend i {
@@ -50,10 +49,14 @@
 .maplibregl-popup-content {
   padding: 6px 10px;
   border-radius: 8px;
-  font-weight: 600;
+  font-weight: var(--strong);
   color: var(--deep);
   box-shadow: 0 2px 8px rgb(19 48 42 / 14%);
 }
 .maplibregl-ctrl-attrib {
   font-size: 11px;
+}
+/* The "use Ctrl and scroll to zoom" hint. MapLibre's own gray is too pale behind white words. */
+.maplibregl-cooperative-gesture-screen {
+  background: rgb(19 48 42 / 78%);
 }

@@ -3,21 +3,22 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import { BoardContext } from './BoardContext';
 import { Header } from './Header';
 import { StatusStrip } from './StatusStrip';
+import { SkipLink } from '../ui/SkipLink';
 import { Toast } from './Toast';
 import { useBoardData } from './useBoardData';
+import { useRouteFocus } from './useRouteFocus';
 import { useToast } from './useToast';
 
 /** The shell around every screen: header, status strip, the screen itself, and the toast. */
 export function App() {
-  const { toast, showToast } = useToast();
+  const { toast, showToast, hold, release } = useToast();
+  useRouteFocus();
   const { board, failed, now, act } = useBoardData(showToast);
   const value = useMemo(() => board && { board, now, act }, [board, now, act]);
 
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to the board
-      </a>
+      <SkipLink to="main">Skip to the main content</SkipLink>
       <Header />
       {board && <StatusStrip board={board} now={now} />}
       <main id="main" className="wrap">
@@ -29,7 +30,7 @@ export function App() {
           </BoardContext>
         )}
       </main>
-      <Toast message={toast} />
+      <Toast message={toast} onHold={hold} onRelease={release} />
       <ScrollRestoration />
     </>
   );

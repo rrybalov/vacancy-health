@@ -3,7 +3,7 @@ import { admissionRules } from '../../lib/rules';
 import { Detail } from '../../ui/Detail';
 import './AdmissionRules.css';
 
-/** Every admission rule for one program. A rule nobody has confirmed says so. */
+/** Who one program takes: every admission rule, each with where it comes from. A rule nobody has confirmed says so. */
 export function AdmissionRules({
   facility,
   program,
@@ -19,7 +19,7 @@ export function AdmissionRules({
         <Detail
           key={rule.label}
           label={rule.label}
-          note={rule.confirmed && <small>{rule.confirmed}</small>}
+          note={rule.source && <small>{rule.source}</small>}
         >
           {rule.value}
         </Detail>

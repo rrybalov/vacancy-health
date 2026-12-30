@@ -1,6 +1,9 @@
 import { Suspense, useCallback, useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
+import { usePageTitle } from '../../app/usePageTitle';
 import type { Result } from '../../lib/search';
+import { ONE_COLUMN, useMediaQuery } from '../../lib/useMediaQuery';
+import { SkipLink } from '../../ui/SkipLink';
 import { FacilityCard } from '../facility/FacilityCard';
 import { FilterBar } from '../filters/FilterBar';
 import { PlaceBar } from '../location/PlaceBar';
@@ -15,6 +18,7 @@ import './BoardPage.css';
 /** The main screen: filters, a line that sums up the results, then one card per facility, with an optional map. */
 export function BoardPage() {
   const { board, now } = useBoard();
+  usePageTitle('Open beds and intake slots');
   const view = useBoardView();
   const { filters, location } = view;
   const { shown, results, fits, nearest } = useBoardResults(board, now, { ...view, ...location });
@@ -29,6 +33,20 @@ export function BoardPage() {
       .getElementById(`card-${id}`)
       ?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   }, []);
+
+  // Side by side, the cards are on the left and come first. Stacked, the map is on top and comes first.
+  const mapFirst = useMediaQuery(ONE_COLUMN);
+  const map = view.view === 'map' && (
+    <Suspense
+      fallback={
+        <div className="map">
+          <p className="map-note">Loading the map.</p>
+        </div>
+      }
+    >
+      <BoardMap results={listed} place={location.place} selected={selected} onPick={pick} />
+    </Suspense>
+  );
 
   const card = (result: Result) => (
     <FacilityCard
@@ -45,6 +63,7 @@ export function BoardPage() {
   return (
     <>
       <h1 className="sr">Open beds and intake slots</h1>
+      <SkipLink to="results">Skip the filters, go to the results</SkipLink>
       <FilterBar
         filters={filters}
         facilities={board.facilities}
@@ -77,18 +96,11 @@ export function BoardPage() {
       )}
 
       <div className={view.view === 'map' ? 'map-split' : undefined}>
-        {view.view === 'map' && (
-          <Suspense
-            fallback={
-              <div className="map">
-                <p className="map-note">Loading the map.</p>
-              </div>
-            }
-          >
-            <BoardMap results={listed} place={location.place} selected={selected} onPick={pick} />
-          </Suspense>
-        )}
-        <div className="cards">{listed.map(card)}</div>
+        {mapFirst && map}
+        <div className="cards" id="results">
+          {listed.map(card)}
+        </div>
+        {!mapFirst && map}
       </div>
     </>
   );

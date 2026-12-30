@@ -45,14 +45,16 @@ Everything is in `src/`. Each screen is built from small React components, one p
 | Address or ZIP search, distance limit, sort, list or map switch | `src/features/location/`, starting at `PlaceBar.tsx`                        |
 | A facility card                                                 | `src/features/facility/FacilityCard.tsx` and the parts it lists             |
 | The big totals on a card ("10 male beds")                       | `src/features/facility/Total.tsx`, wording in `src/lib/totals.ts`           |
-| The "LOCA levels, Requires, Takes" box                          | `src/features/facility/WhoTheyTake.tsx`, wording in `src/data/levels.ts`    |
+| The "who they take" box for a whole facility                    | `src/features/facility/WhoTheyTake.tsx`, content in `src/lib/rules.ts`      |
 | One program's line: name, freshness, Male and Female counts     | `src/features/programs/`, starting at `ProgramLine.tsx`                     |
-| The admission rules that open under a program                   | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`   |
+| Who one program takes (opens under its name, starts closed)     | `src/features/programs/AdmissionRules.tsx`, content in `src/lib/rules.ts`   |
+| The Requires and Takes wording for each level of care           | `PLACEMENT` in `src/data/levels.ts`                                         |
 | Log referral, Log decline, Report a count                       | `src/features/logging/`, starting at `LogActions.tsx`                       |
 | The reasons offered for a decline                               | `src/lib/declines.ts`                                                       |
 | The facility page                                               | `src/features/facility/FacilityPage.tsx` and the parts it lists             |
 | The map, its pins and its colors                                | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins) |
-| My referrals                                                    | `src/features/referrals/`                                                   |
+| My referrals, and marking how a referral ended                  | `src/features/referrals/`, outcome names in `src/lib/referrals.ts`          |
+| The tab title of each screen, and where the keyboard lands      | `src/app/usePageTitle.ts`, `src/app/useRouteFocus.ts`                       |
 | The activity log and its filters                                | `src/features/activity/`                                                    |
 | The Help text                                                   | `src/features/help/topics.ts`                                               |
 | Levels of care, their names and update windows                  | `src/data/levels.ts`                                                        |
@@ -72,6 +74,40 @@ Everything is in `src/`. Each screen is built from small React components, one p
 - Colors come from the tokens in `src/styles/tokens.css`. Add a token there instead of typing a color into a component. The map is the one exception: its pin and road colors are in `src/features/map/`.
 - Screens get the board's data with `useBoard()` and save changes with its `act()`.
 - Rules and wording go in `lib/` or `data/`, not inside a component, so they can be tested and changed without touching the screens.
+- Nothing a person types is kept about a client. Outcomes and decline reasons are fixed choices.
+
+## Text sizes
+
+There are four text sizes and three weights, all in `src/styles/tokens.css`. Don't type a `font-size` or a number for `font-weight` into a component.
+
+| Token         | Used for                                          | Computer | Phone |
+| ------------- | ------------------------------------------------- | -------- | ----- |
+| `--type-page` | A page's title                                    | 24px     | 26px  |
+| `--type-lead` | The answer: a facility's name and its open counts | 20px     | 24px  |
+| `--type-sub`  | A program's name, a section title                 | 15px     | 18px  |
+| `--type-text` | Everything else                                   | 13px     | 16px  |
+
+Inside `--type-text`, importance comes from weight and color: `--strong` for a label or a button, the `--moss` color for facts that can wait, plain for the rest. `--heavy` is only for the page title, the facility name, the counts and Full. Nothing on a phone is smaller than 16px.
+
+## Accessibility (WCAG 2.2 AA)
+
+Every screen is checked against WCAG 2.2 level AA. Two scripts in `scripts/a11y/` do the checking against a built copy (`npm run build`, then serve `dist/` on a port):
+
+```sh
+npm install --no-save axe-core playwright
+node scripts/a11y/scan.cjs http://localhost:4181   # axe on 27 screen states at four widths, plus reflow, text spacing, tap size, field outlines
+node scripts/a11y/keys.cjs http://localhost:4181   # every flow with the keyboard only: where focus goes, and that it shows
+```
+
+Rules that keep it passing:
+
+- Anything you can click is at least 24px tall and wide, or has that much room around it. A plain text link gets there with padding (`a:not([class])` in `base.css`).
+- The outline of a box you type in uses `--edge`, not `--line`. `--line` is too faint to be the only thing marking a control.
+- A state is never shown by a pale color alone. Pressed pills are filled, the current tab has a ring, statuses have a word.
+- When a control disappears after it is used (a form closes, a chip is removed, a row changes), put the keyboard somewhere sensible. See `LogActions.tsx`, `FilterChips.tsx` and `ReferralRow.tsx`.
+- When a narrow screen needs a different order, change the order in the component with `useMediaQuery`, not with CSS `order`, so the keyboard follows what is seen.
+- Each screen calls `usePageTitle()` and has one `<h1>` (use `<PageTitle>`). An "i" button sits beside a heading, not inside it.
+- Links that repeat on every card say which facility they are for in their `aria-label`, starting with the words on screen.
 
 **Requires and Takes are the standard ASAM placement guidance for each level, not a program's own rules.** Someone clinical should review the wording in `PLACEMENT` before real use.
 

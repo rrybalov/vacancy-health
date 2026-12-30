@@ -15,14 +15,17 @@ export const HELP_TOPICS: [string, string][] = [
     'Fits your filters, but nobody has confirmed one of them. The row names what to ask.',
   ],
   [
+    'Who they take',
+    'The box on a card is who the facility takes as a whole. Select a program’s name to see who that program takes. It starts closed.',
+  ],
+  [
     'Requires and Takes',
-    'What the standard LOCA criteria say about each level of care. A program may have its own rules, so ask when you call.',
+    'The first two lines under a program’s name. They are what the standard LOCA criteria say about its level of care. A program may have its own rules, so ask when you call.',
   ],
   [
     'Male and female',
     'Bed counts are split by sex. Sex not given means the program reported one total. Outpatient slots go to anyone the program takes.',
   ],
-  ['Admission rules', 'Select a program’s name to see who it takes.'],
   [
     'Fair order',
     'Open first, then unknown or aging, then full. Each group is shuffled for every search.',
@@ -37,8 +40,16 @@ export const HELP_TOPICS: [string, string][] = [
   ],
   ['Log decline', 'Pick why the program said no. Choosing Full sets that space to Full.'],
   [
+    'Referral outcome',
+    'In My referrals, mark what happened: Admitted, No-show or Program declined. Admitted keeps the space taken. The others give it back, and so does Cancel referral. Undo reopens the referral.',
+  ],
+  [
     'Report a count',
     'Heard a number by phone? Enter it. The program’s own next update replaces it.',
+  ],
+  [
+    'Map',
+    'Select a pin to find its card in the list. Select an empty spot to center the map there. Zoom with + and −, or with the arrow, + and − keys when the map has the keyboard.',
   ],
   [
     'Client information',

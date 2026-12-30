@@ -16,9 +16,8 @@
   text-decoration: none;
 }
 .county {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: var(--type-sub);
+  font-weight: var(--heavy);
 }
 .brand img {
   display: block;
@@ -36,7 +35,7 @@ nav a {
   min-height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  font-weight: 600;
+  font-weight: var(--strong);
   text-decoration: none;
   color: var(--body);
 }
@@ -44,9 +43,11 @@ nav a:hover {
   background: var(--mint-50);
   color: var(--mint-900);
 }
+/* The ring says "you are here" for anyone who can't see the pale green. */
 nav a.active {
   background: var(--mint-100);
   color: var(--mint-900);
+  box-shadow: inset 0 0 0 1.5px var(--mint-700);
 }
 
 @media (max-width: 640px) {

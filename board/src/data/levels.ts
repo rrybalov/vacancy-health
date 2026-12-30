@@ -162,77 +162,61 @@ export const levelOrder = (code: LevelCode) => list.findIndex((l) => l.code === 
  * uses, not any one program's rules. A program's own rules replace it once providers can enter them.
  * Sources: PA DDAP's ASAM and withdrawal management guidance, LA County's ASAM dimension chart, 42 CFR 8.12(e) for methadone.
  */
-export const PLACEMENT: Record<
-  LevelCode,
-  { short: string; takes: string; requires: string | null }
-> = {
+export const PLACEMENT: Record<LevelCode, { takes: string; requires: string | null }> = {
   '4-WM': {
-    short: 'Hospital detox',
     takes: 'people who need medical stabilization',
     requires: 'severe, unstable withdrawal',
   },
   '3.7-WM': {
-    short: 'Detox',
     takes: 'people who need 24-hour nursing to get through withdrawal',
     requires: 'severe withdrawal that doesn’t need a hospital',
   },
   '1-WM': {
-    short: 'Outpatient detox',
     takes: 'people who can detox at home with check-ins',
     requires: 'mild withdrawal',
   },
   '4.0': {
-    short: 'Hospital rehab',
     takes: 'people who need medical stabilization',
     requires: 'already through detox, relapsed, and needs medical treatment',
   },
   '3.7': {
-    short: 'Monitored rehab',
     takes: 'people who need 24-hour nursing during rehab',
     requires: 'a medical or mental health need that calls for monitoring',
   },
   '3.5': {
-    short: 'Rehab',
     takes: 'people who need 24-hour structure to stay sober',
     requires: 'through detox or low withdrawal risk, medically stable',
   },
   '3.1': {
-    short: 'Halfway house',
     takes: 'people who need staffed, sober housing during treatment',
     requires: 'past withdrawal and medically stable',
   },
   '2.5': {
-    short: 'PHP',
     takes: 'people who live at home and need 20 or more hours a week',
     requires: 'medically stable, no 24-hour care needed',
   },
   '2.1': {
-    short: 'IOP',
     takes: 'people who live at home and need 9 to 19 hours a week',
     requires: 'medically stable, no 24-hour care needed',
   },
   '1.0': {
-    short: 'Outpatient',
     takes: 'people who need under 9 hours a week',
     requires: 'no serious withdrawal risk',
   },
   OTP: {
-    short: 'Methadone',
     takes: 'people who need methadone, with visits up to daily',
     requires: 'moderate to severe opioid use disorder',
   },
   OBOT: {
-    short: 'Medication',
     takes: 'people who want buprenorphine or naltrexone',
     requires: 'opioid or alcohol use disorder',
   },
   RH: {
-    short: 'Recovery housing',
     takes: 'people in recovery who need sober housing',
     requires: 'each house sets its own rules, so ask',
   },
-  SHELTER: { short: 'Shelter', takes: 'people with nowhere safe to sleep', requires: null },
-  ASSESS: { short: 'Assessment', takes: 'people who need a LOCA', requires: null },
+  SHELTER: { takes: 'people with nowhere safe to sleep', requires: null },
+  ASSESS: { takes: 'people who need a LOCA', requires: null },
 };
 
 export const BED_TYPES: { value: BedType; label: string }[] = [

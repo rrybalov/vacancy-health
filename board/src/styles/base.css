@@ -18,13 +18,14 @@ body {
   background: var(--mist);
   color: var(--deep);
   font:
-    400 var(--text)/1.45 'Manrope Variable',
+    var(--regular) var(--type-text)/1.45 'Manrope Variable',
     system-ui,
     sans-serif;
   overflow-x: clip;
 }
 h1,
 h2,
+h3,
 p,
 ul,
 ol,
@@ -56,18 +57,36 @@ a {
   color: var(--sky-700);
   text-underline-offset: 3px;
 }
+/*
+ * A plain text link is at least 24px tall to tap (WCAG 2.5.8).
+ * Padding on a link inside a sentence doesn't move the lines around it.
+ */
+a:not([class]) {
+  padding-block: 3px;
+}
 a:hover {
   color: var(--sky-900);
 }
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  line-height: 1.25;
+}
 b {
-  font-weight: 650;
+  font-weight: var(--strong);
 }
+/* Small print is quieter by color, not by size. */
 small {
-  font-size: var(--small);
-}
-dt {
   color: var(--moss);
+  font-size: inherit;
 }
+/* A label and its value: the label is strong, the value is plain. */
+dt {
+  color: var(--body);
+  font-weight: var(--strong);
+}
+dt,
 dd {
   overflow-wrap: anywhere;
 }
@@ -77,6 +96,10 @@ dd.unknown {
 :focus-visible {
   outline: 2px solid var(--sky-700);
   outline-offset: 2px;
+}
+/* A heading or list that the keyboard is sent to after a change. It isn't a control, so it gets no ring. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* Page frame */
@@ -90,14 +113,13 @@ main {
 .page-title {
   display: flex;
   align-items: center;
+  gap: 4px;
   margin-bottom: 8px;
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
 }
-.page-title .info-panel {
-  right: auto;
-  left: 0;
+.page-title h1 {
+  font-size: var(--type-page);
+  font-weight: var(--heavy);
+  letter-spacing: -0.02em;
 }
 .empty {
   padding: 16px 0;
@@ -134,7 +156,7 @@ main {
   background: none;
   padding: 4px;
   color: var(--sky-700);
-  font-weight: 600;
+  font-weight: var(--strong);
   text-decoration: none;
 }
 .link:hover {
@@ -150,7 +172,7 @@ main {
   border-radius: 999px;
   background: var(--mint-700);
   color: var(--white);
-  font-weight: 650;
+  font-weight: var(--strong);
   text-align: center;
   text-decoration: none;
 }
@@ -170,7 +192,7 @@ main {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--white);
-  font-weight: 550;
+  font-weight: var(--strong);
 }
 .control:hover,
 .pill-choice button:hover,
@@ -197,12 +219,11 @@ main {
 legend {
   padding: 0;
   margin-bottom: 4px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-weight: var(--strong);
   color: var(--moss);
 }
 legend span {
-  font-weight: 450;
+  font-weight: var(--regular);
 }
 input[type='search'],
 input[type='text'],
@@ -211,9 +232,13 @@ input[type='date'],
 select {
   height: var(--control);
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 9px;
   background: var(--white);
+}
+::placeholder {
+  color: var(--moss);
+  opacity: 1;
 }
 input[type='checkbox']:not([role]) {
   flex: none;
@@ -235,8 +260,8 @@ input[type='checkbox']:not([role]) {
   border-radius: 7px;
   background: var(--unknown-bg);
   color: var(--body);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-text);
+  font-weight: var(--strong);
   line-height: 1.4;
 }
 .tag.maybe {
@@ -249,15 +274,15 @@ input[type='checkbox']:not([role]) {
 }
 .where {
   color: var(--moss);
-  font-size: var(--small);
 }
+/* Quiet, but still underlined so it reads as a link. Less padding on top, so it stays clear of the name above it. */
 .where a {
+  padding-block: 2px 4px;
   color: inherit;
-  text-decoration: none;
+  text-decoration-thickness: 1px;
 }
 .where a:hover {
   color: var(--sky-700);
-  text-decoration: underline;
 }
 .where b {
   color: var(--body);
@@ -295,7 +320,9 @@ input[type='checkbox']:not([role]) {
   padding-block: 7px;
 }
 .table-row > a {
+  padding-block: 1px;
   color: var(--deep);
+  font-size: var(--type-sub);
   text-decoration: none;
 }
 .table-row > a:hover {
@@ -310,10 +337,6 @@ input[type='checkbox']:not([role]) {
   }
   main {
     padding-top: 10px;
-  }
-  .tag,
-  legend {
-    font-size: 16px;
   }
   .filters {
     padding: 12px 14px;

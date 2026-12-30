@@ -20,7 +20,7 @@ export function ContactCard({ facility: f, rows }: { facility: Facility; rows: R
       )}
       {f.website && (
         <a href={website(f.website)} target="_blank" rel="noreferrer">
-          Open the website
+          Open the website <span className="sr">in a new tab</span>
         </a>
       )}
       <LogActions name={f.name} rows={rows} sex={null} />
@@ -34,7 +34,7 @@ export function ContactCard({ facility: f, rows }: { facility: Facility; rows: R
         <Detail label="Address">
           {f.street ? (
             <a href={mapsLink(address)} target="_blank" rel="noreferrer">
-              {address}
+              {address} <span className="sr">(map, opens in a new tab)</span>
             </a>
           ) : (
             'Not listed'

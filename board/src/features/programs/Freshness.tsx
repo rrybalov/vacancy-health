@@ -27,8 +27,7 @@ export function Freshness({ row, now }: { row: Row; now: number }) {
     <button
       type="button"
       className={`freshness ${state.freshness}`}
-      title={exactTime(a.updatedAt)}
-      aria-label={`Updated ${exactTime(a.updatedAt)}, ${SOURCE_LABEL[a.source]}`}
+      title={exact ? 'Show how long ago' : `Show the exact time (${exactTime(a.updatedAt)})`}
       onClick={() => setExact(!exact)}
     >
       {describe(a, state.freshness, now, exact)}

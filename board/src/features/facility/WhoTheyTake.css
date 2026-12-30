@@ -3,24 +3,13 @@
   align-content: start;
   gap: 4px;
   color: var(--moss);
-  font-size: 12.5px;
   line-height: 1.4;
 }
 .who-they-take dt {
   display: inline;
-  color: var(--body);
-  font-weight: 650;
 }
 .who-they-take dd {
   display: inline;
-}
-/* Each level's rule starts on its own line. */
-.who-they-take dd span + span {
-  display: block;
-}
-.who-they-take em {
-  font-style: normal;
-  font-weight: 600;
 }
 
 /* On a card: a pale box that stays out of the way of the counts. */
@@ -29,23 +18,4 @@
   padding: 9px 12px 10px;
   border-radius: 10px;
   background: var(--mist);
-}
-
-/* On the facility page: two columns, with one-line facts running the full width. */
-.facility .who-they-take {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 28px;
-  margin: 0 0 6px;
-}
-.facility .who-they-take .wide {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 640px) {
-  .who-they-take {
-    font-size: 15px;
-  }
-  .facility .who-they-take {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

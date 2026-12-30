@@ -19,8 +19,8 @@ export function ResultsSummary({ results }: { results: Result[] }) {
       <Info label="What the statuses mean">
         Open: the program said it has room. Full: it said it doesn’t. Unknown: no update in twice
         its usual window, so call to check. Aging: an update is due. Possible match: nobody has
-        confirmed one of the things you filtered on. Requires and Takes: the standard LOCA criteria
-        for each level, so ask the program about its own rules. More in Help.
+        confirmed one of the things you filtered on. Select a program’s name to see who it takes.
+        More in Help.
       </Info>
     </div>
   );

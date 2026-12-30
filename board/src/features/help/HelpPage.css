@@ -15,10 +15,6 @@
 .help div + div {
   border-top: 1px solid var(--stone);
 }
-.help dt {
-  color: var(--deep);
-  font-weight: 650;
-}
 
 @media (max-width: 640px) {
   .help div {

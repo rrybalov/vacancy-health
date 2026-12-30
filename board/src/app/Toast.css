@@ -10,11 +10,15 @@
   border-radius: 12px;
   background: var(--deep);
   color: var(--white);
-  font-weight: 550;
+  font-weight: var(--strong);
 }
 .toast a {
   margin-left: 8px;
+  padding-block: 3px;
   color: var(--mint-200);
+}
+.toast :focus-visible {
+  outline-color: var(--white);
 }
 
 @media (max-width: 640px) {

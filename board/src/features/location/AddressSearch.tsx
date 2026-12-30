@@ -19,6 +19,12 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
   const [open, setOpen] = useState(false);
   // Which suggestion the arrow keys are on. -1 is none.
   const [active, setActive] = useState(-1);
+  // What was typed found nothing. Screen readers hear the box is invalid, and why from the note under it.
+  const [invalid, setInvalid] = useState(false);
+  const problem = (text: string) => {
+    setInvalid(true);
+    onNote(text);
+  };
   const listId = useId();
 
   const loadFailed = useCallback(
@@ -33,14 +39,14 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
     e.preventDefault();
     const value = text.trim();
     if (/^\d{5}$/.test(value)) {
-      if (!onZip(value)) onNote('That ZIP code isn’t in Pennsylvania.');
+      if (!onZip(value)) problem('That ZIP code isn’t in Pennsylvania.');
       return;
     }
     const pick = matches[Math.max(active, 0)] ?? (await bestMatch(value));
     if (pick) onPlace(pick);
     else if (value)
-      onNote('No match in or near Allegheny County. Check the street name, or use a ZIP code.');
-    else onNote('Enter an address or ZIP code.');
+      problem('No match in or near Allegheny County. Check the street name, or use a ZIP code.');
+    else problem('Enter an address or ZIP code.');
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -78,6 +84,7 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-describedby="place-note"
+          aria-invalid={invalid || undefined}
           aria-activedescendant={showing && active >= 0 ? `${listId}-${active}` : undefined}
           onFocus={() => {
             load();
@@ -86,6 +93,7 @@ export function AddressSearch({ onZip, onPlace, onNote }: Props) {
           onKeyDown={onKeyDown}
           onChange={(e) => {
             setText(e.target.value);
+            setInvalid(false);
             onNote('');
             setOpen(true);
           }}

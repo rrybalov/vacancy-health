@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { Sex } from '../../data/types';
 import type { Row } from '../../lib/search';
 import { LogForm, type LogMode } from './LogForm';
@@ -23,6 +23,12 @@ interface Props {
 /** Contact links and the three log buttons in one row. Pressing a button opens its small form underneath. */
 export function LogActions({ name, rows, sex, children }: Props) {
   const [mode, setMode] = useState<LogMode | null>(null);
+  // When a form closes, the keyboard goes back to the button that opened it.
+  const buttons = useRef<Partial<Record<LogMode, HTMLButtonElement | null>>>({});
+  const close = () => {
+    if (mode) buttons.current[mode]?.focus();
+    setMode(null);
+  };
   return (
     <>
       <div className="actions">
@@ -30,6 +36,9 @@ export function LogActions({ name, rows, sex, children }: Props) {
         {MODES.map(([value, label]) => (
           <button
             key={value}
+            ref={(button) => {
+              buttons.current[value] = button;
+            }}
             type="button"
             className="log-button"
             aria-expanded={mode === value}
@@ -40,9 +49,7 @@ export function LogActions({ name, rows, sex, children }: Props) {
           </button>
         ))}
       </div>
-      {mode && (
-        <LogForm mode={mode} name={name} rows={rows} sex={sex} onDone={() => setMode(null)} />
-      )}
+      {mode && <LogForm mode={mode} name={name} rows={rows} sex={sex} onDone={close} />}
     </>
   );
 }
