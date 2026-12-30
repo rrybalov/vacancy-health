@@ -45,7 +45,7 @@ export function App() {
         <div className="wrap top-row">
           <Link to="/" className="brand" aria-label={`${county.name} bed board, home`}>
             {county.logo
-              ? <img src={import.meta.env.BASE_URL + county.logo} alt={county.name} height="44" />
+              ? <img src={import.meta.env.BASE_URL + county.logo} alt={county.name} height="32" />
               : <span className="county">{county.name}</span>}
             <Logo />
           </Link>

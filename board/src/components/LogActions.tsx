@@ -52,9 +52,9 @@ export function LogActions({ name, rows, sex }: { name: string; rows: Row[]; sex
 
   return (
     <>
-      <span className="actions">
-        {MODES.map(([m, label]) => <button key={m} type="button" className="link" aria-expanded={mode === m} aria-label={`${label}, ${name}`} onClick={() => setMode(mode === m ? null : m)}>{label}</button>)}
-      </span>
+      <div className="actions">
+        {MODES.map(([m, label]) => <button key={m} type="button" className="act" aria-expanded={mode === m} aria-label={`${label}, ${name}`} onClick={() => setMode(mode === m ? null : m)}>{label}</button>)}
+      </div>
       {mode && (
         <div className="log">
           <div className="log-row">

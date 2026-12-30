@@ -18,7 +18,7 @@ export function Freshness({ row, now }: { row: Row; now: number }) {
     <button type="button" className={`fresh ${state.freshness}`} title={exactTime(a.updatedAt)} aria-label={`Updated ${exactTime(a.updatedAt)}, ${SOURCE_LABEL[a.source]}`} onClick={() => setExact(!exact)}>
       {a.source === 'caseworker'
         ? <>{lead}{state.freshness === 'expired' ? when : <>{lead ? 'reported' : 'Reported'} by a {a.by.replace(/^C/, 'c')}, {exact || now - a.updatedAt > 43_200_000 ? when : clock(a.updatedAt)}</>}</>
-        : <>{lead || <span className="updated">Updated </span>}{when} · {SOURCE_LABEL[a.source]}</>}
+        : <>{lead || 'Updated '}{when} · {SOURCE_LABEL[a.source]}</>}
     </button>
   );
 }
@@ -55,15 +55,15 @@ export function ProgramLine({ facility, row, now, sex, referred, startOpen = fal
       <div className="line">
         <span className="p-name">
           <button type="button" aria-expanded={open} aria-controls={id} title="Admission rules" onClick={() => setOpen(!open)}>
-            {level.name}{level.asam && <span className="code">{level.asam}</span>}
+            <b>{level.name}</b>{level.asam && <span className="code">{level.asam}</span>}
             <svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
+          {extra.length > 0 && <span className={`extra${state.freshness === 'expired' ? ' old' : ''}`}>{extra.join(' · ')}</span>}
         </span>
+        <Freshness row={row} now={now} />
         <span className="p-count">
           {state.open ? <><b className="num">{state.open}</b> open{program.capacity ? ` of ${program.capacity}` : ''}</> : <StatusPill status={state.status} />}
         </span>
-        <span className={`p-extra${state.freshness === 'expired' ? ' old' : ''}`}>{extra.join(' · ')}</span>
-        <Freshness row={row} now={now} />
       </div>
       {open && <Rules facility={facility} row={row} id={id} />}
     </li>

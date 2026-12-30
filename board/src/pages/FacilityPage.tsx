@@ -37,8 +37,9 @@ export function FacilityPage() {
       <Link className="back" to={{ pathname: '/', search: back ? `?${back}` : '' }}>Back to the board</Link>
       <header>
         <div>
-          <h1>{f.name}{' '}{f.outOfCounty && <span className="tag">Out of county</span>}</h1>
+          <h1>{f.name}</h1>
           {f.org !== f.name && <p className="org">{f.org}</p>}
+          {f.outOfCounty && <p className="tags"><span className="tag">Out of county</span></p>}
         </div>
         <Total result={result} />
       </header>
@@ -48,7 +49,7 @@ export function FacilityPage() {
           <section>
             <h2>Openings and admission rules <Info label="Where these rules come from">Select a program to see its admission rules. They come from the public provider directory, with the date it was read. A rule nobody has confirmed says so.</Info></h2>
             <ul className="lines">{result.rows.map((r, i) => <ProgramLine key={r.program.id} facility={f} row={r} now={now} sex={null} referred={referredTo(board.referrals, r)} startOpen={i === 0} />)}</ul>
-            <div className="foot"><LogActions name={f.name} rows={result.rows} sex={null} /></div>
+            <LogActions name={f.name} rows={result.rows} sex={null} />
           </section>
 
           <section>

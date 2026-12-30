@@ -56,7 +56,7 @@ export function BoardPage() {
 
   // When a search comes up empty, offer the closest places nobody has heard from lately: they may have room.
   const nearest = useMemo(
-    () => (results.length ? [] : search(board, { ...NO_FILTERS, type: shown.type, sex: shown.sex, levels: shown.levels, outside: shown.outside }, place ? 'distance' : 'fair', place, seed, now).filter((r) => r.status === 'unknown').slice(0, 5)),
+    () => (results.length ? [] : search(board, { ...NO_FILTERS, types: shown.types, sex: shown.sex, levels: shown.levels, outside: shown.outside }, place ? 'distance' : 'fair', place, seed, now).filter((r) => r.status === 'unknown').slice(0, 5)),
     [results.length, board, shown, place, seed, now],
   );
   const loosen = [within && 'Widen the distance', shown.openNow && 'Turn off Open now'].filter(Boolean).join(' or ').replace(/ or T/, ' or t') || 'Remove a filter above';
@@ -119,7 +119,6 @@ export function BoardPage() {
           </Suspense>
         )}
         <div className="cards">
-          {(results.length > 0 || nearest.length > 0) && <div className="columns-head" aria-hidden="true"><span>Facility</span><span>Open</span><span className="cols"><i>Program</i><i>Space</i><i>Details</i><i>Updated</i></span><span>Contact</span></div>}
           {(results.length ? results : nearest).map(card)}</div>
       </div>
     </>

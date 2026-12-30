@@ -8,7 +8,8 @@ export type PayerChoice = Exclude<Payer, 'selfpay'>;
 export type Sort = 'fair' | 'distance' | 'open' | 'recent';
 
 export interface Filters {
-  type: BedType | null;
+  /** Any of these. A client can qualify for more than one, such as residential and shelter. */
+  types: BedType[];
   sex: Sex | null;
   levels: LevelCode[];
   facilities: string[];
@@ -24,7 +25,7 @@ export interface Filters {
 }
 
 export const NO_FILTERS: Filters = {
-  type: null, sex: null, levels: [], facilities: [], openNow: false, age: null, payer: null, pops: [], moud: null,
+  types: [], sex: null, levels: [], facilities: [], openNow: false, age: null, payer: null, pops: [], moud: null,
   language: null, transport: false, justice: [], outside: 'beds',
 };
 
@@ -49,7 +50,7 @@ export function matchProgram(f: Facility, p: Program, q: Filters): Match {
   if (f.outOfCounty && !q.facilities.includes(f.id)) {
     if (q.outside === 'hide' || (q.outside === 'beds' && level.type !== 'residential' && level.type !== 'detox')) return NO;
   }
-  if (q.type && level.type !== q.type) return NO;
+  if (q.types.length && !q.types.includes(level.type)) return NO;
   if (q.levels.length && !q.levels.includes(p.level)) return NO;
   const unknown: string[] = [];
 
@@ -97,7 +98,7 @@ const values = <T extends string>(opts: [T, string][]) => opts.map(([v]) => v);
 
 export function readFilters(s: URLSearchParams): Filters {
   return {
-    type: oneOf(s.get('type'), BED_TYPES.map((t) => t.value)),
+    types: many(s.get('type'), BED_TYPES.map((t) => t.value)),
     sex: oneOf(s.get('sex'), values(OPTIONS.sex)),
     levels: many(s.get('level'), LEVELS.map((l) => l.code)),
     facilities: s.get('facility')?.split(',').filter(Boolean) ?? [],
@@ -116,7 +117,7 @@ export function readFilters(s: URLSearchParams): Filters {
 export function writeFilters(s: URLSearchParams, q: Filters): URLSearchParams {
   const out = new URLSearchParams(s);
   const put = (k: string, v: string | null | false) => (v ? out.set(k, v) : out.delete(k));
-  put('type', q.type); put('sex', q.sex); put('level', q.levels.join(',')); put('facility', q.facilities.join(','));
+  put('type', q.types.join(',')); put('sex', q.sex); put('level', q.levels.join(',')); put('facility', q.facilities.join(','));
   put('open', q.openNow && '1'); put('age', q.age); put('pay', q.payer); put('pop', q.pops.join(','));
   put('moud', q.moud); put('lang', q.language); put('transport', q.transport && '1');
   put('justice', q.justice.join(',')); put('outside', q.outside !== 'beds' && q.outside);
@@ -129,7 +130,7 @@ export function chips(q: Filters, facilityName: (id: string) => string): Chip[] 
   const out: Chip[] = [];
   const add = (key: string, label: string, change: Partial<Filters>) => out.push({ key, label, without: { ...q, ...change } });
   const label = <T extends string>(opts: [T, string][], v: T) => opts.find(([x]) => x === v)?.[1] ?? v;
-  if (q.type) add('type', BED_TYPES.find((t) => t.value === q.type)!.label, { type: null });
+  for (const v of q.types) add(`type-${v}`, BED_TYPES.find((t) => t.value === v)!.label, { types: q.types.filter((x) => x !== v) });
   if (q.sex) add('sex', label(OPTIONS.sex, q.sex), { sex: null });
   for (const l of q.levels) add(l, [LEVEL[l].asam, LEVEL[l].name].filter(Boolean).join(' '), { levels: q.levels.filter((x) => x !== l) });
   for (const f of q.facilities) add(f, facilityName(f), { facilities: q.facilities.filter((x) => x !== f) });

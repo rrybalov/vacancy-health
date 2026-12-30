@@ -35,7 +35,7 @@ export function ActivityPage() {
   return (
     <>
       <h1 className="title">Activity log <Info label="About this log">Every change to a count: who made it, when, how, and the old and new value. Entries can’t be edited or deleted.</Info></h1>
-      <div className="more">
+      <div className="filters">
         <div className="picks">
           {pick('facility', 'Facility', board.facilities.map((f): [string, string] => [f.id, f.name]).sort((a, b) => a[1].localeCompare(b[1])))}
           {pick('level', 'Program', LEVELS.map((l) => [l.code, l.name]))}

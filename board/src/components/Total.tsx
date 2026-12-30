@@ -6,12 +6,18 @@ import { StatusPill } from './StatusPill';
 export function Total({ result }: { result: Result }) {
   const { beds, intakes, status, openWithoutCount } = result;
   const main = beds || intakes;
-  if (!main) return <div className="total"><StatusPill status={status} />{status === 'open' && <small>no count</small>}</div>;
+  const words = { open: 'Has openings, no count given', unknown: 'No recent update, call to check', full: 'No open spaces' };
   return (
     <div className="total">
-      <span className="lead"><b className="num">{main}</b> {units(main, beds ? 'bed' : 'intake')} open</span>
-      {beds > 0 && intakes > 0 && <small>{intakes} {units(intakes, 'intake')} open</small>}
-      {openWithoutCount && <small title="Some programs said they have openings but gave no number">+ uncounted</small>}
+      {main === 0 && <p>{words[status]}</p>}
+      {main > 0 && (
+        <p className="num">
+          <b>{main}</b> open {units(main, beds ? 'bed' : 'intake')}
+          {beds > 0 && intakes > 0 && <small>+ {intakes} {units(intakes, 'intake')}</small>}
+          {openWithoutCount && <small>+ others open, no count given</small>}
+        </p>
+      )}
+      <StatusPill status={status} />
     </div>
   );
 }

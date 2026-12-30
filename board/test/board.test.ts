@@ -55,9 +55,19 @@ describe('matching', () => {
     expect(matchProgram(f, program({ sex: ['m'] }), q({ pops: ['pregnant'] })).verdict).toBe('no');
   });
   it('round-trips through the page address and ignores junk', () => {
-    const filters = q({ type: 'detox', sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], outside: 'hide' });
+    const filters = q({ types: ['detox', 'shelter'], sex: 'f', levels: ['3.7-WM', '4-WM'], openNow: true, payer: 'medicaid', pops: ['pregnant'], justice: ['court'], outside: 'hide' });
     expect(readFilters(writeFilters(new URLSearchParams('zip=15222'), filters))).toEqual(filters);
     expect(readFilters(new URLSearchParams('type=nope&level=9,3.5'))).toEqual(q({ levels: ['3.5'] }));
+  });
+});
+
+describe('facility types', () => {
+  it('shows every type someone picks', () => {
+    const f = facility('f', []);
+    const both = q({ types: ['residential', 'shelter'] });
+    expect(matchProgram(f, program(), both).verdict).toBe('yes');
+    expect(matchProgram(f, program({ level: 'SHELTER' }), both).verdict).toBe('yes');
+    expect(matchProgram(f, program({ level: '1.0' }), both).verdict).toBe('no');
   });
 });
 

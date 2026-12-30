@@ -20,7 +20,7 @@ npm run build      # outputs to dist/
 
 | What | File |
 | --- | --- |
-| County name and logo, and which data source is used | `src/config.ts` |
+| County name, logo and colors, and which data source is used | `src/config.ts` |
 | Levels of care, their names and update windows | `src/data/levels.ts` |
 | Data shapes and the `BoardSource` interface | `src/data/types.ts` |
 | Made-up counts | `src/data/sample.ts` |

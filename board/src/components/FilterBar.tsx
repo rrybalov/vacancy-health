@@ -6,29 +6,15 @@ import { MultiPicker } from './MultiPicker';
 
 interface Props { filters: Filters; facilities: Facility[]; onChange: (next: Filters) => void }
 
-function Choice<T extends string>({ className = '', legend, options, value, onChange, any = 'Any' }: {
-  legend: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void; any?: string; className?: string;
-}) {
-  return (
-    <fieldset className={`choice ${className}`}>
-      <legend>{legend}</legend>
-      <div>
-        {([[null, any], ...options] as [T | null, string][]).map(([v, label]) => (
-          <button type="button" key={label} aria-pressed={value === v} onClick={() => onChange(v)}>{label}</button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+interface ChoiceProps<T extends string> { legend: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void; /** Label for "no filter". Leave it out when one option is always on. */ any?: string }
 
-function Pick<T extends string>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T | null; onChange: (v: T | null) => void }) {
+function Choice<T extends string>({ legend, options, value, onChange, any }: ChoiceProps<T>) {
+  const all: [T | null, string][] = any ? [[null, any], ...options] : options;
   return (
-    <label className="pick">{label}
-      <select value={value ?? ''} onChange={(e) => onChange((e.target.value || null) as T | null)}>
-        <option value="">Any</option>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </label>
+    <fieldset className="choice">
+      <legend>{legend}</legend>
+      <div>{all.map(([v, label]) => <button type="button" key={label} aria-pressed={value === v} onClick={() => onChange(v)}>{label}</button>)}</div>
+    </fieldset>
   );
 }
 
@@ -44,9 +30,15 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
 
   return (
     <section className="filters" aria-label="Filters">
-      <Choice className="types" legend="Bed type" any="Any type" options={BED_TYPES.map((t) => [t.value, t.label])} value={q.type} onChange={(type) => set({ type })} />
+      <fieldset className="choice types">
+        <legend>Facility type <span>pick any that fit</span></legend>
+        <div>
+          <button type="button" aria-pressed={!q.types.length} onClick={() => set({ types: [] })}>Any type</button>
+          {BED_TYPES.map((t) => <button type="button" key={t.value} aria-pressed={q.types.includes(t.value)} onClick={() => set({ types: toggle(q.types, t.value) })}>{t.label}</button>)}
+        </div>
+      </fieldset>
       <div className="filter-row">
-        <Choice legend="Sex" options={OPTIONS.sex} value={q.sex} onChange={(sex) => set({ sex })} />
+        <Choice any="Any" legend="Sex" options={OPTIONS.sex} value={q.sex} onChange={(sex) => set({ sex })} />
         <div className="group">
           <MultiPicker
             label="Level of care" selected={q.levels} onChange={(v) => set({ levels: v as Filters['levels'] })}
@@ -64,15 +56,11 @@ export function FilterBar({ filters: q, facilities, onChange }: Props) {
       </div>
       {more && (
         <div className="more" id="more-filters">
-          <div className="picks">
-            <Pick label="Age" options={OPTIONS.age} value={q.age} onChange={(age) => set({ age })} />
-          <Pick label="Insurance or payment" options={OPTIONS.payer} value={q.payer} onChange={(payer) => set({ payer })} />
-          <Pick label="MOUD needed" options={OPTIONS.moud} value={q.moud} onChange={(moud) => set({ moud })} />
-          <Pick label="Language" options={OPTIONS.language} value={q.language} onChange={(language) => set({ language })} />
-          <label className="pick">Out-of-county sites
-            <select value={q.outside} onChange={(e) => set({ outside: e.target.value as Filters['outside'] })}>{OPTIONS.outside.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          </label>
-          </div>
+          <Choice any="Any" legend="Age" options={OPTIONS.age} value={q.age} onChange={(age) => set({ age })} />
+          <Choice any="Any" legend="Insurance or payment" options={OPTIONS.payer} value={q.payer} onChange={(payer) => set({ payer })} />
+          <Choice any="Any" legend="MOUD needed" options={OPTIONS.moud} value={q.moud} onChange={(moud) => set({ moud })} />
+          <Choice any="Any" legend="Language" options={OPTIONS.language} value={q.language} onChange={(language) => set({ language })} />
+          <Choice legend="Out-of-county sites" options={OPTIONS.outside} value={q.outside} onChange={(outside) => set({ outside: outside ?? 'beds' })} />
           <Checks legend="Population">
             {OPTIONS.pops.map(([v, label]) => <label key={v}><input type="checkbox" checked={q.pops.includes(v)} onChange={() => set({ pops: toggle(q.pops, v) })} />{label}</label>)}
           </Checks>
