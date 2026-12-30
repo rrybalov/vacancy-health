@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
+import { takeSearchTime } from '../../app/useSearchClock';
 import { source } from '../../config';
 import { LEVEL } from '../../data/levels';
 import type { DeclineReason, Sex, Space } from '../../data/types';
@@ -13,7 +14,7 @@ import './LogForm.css';
 
 export type LogMode = 'referral' | 'count' | 'decline';
 
-const MY_REFERRALS = { to: '/referrals', label: 'My referrals' };
+const REFERRALS = { to: '/referrals', label: 'Referrals' };
 
 interface Props {
   mode: LogMode;
@@ -50,9 +51,9 @@ export function LogForm({ mode, name, rows, sex, onDone }: Props) {
 
   const logReferral = () =>
     act(
-      source.logReferral({ programId, space }),
+      source.logReferral({ programId, space, searchMs: takeSearchTime() }),
       `Referral logged: ${name}, ${level}.`,
-      MY_REFERRALS,
+      REFERRALS,
     ).then(onDone);
   const logDecline = (reason: DeclineReason, rule: string | null) =>
     act(

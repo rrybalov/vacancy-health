@@ -31,10 +31,10 @@
 @media (min-width: 641px) {
   /* Room for "Mark outcome" and "Cancel referral" side by side. */
   .referral {
-    grid-template-columns: 28fr 17fr 15fr 22fr 210px;
+    grid-template-columns: 26fr 15fr 19fr 20fr 210px;
   }
-  /* The pill never gets cut off, even when someone widens the letter spacing. */
-  .referral > .outcome {
+  /* No word or pill gets cut off, even when someone widens the letter spacing. */
+  .referral > span {
     min-width: min-content;
   }
 }
@@ -42,14 +42,16 @@
 @media (max-width: 640px) {
   /* Name, then program and time on one line, then the outcome, then what can be done. */
   .referral {
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 2px 12px;
     padding-block: 10px;
   }
+  /* The program and who logged it share a line when they fit, and stack when they don't. */
   .referral > a,
   .referral > .outcome,
   .referral > .actions {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
   .referral > .outcome {
     margin-top: 4px;

@@ -1,10 +1,11 @@
 import { useDeferredValue, useMemo } from 'react';
 import type { Board } from '../../data/types';
-import { type Filters, NO_FILTERS, type Sort, writeFilters } from '../../lib/filters';
+import { DEFAULT_SORT, type Filters, NO_FILTERS, type Sort, writeFilters } from '../../lib/filters';
 import type { Place } from '../../lib/place';
 import { search } from '../../lib/search';
 
-// A new visit gets a new shuffle; the same search keeps its order while someone works through it.
+// Only Fair order uses this: a new visit gets a new shuffle, and the same search keeps its order
+// while someone works through it.
 const VISIT = Math.random().toString(36).slice(2);
 const NEAREST_SHOWN = 5;
 
@@ -33,7 +34,7 @@ export function useBoardResults(
   // The Facilities dropdown only offers places that fit everything else, distance included.
   const fits = useMemo(() => {
     const fitting = shown.facilities.length
-      ? search(board, { ...shown, facilities: [] }, 'fair', place, seed, now, within)
+      ? search(board, { ...shown, facilities: [] }, DEFAULT_SORT, place, seed, now, within)
       : results;
     return new Set(fitting.map((r) => r.facility.id));
   }, [board, shown, place, seed, now, within, results]);
@@ -48,7 +49,7 @@ export function useBoardResults(
       levels: shown.levels,
       outside: shown.outside,
     };
-    return search(board, loose, place ? 'distance' : 'fair', place, seed, now)
+    return search(board, loose, place ? 'distance' : DEFAULT_SORT, place, seed, now)
       .filter((r) => r.status === 'unknown')
       .slice(0, NEAREST_SHOWN);
   }, [results.length, board, shown, place, seed, now]);

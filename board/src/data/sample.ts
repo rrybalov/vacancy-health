@@ -12,6 +12,7 @@ import type {
   Referral,
   Source,
   SpaceGroup,
+  Viewer,
 } from './types';
 import { reported, shift, spacesLeft } from '../lib/counts';
 import { freshnessOf } from '../lib/status';
@@ -112,18 +113,67 @@ function sampleHistory(f: Facility, availability: Board['availability']): Change
   return changes.sort((a, b) => b.at - a.at);
 }
 
-const USER = BY.caseworker;
+/** The made-up person using the board, and the colleagues whose referrals they can see. */
+const VIEWER: Viewer = { name: BY.caseworker, team: 'Pathways' };
+const COLLEAGUES = ['Night shift caseworker', 'Weekend caseworker', 'Intake coordinator'];
+const USER = VIEWER.name;
 const changes: Change[] = [];
 let declines: Decline[] = [];
 let board: Board | null = null;
 let serial = 0;
+
+/** Referrals colleagues logged over the last few days, so the shared list starts with something in it. */
+function sampleTeamReferrals(availability: Board['availability']): Referral[] {
+  const rand = generator('team referrals');
+  const beds = facilities
+    .filter((f) => f.kind === 'treatment')
+    .flatMap((f) => f.programs)
+    .filter((p) => LEVEL[p.level].unit === 'bed');
+  const states: Referral['state'][] = [
+    'logged',
+    'admitted',
+    'logged',
+    'noshow',
+    'admitted',
+    'declined',
+    'admitted',
+  ];
+  return states.map((state, i) => {
+    const p = beds[Math.floor(rand() * beds.length)]!;
+    const a = availability[p.id];
+    const at = start - (1.5 + i * 9 + rand() * 6) * HOUR;
+    return {
+      id: `t${i}`,
+      programId: p.id,
+      space: a?.breakdown[Math.floor(rand() * a.breakdown.length)]?.label ?? null,
+      at,
+      by: COLLEAGUES[i % COLLEAGUES.length]!,
+      team: VIEWER.team,
+      mine: false,
+      searchMs: Math.round((2 + rand() * 13) * MIN),
+      state,
+      outcomeAt: state === 'logged' ? null : Math.min(start - MIN, at + (2 + rand() * 20) * HOUR),
+      declineReason: state === 'declined' ? 'insurance' : null,
+      // The made-up counts already allow for these, so they never move a count.
+      tookFrom: null,
+      // Still waiting on the card only if the program hasn't sent a newer count since.
+      basis: a && a.updatedAt <= at ? a.updatedAt : 0,
+    };
+  });
+}
 
 function load(): Board {
   if (board) return board;
   const availability: Board['availability'] = {};
   for (const f of facilities)
     for (const p of f.programs) availability[p.id] = sampleAvailability(p);
-  return (board = { facilities, availability, referrals: [], sample: true });
+  return (board = {
+    facilities,
+    availability,
+    referrals: sampleTeamReferrals(availability),
+    viewer: VIEWER,
+    sample: true,
+  });
 }
 const programOf = (id: string) => facilities.flatMap((f) => f.programs).find((p) => p.id === id)!;
 
@@ -186,7 +236,7 @@ export const sampleSource: BoardSource = {
       (a, b) => b.at - a.at,
     );
   },
-  async logReferral({ programId, space }) {
+  async logReferral({ programId, space, searchMs }) {
     let b = load();
     const a = b.availability[programId];
     const known =
@@ -199,7 +249,10 @@ export const sampleSource: BoardSource = {
       programId,
       space,
       at: Date.now(),
-      by: USER,
+      by: VIEWER.name,
+      team: VIEWER.team,
+      mine: true,
+      searchMs,
       state: 'logged',
       outcomeAt: null,
       declineReason: null,

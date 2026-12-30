@@ -4,14 +4,20 @@ import { findAddresses, type StreetFile } from '../src/lib/address';
 import { sampleSource } from '../src/data/sample';
 import type { Availability, Facility, Program } from '../src/data/types';
 import {
+  DEFAULT_SORT,
+  FAIR_ORDER,
   matchProgram,
   NO_FILTERS,
+  SORTS,
   readFilters,
   writeFilters,
   type Filters,
 } from '../src/lib/filters';
 import { openBySex, reported, spacesOf } from '../src/lib/counts';
+import { duration } from '../src/lib/format';
+import { typicalSearch } from '../src/lib/referrals';
 import { admission, admissionRules } from '../src/lib/rules';
+import { finish, NOT_SEARCHING, SEARCH_BREAK_MS, step } from '../src/lib/searchClock';
 import { search } from '../src/lib/search';
 import { freshnessOf, stateOf } from '../src/lib/status';
 
@@ -231,6 +237,7 @@ describe('ordering', () => {
     facilities,
     sample: true,
     referrals: [],
+    viewer: { name: 'Tester', team: 'Test team' },
     availability: Object.fromEntries(facilities.map((_, i) => [`p${i}`, a(i)])),
   });
   it('puts open first, then unknown or stale, then full', () => {
@@ -261,6 +268,62 @@ describe('ordering', () => {
     expect(search(b, NO_FILTERS, 'fair', null, 'same', NOW)).toEqual(
       search(b, NO_FILTERS, 'fair', null, 'same', NOW),
     );
+  });
+  it('starts with open first, then the most recent update, the same way every time', () => {
+    expect(FAIR_ORDER).toBe(false);
+    expect(SORTS).not.toContain('fair');
+    expect(DEFAULT_SORT).toBe('status');
+    // f0 to f2 full, f3 and f4 never heard from, f5 and f6 stale, f7 to f9 open and fresh.
+    const b = board((i) =>
+      i < 3
+        ? update(1, { status: 'full', open: 0 })
+        : i < 5
+          ? undefined
+          : i < 7
+            ? update(30)
+            : update(10 - i, { open: i }),
+    );
+    const order = (seed: string) =>
+      search(b, NO_FILTERS, DEFAULT_SORT, null, seed, NOW).map((r) => r.facility.id);
+    // Inside the open group the newest update leads, not the biggest count.
+    expect(order('a').slice(0, 3)).toEqual(['f9', 'f8', 'f7']);
+    expect(order('a').slice(3, 7).sort()).toEqual(['f3', 'f4', 'f5', 'f6']);
+    expect(order('a').slice(7).sort()).toEqual(['f0', 'f1', 'f2']);
+    expect(order('a')).toEqual(order('b'));
+    // Ties in the other orders are settled the same way, with no shuffle.
+    const tied = board(() => update(1, { open: 2 }));
+    const byCount = (seed: string) =>
+      search(tied, NO_FILTERS, 'open', null, seed, NOW).map((r) => r.facility.id);
+    expect(byCount('a')).toEqual(byCount('b'));
+  });
+  it('lists confirmed matches before possible ones in every order', () => {
+    // Only f0 and f1 say they offer transport. The rest might, so they are possible matches.
+    const sites = Array.from({ length: 6 }, (_, i) =>
+      facility(`f${i}`, [program({ id: `p${i}` })], { transport: i < 2 }),
+    );
+    const b = {
+      facilities: sites,
+      sample: true,
+      referrals: [],
+      viewer: { name: 'Tester', team: 'Test team' },
+      // The possible ones are newer and have more room, so only the rule can put them second.
+      availability: Object.fromEntries(
+        sites.map((_, i) => [`p${i}`, update(i < 2 ? 5 - i : 1, { open: i + 1 })]),
+      ),
+    };
+    for (const sort of ['status', 'fair', 'open', 'recent'] as const) {
+      const found = search(b, q({ transport: true }), sort, null, 's', NOW);
+      expect(found.map((r) => r.possible.length > 0)).toEqual([
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+      ]);
+      if (sort === 'open')
+        expect(found.map((r) => r.facility.id)).toEqual(['f1', 'f0', 'f5', 'f4', 'f3', 'f2']);
+    }
   });
   it('drops stale rows from "open now" and ranks by count only when asked', () => {
     const b = board((i) => (i === 9 ? update(30) : update(1, { open: i })));
@@ -305,6 +368,7 @@ describe('place', () => {
     ],
     availability: {},
     referrals: [],
+    viewer: { name: 'Tester', team: 'Test team' },
     sample: true,
   };
   const ids = (filters: Filters, within: number | null) =>
@@ -346,14 +410,14 @@ describe('logging', () => {
       })!;
     const before = b.availability[f.id]!;
     const space = before.breakdown.find((g) => g.open > 1)!.label;
-    const after = await sampleSource.logReferral({ programId: f.id, space });
+    const after = await sampleSource.logReferral({ programId: f.id, space, searchMs: null });
     expect(after.availability[f.id]).toMatchObject({
       open: before.open! - 1,
       updatedAt: before.updatedAt,
     });
     const back = await sampleSource.cancelReferral(after.referrals[0]!.id);
     expect(back.availability[f.id]).toEqual(before);
-    const again = await sampleSource.logReferral({ programId: f.id, space });
+    const again = await sampleSource.logReferral({ programId: f.id, space, searchMs: null });
     const full = await sampleSource.logDecline({
       programId: f.id,
       space,
@@ -385,7 +449,7 @@ describe('logging', () => {
       })!;
     const before = b.availability[p.id]!;
     const space = before.breakdown.find((g) => g.open > 1)!.label;
-    const logged = await sampleSource.logReferral({ programId: p.id, space });
+    const logged = await sampleSource.logReferral({ programId: p.id, space, searchMs: null });
     const taken = logged.availability[p.id]!;
     const id = logged.referrals[0]!.id;
     expect(logged.referrals[0]).toMatchObject({ state: 'logged', outcomeAt: null });
@@ -433,7 +497,7 @@ describe('logging', () => {
           a && !a.breakdown.length && (a.open ?? 0) > 1 && freshnessOf(x, a, Date.now()) === 'fresh'
         );
       })!;
-    const logged = await sampleSource.logReferral({ programId: p.id, space: null });
+    const logged = await sampleSource.logReferral({ programId: p.id, space: null, searchMs: null });
     const id = logged.referrals[0]!.id;
     const heard = await sampleSource.reportCount({
       programId: p.id,
@@ -448,8 +512,90 @@ describe('logging', () => {
   it('never invents a count for a program that gave none', async () => {
     const b = await sampleSource.getBoard();
     const shelter = b.facilities.find((x) => x.kind === 'shelter')!.programs[0]!;
-    const after = await sampleSource.logReferral({ programId: shelter.id, space: null });
+    const after = await sampleSource.logReferral({
+      programId: shelter.id,
+      space: null,
+      searchMs: null,
+    });
     expect(after.availability[shelter.id]).toBeUndefined();
     expect(after.referrals[0]!.tookFrom).toBeNull();
+  });
+});
+
+describe('team referrals and search time', () => {
+  const MIN = 60_000;
+  it("shows the whole organization's referrals, and marks the ones the viewer logged", async () => {
+    const b = await sampleSource.getBoard();
+    expect(b.viewer.team).toBe('Pathways');
+    const colleagues = b.referrals.filter((r) => !r.mine);
+    expect(colleagues.length).toBeGreaterThan(3);
+    expect(colleagues.every((r) => r.team === b.viewer.team && r.by !== b.viewer.name)).toBe(true);
+    // Colleagues' sample referrals never hold a space, so marking one moves no count.
+    const waiting = colleagues.find((r) => r.state === 'logged')!;
+    const before = b.availability[waiting.programId];
+    const marked = await sampleSource.markOutcome({ referralId: waiting.id, outcome: 'noshow' });
+    expect(marked.referrals.find((r) => r.id === waiting.id)!.state).toBe('noshow');
+    expect(marked.availability[waiting.programId]).toEqual(before);
+    await sampleSource.reopenReferral(waiting.id);
+
+    const shelter = b.facilities.find((x) => x.kind === 'shelter')!.programs[0]!;
+    const after = await sampleSource.logReferral({
+      programId: shelter.id,
+      space: null,
+      searchMs: 4 * MIN,
+    });
+    expect(after.referrals[0]).toMatchObject({
+      mine: true,
+      team: 'Pathways',
+      by: b.viewer.name,
+      searchMs: 4 * MIN,
+    });
+  });
+  it('times a search from the first step to the logged referral', () => {
+    const t0 = 1_000_000;
+    let clock = step(NOT_SEARCHING, t0);
+    clock = step(clock, t0 + 3 * MIN);
+    clock = step(clock, t0 + 9 * MIN);
+    const done = finish(clock, t0 + 10 * MIN);
+    expect(done.ms).toBe(10 * MIN);
+    // The next search starts from nothing.
+    expect(done.clock).toEqual(NOT_SEARCHING);
+    expect(finish(step(done.clock, t0 + 12 * MIN), t0 + 15 * MIN).ms).toBe(3 * MIN);
+  });
+  it('starts a new search after a long break', () => {
+    const t0 = 1_000_000;
+    const back = t0 + 5 * MIN + SEARCH_BREAK_MS + 1;
+    let clock = step(step(NOT_SEARCHING, t0), t0 + 5 * MIN);
+    clock = step(clock, back);
+    expect(finish(clock, back + 2 * MIN).ms).toBe(2 * MIN);
+    // Just inside the break, it is still the same search.
+    const same = step(step(NOT_SEARCHING, t0), t0 + SEARCH_BREAK_MS);
+    expect(finish(same, t0 + SEARCH_BREAK_MS + MIN).ms).toBe(SEARCH_BREAK_MS + MIN);
+    // A referral logged with no step before it has no time to report beyond zero.
+    expect(finish(NOT_SEARCHING, t0).ms).toBe(0);
+  });
+  it('reports the middle search time, leaving out cancelled and untimed referrals', async () => {
+    const [sample] = (await sampleSource.getBoard()).referrals;
+    const timed = (searchMs: number | null, state = 'logged' as const) => ({
+      ...sample!,
+      searchMs,
+      state,
+    });
+    expect(typicalSearch([])).toBeNull();
+    expect(typicalSearch([timed(null)])).toBeNull();
+    expect(typicalSearch([timed(2 * MIN), timed(9 * MIN), timed(4 * MIN)])).toEqual({
+      ms: 4 * MIN,
+      count: 3,
+    });
+    expect(typicalSearch([timed(2 * MIN), timed(4 * MIN)])!.ms).toBe(3 * MIN);
+    expect(
+      typicalSearch([timed(2 * MIN), { ...timed(50 * MIN), state: 'cancelled' }, timed(null)]),
+    ).toEqual({ ms: 2 * MIN, count: 1 });
+    expect([20_000, 6 * MIN, 60 * MIN, 65 * MIN].map(duration)).toEqual([
+      'under 1 min',
+      '6 min',
+      '1 hr',
+      '1 hr 5 min',
+    ]);
   });
 });

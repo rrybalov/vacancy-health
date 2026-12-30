@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * Why the program said no, in two taps at most. Every reason is about the program, never the client,
- * and there is nowhere to type. Used on the board and in My referrals.
+ * and there is nowhere to type. Used on the board and on the Referrals screen.
  */
 export function DeclineChoices({ onPick, takeFocus }: Props) {
   const [askingWhichRule, setAskingWhichRule] = useState(false);

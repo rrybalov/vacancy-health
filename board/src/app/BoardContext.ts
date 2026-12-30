@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Board } from '../data/types';
 
-/** A link shown at the end of a toast, such as "My referrals" after logging one. */
+/** A link shown at the end of a toast, such as "Referrals" after logging one. */
 export interface ToastLink {
   to: string;
   label: string;

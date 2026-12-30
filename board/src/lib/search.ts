@@ -1,6 +1,13 @@
 import { LEVEL, levelOrder } from '../data/levels';
 import type { Availability, Board, Facility, Program } from '../data/types';
-import { type Filters, matchFacility, matchProgram, type Match, type Sort } from './filters';
+import {
+  FAIR_ORDER,
+  type Filters,
+  matchFacility,
+  matchProgram,
+  type Match,
+  type Sort,
+} from './filters';
 import { miles, type Point } from './geo';
 import { hash } from './random';
 import { stateOf, type ProgramState, type Status } from './status';
@@ -82,7 +89,7 @@ export function facilityRows(board: Board, f: Facility, now: number, q: Filters)
     .sort((a, b) => levelOrder(a.program.level) - levelOrder(b.program.level));
 }
 
-/** Open first, then unknown or stale, then full. */
+/** Open first, then unknown or stale, then full. Every order but the three a person picks uses these tiers. */
 const tier = (r: Result) =>
   r.status === 'open' && r.fresh ? 0 : r.status === 'full' && r.fresh ? 2 : 1;
 
@@ -112,14 +119,28 @@ export function search(
     if (within && result.distance != null && result.distance > within) continue;
     results.push(result);
   }
+  // The starting order: inside a tier, the most recently updated comes first. Names settle a tie,
+  // so the same search always gives the same list.
+  const status = (a: Result, b: Result) =>
+    tier(a) - tier(b) ||
+    (b.updatedAt ?? 0) - (a.updatedAt ?? 0) ||
+    a.facility.name.localeCompare(b.facility.name) ||
+    a.facility.id.localeCompare(b.facility.id);
   // Fair order: inside a tier, everyone is shuffled per search, never ranked by size, name or popularity.
   const shuffled = (r: Result) => hash(`${seed}:${r.facility.id}`);
   const fair = (a: Result, b: Result) => tier(a) - tier(b) || shuffled(a) - shuffled(b);
+  // What settles a tie in the other orders.
+  const rest = FAIR_ORDER ? fair : status;
   const by: Record<Sort, (a: Result, b: Result) => number> = {
+    status,
     fair,
-    distance: (a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || fair(a, b),
-    open: (a, b) => b.beds + b.intakes - (a.beds + a.intakes) || fair(a, b),
-    recent: (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || fair(a, b),
+    distance: (a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || rest(a, b),
+    open: (a, b) => b.beds + b.intakes - (a.beds + a.intakes) || rest(a, b),
+    recent: (a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0) || rest(a, b),
   };
-  return results.sort((a, b) => by[sort](a, b) || 0);
+  // Places that confirmed they fit come before possible matches, whatever the order. The order applies
+  // inside each of the two groups.
+  const confirmedFirst = (a: Result, b: Result) =>
+    Number(a.possible.length > 0) - Number(b.possible.length > 0);
+  return results.sort((a, b) => confirmedFirst(a, b) || by[sort](a, b) || 0);
 }

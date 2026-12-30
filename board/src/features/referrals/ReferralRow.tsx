@@ -20,8 +20,8 @@ interface Props {
 }
 
 /**
- * One logged referral: where, which program and space, when, and how it ended.
- * While it has no outcome, the person who logged it can mark one or cancel it. After that, Undo reopens it.
+ * One logged referral: where, which program and space, when, who logged it, and how it ended.
+ * While it has no outcome, anyone at the organization can mark one or cancel it. After that, Undo reopens it.
  */
 export function ReferralRow({ referral, marking, onMarking }: Props) {
   const { board, now, act } = useBoard();
@@ -72,7 +72,7 @@ export function ReferralRow({ referral, marking, onMarking }: Props) {
           {referral.space && `, ${referral.space.toLowerCase()}`}
         </span>
         <span className="where" title={exactTime(referral.at)}>
-          Logged {ago(referral.at, now)}
+          Logged {ago(referral.at, now)} by {referral.mine ? 'you' : referral.by}
         </span>
         <span className="outcome">
           <span className={`pill ${referral.state}`}>{STATE_LABEL[referral.state]}</span>

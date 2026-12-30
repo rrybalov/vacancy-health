@@ -12,6 +12,15 @@ export function ago(at: number, now: number): string {
   return `${Math.floor(d / DAY)}d ago`;
 }
 
+/** A length of time, such as "under 1 min", "6 min" or "1 hr 5 min". */
+export function duration(ms: number): string {
+  const minutes = Math.round(ms / MIN);
+  if (minutes < 1) return 'under 1 min';
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return `${Math.floor(minutes / 60)} hr${rest ? ` ${rest} min` : ''}`;
+}
+
 export const exactTime = (at: number) =>
   new Date(at).toLocaleString('en-US', {
     weekday: 'short',

@@ -1,0 +1,9 @@
+/* Who to show on the left, the search time on the right. */
+.referrals-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}

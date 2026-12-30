@@ -2,6 +2,7 @@ import { type Sort, SORTS } from '../../lib/filters';
 import { Field } from '../../ui/Field';
 
 const LABEL: Record<Sort, string> = {
+  status: 'Open first',
   fair: 'Fair order',
   distance: 'Closest',
   open: 'Most open beds',

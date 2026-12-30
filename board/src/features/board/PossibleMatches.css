@@ -1,0 +1,17 @@
+/* A quiet heading between the two groups of cards. */
+.possible-matches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 10px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--line);
+}
+.possible-matches h2 {
+  font-size: var(--type-sub);
+  font-weight: var(--strong);
+}
+.possible-matches p {
+  color: var(--moss);
+}

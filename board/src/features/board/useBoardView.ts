@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { type Filters, readFilters, type Sort, SORTS, writeFilters } from '../../lib/filters';
+import {
+  DEFAULT_SORT,
+  type Filters,
+  readFilters,
+  type Sort,
+  SORTS,
+  writeFilters,
+} from '../../lib/filters';
 import { DISTANCES, type Place, placeForZip, STARTING_DISTANCE } from '../../lib/place';
 import type { BoardLocation } from '../location/PlaceBar';
 import type { View } from '../location/ViewToggle';
@@ -71,8 +78,8 @@ export function useBoardView() {
   // Sort. "Closest" only means something once there is a place to measure from.
   const askedSort = params.get('sort') as Sort;
   const sort: Sort =
-    SORTS.includes(askedSort) && (askedSort !== 'distance' || place) ? askedSort : 'fair';
-  const setSort = (next: Sort) => put('sort', next === 'fair' ? null : next);
+    SORTS.includes(askedSort) && (askedSort !== 'distance' || place) ? askedSort : DEFAULT_SORT;
+  const setSort = (next: Sort) => put('sort', next === DEFAULT_SORT ? null : next);
 
   const view: View = params.get('view') === 'map' ? 'map' : 'list';
   const setView = (next: View) => put('view', next === 'map' ? next : null);

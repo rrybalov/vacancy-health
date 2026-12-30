@@ -264,7 +264,7 @@ const ok = (name, pass, detail = '') =>
       await focus(),
     );
 
-    // 10. My referrals
+    // 10. Referrals
     await page.goto(base + '/?type=detox,residential&sort=open');
     await page.waitForSelector('article');
     for (let i = 0; i < 3; i++) {
@@ -276,15 +276,27 @@ const ok = (name, pass, detail = '') =>
       await page.locator('article').first().getByRole('button', { name: 'Save referral' }).click();
       await page.waitForTimeout(150);
     }
-    await page.getByRole('link', { name: 'My referrals' }).first().focus();
+    await page.getByRole('link', { name: 'Referrals', exact: true }).first().focus();
     await press('Enter');
-    await page.getByRole('heading', { name: /My referrals/ }).waitFor();
-    ok(
-      T('My referrals: focus on the heading'),
-      /^My referrals <h1/.test(await focus()),
-      await focus(),
-    );
+    await page.getByRole('heading', { name: 'Referrals', exact: true }).waitFor();
+    ok(T('Referrals: focus on the heading'), /^Referrals <h1/.test(await focus()), await focus());
     const rows = page.locator('.table > li');
+    const everyone = await rows.count();
+    await page.getByRole('button', { name: /^Me \(3\)/ }).focus();
+    await press('Enter');
+    ok(
+      T('Referrals: "Me" shows only mine and keeps the focus'),
+      (await rows.count()) === 3 && everyone > 3 && /^Me \(3\)/.test(await focus()),
+      `${everyone} then ${await rows.count()}, ${await focus()}`,
+    );
+    await page.getByRole('button', { name: /^Everyone at/ }).focus();
+    await press('Enter');
+    ok(
+      T('Referrals: each row says who logged it'),
+      / by you/.test(await rows.nth(0).innerText()) &&
+        / by (?!you)\w/.test(await rows.last().innerText()),
+      `${(await rows.nth(0).innerText()).replace(/\n/g, ' / ')} ... ${(await rows.last().innerText()).replace(/\n/g, ' / ')}`,
+    );
     await rows.nth(0).getByRole('button', { name: 'Mark outcome' }).focus();
     await press('Enter');
     await rows.nth(0).getByRole('button', { name: 'Admitted' }).focus();

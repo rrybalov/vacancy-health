@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Sort } from '../../lib/filters';
+import { FAIR_ORDER, type Sort } from '../../lib/filters';
 import type { Place } from '../../lib/place';
 import { Info } from '../../ui/Info';
 import { AddressSearch } from './AddressSearch';
@@ -78,9 +78,11 @@ export function PlaceBar({ location, sort, onSort, view, onView }: Props) {
       <div className="sort-and-view">
         <SortSelect sort={sort} hasPlace={place != null} onChange={onSort} />
         <Info label="How results are ordered">
-          Fair order shows open programs first, then unknown or aging, then full. Inside each group
-          the order is shuffled for every search, so large and small providers get the same chance
-          to be seen. Miles are straight-line. A typed address stays in this browser.
+          Open first shows open programs, then unknown or aging, then full. Inside each group the
+          most recently updated comes first.
+          {FAIR_ORDER &&
+            ' Fair order keeps the three groups and shuffles each one for every search, so large and small providers get the same chance to be seen.'}{' '}
+          Miles are straight-line. A typed address stays in this browser.
         </Info>
         <ViewToggle view={view} onChange={onView} />
       </div>

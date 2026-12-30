@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useState } from 'react';
+import { Fragment, Suspense, useCallback, useState } from 'react';
 import { useBoard } from '../../app/BoardContext';
 import { usePageTitle } from '../../app/usePageTitle';
 import type { Result } from '../../lib/search';
@@ -10,6 +10,7 @@ import { PlaceBar } from '../location/PlaceBar';
 import { BoardMap } from '../map/lazy';
 import { EmptyResults } from './EmptyResults';
 import { FilterChips } from './FilterChips';
+import { PossibleMatches } from './PossibleMatches';
 import { ResultsSummary } from './ResultsSummary';
 import { useBoardResults } from './useBoardResults';
 import { useBoardView } from './useBoardView';
@@ -23,6 +24,9 @@ export function BoardPage() {
   const { filters, location } = view;
   const { shown, results, fits, nearest } = useBoardResults(board, now, { ...view, ...location });
   const listed = results.length ? results : nearest;
+  // Confirmed matches come first, so the first possible one starts the second group.
+  const firstPossible = results.findIndex((r) => r.possible.length > 0);
+  const possibleCount = firstPossible < 0 ? 0 : results.length - firstPossible;
 
   // The facility picked on the map. Its card scrolls into view with an outline.
   const [selected, setSelected] = useState<string | null>(null);
@@ -98,7 +102,16 @@ export function BoardPage() {
       <div className={view.view === 'map' ? 'map-split' : undefined}>
         {mapFirst && map}
         <div className="cards" id="results">
-          {listed.map(card)}
+          {listed.map((result, i) =>
+            i === firstPossible ? (
+              <Fragment key={result.facility.id}>
+                <PossibleMatches count={possibleCount} />
+                {card(result)}
+              </Fragment>
+            ) : (
+              card(result)
+            ),
+          )}
         </div>
         {!mapFirst && map}
       </div>

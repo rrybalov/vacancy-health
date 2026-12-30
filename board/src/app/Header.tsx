@@ -6,7 +6,7 @@ import './Header.css';
 /** What a Referrer sees. My programs and Admin join when those roles are built. */
 const TABS = [
   { to: '/', label: 'Board' },
-  { to: '/referrals', label: 'My referrals' },
+  { to: '/referrals', label: 'Referrals' },
   { to: '/help', label: 'Help' },
 ];
 

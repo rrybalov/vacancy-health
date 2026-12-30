@@ -53,13 +53,15 @@ Everything is in `src/`. Each screen is built from small React components, one p
 | The reasons offered for a decline                               | `src/lib/declines.ts`                                                       |
 | The facility page                                               | `src/features/facility/FacilityPage.tsx` and the parts it lists             |
 | The map, its pins and its colors                                | `src/features/map/` (`baseMap.ts` is the background, `pins.ts` is the pins) |
-| My referrals, and marking how a referral ended                  | `src/features/referrals/`, outcome names in `src/lib/referrals.ts`          |
+| Referrals (the whole organization's), and marking how one ended | `src/features/referrals/`, outcome names in `src/lib/referrals.ts`          |
+| Search time: what counts as one search, and the 30 minute break | `src/lib/searchClock.ts`, kept running by `src/app/useSearchClock.ts`       |
 | The tab title of each screen, and where the keyboard lands      | `src/app/usePageTitle.ts`, `src/app/useRouteFocus.ts`                       |
 | The activity log and its filters                                | `src/features/activity/`                                                    |
 | The Help text                                                   | `src/features/help/topics.ts`                                               |
 | Levels of care, their names and update windows                  | `src/data/levels.ts`                                                        |
 | Fresh, aging and unknown rules                                  | `src/lib/status.ts`                                                         |
-| Fair ordering and the distance limit                            | `src/lib/search.ts`                                                         |
+| The order of results, and the distance limit                    | `src/lib/search.ts`                                                         |
+| Turning Fair order back on, and the order the board starts in   | `FAIR_ORDER` and `DEFAULT_SORT` in `src/lib/filters.ts`                     |
 | Male and female counts, and what a logged referral does to them | `src/lib/counts.ts`                                                         |
 | Address matching                                                | `src/lib/address.ts`                                                        |
 | Browser Back and Forward in the preview copy                    | `src/lib/framedHistory.ts`                                                  |
@@ -108,6 +110,8 @@ Rules that keep it passing:
 - When a narrow screen needs a different order, change the order in the component with `useMediaQuery`, not with CSS `order`, so the keyboard follows what is seen.
 - Each screen calls `usePageTitle()` and has one `<h1>` (use `<PageTitle>`). An "i" button sits beside a heading, not inside it.
 - Links that repeat on every card say which facility they are for in their `aria-label`, starting with the words on screen.
+
+**Fair order is switched off.** The board starts with open first, then the most recently updated. Places that confirmed they fit always come before possible matches. The shuffle is still in `src/lib/search.ts` and its tests still run, so `FAIR_ORDER = true` brings the Sort option and its Help text back.
 
 **Requires and Takes are the standard ASAM placement guidance for each level, not a program's own rules.** Someone clinical should review the wording in `PLACEMENT` before real use.
 

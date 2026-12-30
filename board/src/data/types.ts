@@ -93,11 +93,18 @@ export type DeclineReason = 'full' | 'client' | 'insurance' | 'unreachable' | 'o
 
 /**
  * Where a referral stands. `logged` means no outcome yet.
- * The rest are marked by hand by the person who logged it, from a fixed list.
+ * The rest are marked by hand, from a fixed list, by anyone at the organization that logged it.
  */
 export type ReferralState = 'logged' | 'admitted' | 'noshow' | 'declined' | 'cancelled';
 /** The outcomes that need no reason. A decline also records why (see logDecline). */
 export type Outcome = 'admitted' | 'noshow';
+
+/** The person using the board. */
+export interface Viewer {
+  name: string;
+  /** The organization they refer for, such as Pathways. */
+  team: string;
+}
 
 /** A referral someone made by phone or website. It never holds anything about the client. */
 export interface Referral {
@@ -105,7 +112,16 @@ export interface Referral {
   programId: string;
   space: Space;
   at: number;
+  /** Who logged it, and the organization they refer for. */
   by: string;
+  team: string;
+  /** true when the person looking at the board logged it. */
+  mine: boolean;
+  /**
+   * How long the search took, in milliseconds: from the first thing the person did on the board
+   * to this referral (see lib/searchClock.ts). null when it wasn't timed.
+   */
+  searchMs: number | null;
   state: ReferralState;
   /** When the outcome was marked. null while there is none. */
   outcomeAt: number | null;
@@ -131,7 +147,9 @@ export interface Decline {
 export interface Board {
   facilities: Facility[];
   availability: Record<string, Availability | undefined>;
+  /** Every referral logged by anyone at the viewer's organization, newest first. */
   referrals: Referral[];
+  viewer: Viewer;
   /** true while the counts are made up. */
   sample: boolean;
 }
@@ -141,7 +159,7 @@ export interface BoardSource {
   getBoard(): Promise<Board>;
   /** Every count change, newest first. */
   getActivity(): Promise<Change[]>;
-  logReferral(r: { programId: string; space: Space }): Promise<Board>;
+  logReferral(r: { programId: string; space: Space; searchMs: number | null }): Promise<Board>;
   /** Logged by mistake. Gives the space back. */
   cancelReferral(id: string): Promise<Board>;
   /** Marks how a referral ended. Admitted keeps the space taken. A no-show gives it back. */

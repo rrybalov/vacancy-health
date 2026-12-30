@@ -4,37 +4,65 @@ import { useBoard } from '../../app/BoardContext';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Info } from '../../ui/Info';
 import { PageTitle } from '../../ui/PageTitle';
+import { PillChoice } from '../../ui/PillChoice';
 import { ReferralRow } from './ReferralRow';
+import { SearchTime } from './SearchTime';
+import './ReferralsPage.css';
 
-/** The referrals this person logged, newest first. They mark how each one ended, by hand, or cancel it. */
+type Who = 'team' | 'mine';
+
+/**
+ * Every referral logged by the person's organization, newest first, so a shift can pick up where the
+ * last one stopped. Anyone there marks how each one ended, by hand, or cancels it.
+ */
 export function ReferralsPage() {
   const { board } = useBoard();
-  usePageTitle('My referrals');
+  const { team } = board.viewer;
+  usePageTitle('Referrals');
+  const [who, setWho] = useState<Who>('team');
   // The referral whose outcome choices are open. Only one opens at a time.
   const [marking, setMarking] = useState<string | null>(null);
+
+  const mine = board.referrals.filter((r) => r.mine);
+  const shown = who === 'mine' ? mine : board.referrals;
 
   return (
     <>
       <PageTitle
         info={
           <Info label="About this list">
-            Referrals you logged by hand. Nothing is sent to the program, and nothing about a client
-            is kept. Mark the outcome when you know it. Admitted keeps the space taken. A no-show, a
-            decline or a cancel gives it back, unless the program said it’s full. Undo reopens the
-            referral.
+            Every referral someone at {team} logged by hand. Nothing is sent to the program, and
+            nothing about a client is kept. Anyone at {team} can mark the outcome once it’s known.
+            Admitted keeps the space taken. A no-show, a decline or a cancel gives it back, unless
+            the program said it’s full. Undo reopens the referral.
           </Info>
         }
       >
-        My referrals
+        Referrals
       </PageTitle>
-      {board.referrals.length === 0 && (
+      <div className="referrals-bar">
+        <PillChoice
+          legend="Logged by"
+          options={[
+            ['team', `Everyone at ${team} (${board.referrals.length})`],
+            ['mine', `Me (${mine.length})`],
+          ]}
+          value={who}
+          onChange={(next) => setWho(next ?? 'team')}
+        />
+        <SearchTime referrals={shown} />
+      </div>
+      {shown.length === 0 && (
         <p className="empty">
-          No referrals yet. Use Log referral on a facility on <Link to="/">the board</Link>.
+          {who === 'mine' && board.referrals.length > 0
+            ? 'You haven’t logged a referral yet. '
+            : 'No referrals yet. '}
+          Use Log referral on a facility on <Link to="/">the board</Link>.
         </p>
       )}
-      {board.referrals.length > 0 && (
+      {shown.length > 0 && (
         <ul className="table">
-          {board.referrals.map((referral) => (
+          {shown.map((referral) => (
             <ReferralRow
               key={referral.id}
               referral={referral}

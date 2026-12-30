@@ -1,3 +1,5 @@
+import { FAIR_ORDER } from '../../lib/filters';
+
 /** The Help screen's text. Each entry is [term, what it means]. Edit, add or reorder freely. */
 export const HELP_TOPICS: [string, string][] = [
   ['Open', 'The program said it has room. A number shows when it gave one.'],
@@ -27,9 +29,17 @@ export const HELP_TOPICS: [string, string][] = [
     'Bed counts are split by sex. Sex not given means the program reported one total. Outpatient slots go to anyone the program takes.',
   ],
   [
-    'Fair order',
-    'Open first, then unknown or aging, then full. Each group is shuffled for every search.',
+    'Order of results',
+    'Open first, then unknown or aging, then full. Inside each group the most recently updated comes first. Sort changes it to closest, most open beds, or most recently updated.',
   ],
+  ...(FAIR_ORDER
+    ? ([
+        [
+          'Fair order',
+          'Keeps the three groups and shuffles each one for every search, so large and small providers get the same chance to be seen.',
+        ],
+      ] as [string, string][])
+    : []),
   [
     'Out-of-county sites',
     'Residential and detox sites in the county’s network show by default. Change it under More filters.',
@@ -41,7 +51,15 @@ export const HELP_TOPICS: [string, string][] = [
   ['Log decline', 'Pick why the program said no. Choosing Full sets that space to Full.'],
   [
     'Referral outcome',
-    'In My referrals, mark what happened: Admitted, No-show or Program declined. Admitted keeps the space taken. The others give it back, and so does Cancel referral. Undo reopens the referral.',
+    'On the Referrals screen, mark what happened: Admitted, No-show or Program declined. Admitted keeps the space taken. The others give it back, and so does Cancel referral. Undo reopens the referral.',
+  ],
+  [
+    'Referrals',
+    'Lists every referral logged by anyone at your organization, so a shift can pick up where the last one stopped. Anyone there can mark the outcome. Choose Me to see only yours.',
+  ],
+  [
+    'Search time',
+    'The board times each search, from the first thing you do on the board to the moment you log the referral. A break of 30 minutes starts a new search. It is kept with the referral and holds nothing about the client.',
   ],
   [
     'Report a count',

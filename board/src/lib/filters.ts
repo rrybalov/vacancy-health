@@ -5,8 +5,21 @@ export type Justice = 'court' | 'probation' | 'pending' | 'arson' | 'sexual' | '
 /** Out-of-county sites: "beds" is the default, residential and withdrawal levels only. */
 export type Outside = 'beds' | 'all' | 'hide';
 export type PayerChoice = Exclude<Payer, 'selfpay'>;
-export const SORTS = ['fair', 'distance', 'open', 'recent'] as const;
-export type Sort = (typeof SORTS)[number];
+
+/**
+ * Fair order shuffles equal matches for every search, so large and small providers get the same
+ * chance to be seen (PRD feature 5). It is off until the county decides how it should work.
+ * Set this to true to offer it under Sort again. To make it the starting order too, set
+ * DEFAULT_SORT to 'fair'.
+ */
+export const FAIR_ORDER: boolean = false;
+
+const ALL_SORTS = ['status', 'fair', 'distance', 'open', 'recent'] as const;
+export type Sort = (typeof ALL_SORTS)[number];
+/** The orders offered under Sort. */
+export const SORTS: readonly Sort[] = ALL_SORTS.filter((sort) => FAIR_ORDER || sort !== 'fair');
+/** The order the board starts in: open first, then the most recently updated. */
+export const DEFAULT_SORT: Sort = 'status';
 
 export interface Filters {
   /** Any of these. A client can qualify for more than one, such as residential and shelter. */

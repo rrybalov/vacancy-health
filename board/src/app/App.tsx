@@ -7,12 +7,14 @@ import { SkipLink } from '../ui/SkipLink';
 import { Toast } from './Toast';
 import { useBoardData } from './useBoardData';
 import { useRouteFocus } from './useRouteFocus';
+import { useSearchClock } from './useSearchClock';
 import { useToast } from './useToast';
 
 /** The shell around every screen: header, status strip, the screen itself, and the toast. */
 export function App() {
   const { toast, showToast, hold, release } = useToast();
   useRouteFocus();
+  useSearchClock();
   const { board, failed, now, act } = useBoardData(showToast);
   const value = useMemo(() => board && { board, now, act }, [board, now, act]);
 

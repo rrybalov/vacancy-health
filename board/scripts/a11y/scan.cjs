@@ -422,8 +422,8 @@ async function spacing(page, vp, name) {
       }
     });
     await run('referrals', async () => {
-      await page.getByRole('link', { name: 'My referrals' }).first().click();
-      await page.getByRole('heading', { name: /My referrals/ }).waitFor();
+      await page.getByRole('link', { name: 'Referrals', exact: true }).first().click();
+      await page.getByRole('heading', { name: 'Referrals', exact: true }).waitFor();
       const rows = page.locator('.table > li');
       await rows.nth(0).getByRole('button', { name: 'Mark outcome' }).click();
       await rows.nth(0).getByRole('button', { name: 'Admitted' }).click();
@@ -440,6 +440,11 @@ async function spacing(page, vp, name) {
       await rows.nth(4).getByRole('button', { name: 'Mark outcome' }).click();
       await check(page, vp, 'referrals');
       await spacing(page, vp, 'referrals');
+    });
+    await run('possible matches', async () => {
+      await go('/?transport=1&pay=medicare', '.possible-matches');
+      await check(page, vp, 'possible matches');
+      await spacing(page, vp, 'possible matches');
     });
     await run('activity', async () => {
       await go('/activity', '.table-row');
@@ -466,7 +471,12 @@ async function spacing(page, vp, name) {
       await check(page, vp, 'shelter page');
     });
     await run('empty referrals', async () => {
-      await go('/referrals', 'h1');
+      // A fresh page has colleagues' referrals and none of the person's own.
+      await go('/referrals', '.table-row');
+      await page.locator('.search-time .info button').click();
+      await check(page, vp, 'referrals, search time info');
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: /^Me \(0\)/ }).click();
       await check(page, vp, 'referrals empty');
     });
     await run('not found', async () => {
